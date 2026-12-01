@@ -1,10 +1,22 @@
 // lib/features/date/screens/widgets/swipe_card.dart
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:creator_studio/core/theme/aurora.dart';
+import 'package:creator_studio/core/widgets/aurora_cards.dart';
 import 'package:creator_studio/features/date/models/dating_profile_model.dart';
 
+/// Dating swipe card. The swipe CONTROLLER (drag state, thresholds,
+/// super-like) lives here; the visuals are the Aurora Person Card
+/// (spec section 9.4) in external-drag mode — the card only renders
+/// rotation + LIKE/NOPE stamps from the offset this widget passes in,
+/// so the two never fight over the gesture.
+///
+/// NOTE (pre-existing): `dating_profile_model.dart` does not exist in
+/// the repo, so this file still does not compile until that model is
+/// restored. The wiring below changes no imports and no public API.
 class SwipeCard extends StatefulWidget {
   final DatingProfile profile;
   final bool isTop;
@@ -31,30 +43,82 @@ class _SwipeCardState extends State<SwipeCard>
   Offset _dragOffset = Offset.zero;
   bool _isDragging = false;
 
-  static const double _swipeThreshold = 100;
+  // Spring-back state. _ctrl (previously unused) now drives the
+  // spring return via a SpringSimulation; one listener maps its
+  // 0 -> 1 value onto the offset path.
+  Offset? _springStart;
+  bool _springing = false;
+  Timer? _springCeilingTimer;
 
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 300));
+    _ctrl = AnimationController(vsync: this);
+    _ctrl.addListener(_onSpringTick);
   }
 
   @override
   void dispose() {
+    _springCeilingTimer?.cancel();
     _ctrl.dispose();
     super.dispose();
   }
 
-  double get _rotation => _dragOffset.dx / 20;
-  double get _opacity  => (1 - (_dragOffset.dx.abs() / 300)).clamp(0.0, 1.0);
+  void _onSpringTick() {
+    if (!_springing || _springStart == null) return;
+    setState(() {
+      _dragOffset = Offset.lerp(_springStart!, Offset.zero, _ctrl.value)!;
+    });
+    if (_ctrl.isCompleted) _finishSpring();
+  }
 
-  bool get _showLike  => _dragOffset.dx > 40;
-  bool get _showNope  => _dragOffset.dx < -40;
+  void _finishSpring() {
+    if (!_springing) return;
+    _springing = false;
+    _springCeilingTimer?.cancel();
+    _springStart = null;
+    setState(() {
+      _dragOffset = Offset.zero;
+      _isDragging = false;
+    });
+  }
+
+  void _cancelSpring() {
+    _ctrl.stop();
+    _springing = false;
+    _springCeilingTimer?.cancel();
+    _springStart = null;
+  }
+
+  /// Spring-back (spec section 3.2): mass 1, stiffness 300,
+  /// damping 20, with the 600ms hard ceiling (section 3.3).
+  void _startSpringBack(double velocityX) {
+    _springStart = _dragOffset;
+    _springing = true;
+    final dx = _dragOffset.dx;
+    final v = dx.abs() > 1
+        ? (-velocityX / dx).clamp(-5.0, 5.0).toDouble()
+        : 0.0;
+    _ctrl.reset();
+    _ctrl.animateWith(
+      SpringSimulation(AuroraPhysics.swipeSpringBack, 0, 1, v),
+    );
+    _springCeilingTimer?.cancel();
+    _springCeilingTimer = Timer(AuroraMotion.springCeiling, () {
+      if (!_springing || !mounted) return;
+      _ctrl.stop();
+      _finishSpring();
+    });
+  }
+
+  double get _opacity =>
+      (1 - (_dragOffset.dx.abs() / 300)).clamp(0.0, 1.0);
+
   bool get _showSuper => _dragOffset.dy < -60 && _dragOffset.dx.abs() < 60;
 
   void _onDragStart(DragStartDetails d) {
     if (!widget.isTop) return;
+    _cancelSpring();
     setState(() => _isDragging = true);
   }
 
@@ -67,176 +131,145 @@ class _SwipeCardState extends State<SwipeCard>
     if (!widget.isTop) return;
     final vx = d.velocity.pixelsPerSecond.dx;
     final vy = d.velocity.pixelsPerSecond.dy;
+    // Release threshold: min(35% of card width, 150px) (spec 3.2).
+    final cardWidth =
+        context.size?.width ?? MediaQuery.of(context).size.width;
+    final threshold = AuroraPhysics.datingReleaseThreshold(cardWidth);
 
-    if (_dragOffset.dx > _swipeThreshold || vx > 800) {
+    if (_dragOffset.dx > threshold ||
+        vx > AuroraPhysics.datingFlingVelocity) {
       HapticFeedback.mediumImpact();
       widget.onLike();
-    } else if (_dragOffset.dx < -_swipeThreshold || vx < -800) {
+    } else if (_dragOffset.dx < -threshold ||
+        vx < -AuroraPhysics.datingFlingVelocity) {
       HapticFeedback.mediumImpact();
       widget.onNope();
-    } else if (_dragOffset.dy < -_swipeThreshold || vy < -800) {
+    } else if (_dragOffset.dy < -threshold ||
+        vy < -AuroraPhysics.datingFlingVelocity) {
       HapticFeedback.heavyImpact();
       widget.onSuperLike();
     } else {
-      setState(() { _dragOffset = Offset.zero; _isDragging = false; });
+      _startSpringBack(vx);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.isTop) {
-      return _buildCard(showOverlay: false);
-    }
-
+    // The Aurora Person Card applies the translate + rotation itself
+    // from the offset passed in (external-drag mode), so this widget
+    // only keeps its fade + gesture handling.
     return GestureDetector(
       onPanStart: _onDragStart,
       onPanUpdate: _onDragUpdate,
       onPanEnd: _onDragEnd,
-      child: Transform.translate(
-        offset: _dragOffset,
-        child: Transform.rotate(
-          angle: _rotation * 0.0174533,
-          child: Opacity(
-            opacity: _dragOffset == Offset.zero ? 1.0 : _opacity,
-            child: _buildCard(showOverlay: true),
-          ),
-        ),
+      child: Opacity(
+        opacity: _dragOffset == Offset.zero ? 1.0 : _opacity,
+        child: _buildCard(showOverlay: widget.isTop),
       ),
     );
   }
 
   Widget _buildCard({required bool showOverlay}) {
     final p = widget.profile;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(
-          color: Colors.black.withOpacity(0.35),
-          blurRadius: 24, offset: const Offset(0, 10))],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: Stack(fit: StackFit.expand, children: [
-          // Photo
-          p.photos.isNotEmpty
-              ? Image.network(p.photos.first, fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => _colorFallback(p))
-              : _colorFallback(p),
-
-          // Gradient
-          Positioned(bottom: 0, left: 0, right: 0, height: 280,
-            child: DecoratedBox(decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Colors.black.withOpacity(0.9)])))),
-
-          // ✅ Swipe indicators
-          if (showOverlay && _showLike)
-            Positioned(top: 40, left: 20,
-              child: _Label(text: '❤️ LIKE', color: AuroraColors.ofContext(context).success)),
-          if (showOverlay && _showNope)
-            Positioned(top: 40, right: 20,
-              child: _Label(text: 'NOPE ✕', color: AuroraColors.ofContext(context).error)),
-          if (showOverlay && _showSuper)
-            Positioned(top: 40, left: 0, right: 0,
-              child: Center(child: _Label(
-                  text: '⭐ SUPER', color: AuroraColors.ofContext(context).secondary))),
-
-          // Compatibility
-          if (p.compatibilityPct > 0)
-            Positioned(top: 16, right: 16,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    return AuroraPersonCard(
+      images: p.photos.map((url) => NetworkImage(url)).toList(),
+      name: p.name,
+      age: p.age,
+      location: '${p.city} · ${p.distanceKm}',
+      isOnline: p.isOnline,
+      isVerified: p.isVerified,
+      // External-drag mode: SwipeCard owns the gesture; the card
+      // renders rotation + LIKE/NOPE stamps from this offset only.
+      interactive: false,
+      externalDragOffset: _dragOffset,
+      leadingBadge: p.isBoosted ? _boostBadge() : null,
+      trailingBadge:
+          p.compatibilityPct > 0 ? _compatBadge(p.compatibilityPct) : null,
+      topCenterBadge: showOverlay && _showSuper
+          ? _Label(
+              text: '⭐ SUPER',
+              color: AuroraColors.ofContext(context).secondary,
+            )
+          : null,
+      belowLocation: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (p.job != null) ...[
+            Row(children: [
+              const Icon(Icons.work_outline_rounded,
+                  color: Colors.white54, size: 14),
+              const SizedBox(width: 4),
+              Text(p.job!,
+                  style: const TextStyle(
+                      color: Colors.white54,
+                      fontSize: 13,
+                      fontFamily: 'Inter')),
+            ]),
+            const SizedBox(height: 10),
+          ],
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: p.interests.take(4).map((tag) {
+              return Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.5),
+                  color: Colors.white.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white.withOpacity(0.2))),
-                child: Row(children: [
-                  const Text('✨', style: TextStyle(fontSize: 12)),
-                  const SizedBox(width: 4),
-                  Text('${p.compatibilityPct}%', style: const TextStyle(
-                    color: Colors.white, fontSize: 12,
-                    fontWeight: FontWeight.w800, fontFamily: 'Inter')),
-                ]))),
-
-          // BOOST badge
-          if (p.isBoosted)
-            Positioned(top: 16, left: 16,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AuroraColors.ofContext(context).warning,
-                  borderRadius: BorderRadius.circular(8)),
-                child: const Text('🚀 Boosted', style: TextStyle(
-                  color: Colors.white, fontSize: 10,
-                  fontWeight: FontWeight.w800, fontFamily: 'Inter')))),
-
-          // Info
-          Positioned(left: 18, right: 18, bottom: 18,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Flexible(child: Text('${p.name}, ${p.age}',
-                  style: const TextStyle(color: Colors.white, fontSize: 26,
-                    fontWeight: FontWeight.w900, fontFamily: 'Inter'))),
-                const SizedBox(width: 8),
-                if (p.isVerified)
-                  const Icon(Icons.verified_rounded,
-                      color: AuroraColors.dark.secondary, size: 22),
-                if (p.isOnline) ...[
-                  const SizedBox(width: 6),
-                  Container(width: 10, height: 10,
-                    decoration: const BoxDecoration(
-                      color: AuroraColors.dark.success, shape: BoxShape.circle)),
-                ],
-              ]),
-              const SizedBox(height: 4),
-              Row(children: [
-                const Icon(Icons.location_on_rounded,
-                    color: Colors.white70, size: 14),
-                const SizedBox(width: 4),
-                Text('${p.city} · ${p.distanceKm}',
-                  style: const TextStyle(color: Colors.white70,
-                    fontSize: 13, fontFamily: 'Inter')),
-              ]),
-              if (p.job != null) ...[
-                const SizedBox(height: 4),
-                Row(children: [
-                  const Icon(Icons.work_outline_rounded,
-                      color: Colors.white54, size: 14),
-                  const SizedBox(width: 4),
-                  Text(p.job!, style: const TextStyle(
-                    color: Colors.white54, fontSize: 13, fontFamily: 'Inter')),
-                ]),
-              ],
-              const SizedBox(height: 10),
-              // Interests chips
-              Wrap(spacing: 6, runSpacing: 6,
-                children: p.interests.take(4).map((tag) => Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white.withOpacity(0.2))),
-                  child: Text(tag, style: const TextStyle(
-                    color: Colors.white, fontSize: 11,
-                    fontWeight: FontWeight.w600, fontFamily: 'Inter')),
-                )).toList()),
-            ])),
-        ]),
+                  border:
+                      Border.all(color: Colors.white.withOpacity(0.2)),
+                ),
+                child: Text(tag,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: 'Inter')),
+              );
+            }).toList(),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _colorFallback(DatingProfile p) {
-    final colors = [
-      AuroraColors.dark.surfaceVariant, AuroraColors.dark.surfaceVariant,
-      AuroraColors.dark.surfaceVariant, AuroraColors.dark.background,
-    ];
-    final color = colors[p.id.hashCode % colors.length];
-    return Container(color: color,
-      child: Center(child: Text(p.name[0],
-        style: const TextStyle(color: Colors.white, fontSize: 60,
-          fontWeight: FontWeight.w900))));
+  Widget _boostBadge() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: AuroraColors.ofContext(context).warning,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: const Text('🚀 Boosted',
+          style: TextStyle(
+              color: Colors.white,
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+              fontFamily: 'Inter')),
+    );
+  }
+
+  Widget _compatBadge(int pct) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.5),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withOpacity(0.2)),
+      ),
+      child: Row(children: [
+        const Text('✨', style: TextStyle(fontSize: 12)),
+        const SizedBox(width: 4),
+        Text('$pct%',
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                fontFamily: 'Inter')),
+      ]),
+    );
   }
 }
 
@@ -247,12 +280,15 @@ class _Label extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-    decoration: BoxDecoration(
-      color: color.withOpacity(0.15),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: color.withOpacity(0.7), width: 2.5)),
-    child: Text(text, style: TextStyle(color: color, fontSize: 16,
-      fontWeight: FontWeight.w900, fontFamily: 'Inter')));
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+          color: color.withOpacity(0.15),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: color.withOpacity(0.7), width: 2.5)),
+      child: Text(text,
+          style: TextStyle(
+              color: color,
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+              fontFamily: 'Inter')));
 }
-

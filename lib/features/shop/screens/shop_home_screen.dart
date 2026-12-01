@@ -198,7 +198,7 @@ class _ShopHomeScreenState extends State<ShopHomeScreen> {
                   physics: const NeverScrollableScrollPhysics(),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 0.75),
+                    crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 0.62),
                   itemCount: _shopCtrl.products.isNotEmpty ? _shopCtrl.products.length : mockProducts.length,
                   itemBuilder: (_, i) => ProductCard(
                     product: _shopCtrl.products.isNotEmpty ? _shopCtrl.products[i] : mockProducts[i],

@@ -54,6 +54,8 @@ class AuroraGallery extends StatefulWidget {
     this.maxHeight,
     this.onPageChanged,
     this.showIndicator = true,
+    this.controller,
+    this.physics,
   });
 
   /// Image providers, in order. At least one.
@@ -70,12 +72,24 @@ class AuroraGallery extends StatefulWidget {
   final ValueChanged<int>? onPageChanged;
   final bool showIndicator;
 
+  /// External page controller (e.g. the Person Card drives photo
+  /// browsing by tap zones so the horizontal drag stays the card
+  /// swipe). When null, the gallery owns its own controller.
+  final PageController? controller;
+
+  /// Scroll physics override. Defaults to
+  /// [AuroraBouncingScrollPhysics]. The Person Card passes
+  /// [NeverScrollableScrollPhysics] so the card swipe owns the
+  /// horizontal drag and photos flip by tap instead.
+  final ScrollPhysics? physics;
+
   @override
   State<AuroraGallery> createState() => _AuroraGalleryState();
 }
 
 class _AuroraGalleryState extends State<AuroraGallery> {
   late final PageController _controller;
+  bool _ownsController = true;
   int _index = 0;
   final TransformationController _zoomController =
       TransformationController();
@@ -93,12 +107,13 @@ class _AuroraGalleryState extends State<AuroraGallery> {
   @override
   void initState() {
     super.initState();
-    _controller = PageController();
+    _ownsController = widget.controller == null;
+    _controller = widget.controller ?? PageController();
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    if (_ownsController) _controller.dispose();
     _zoomController.dispose();
     super.dispose();
   }
@@ -121,7 +136,7 @@ class _AuroraGalleryState extends State<AuroraGallery> {
           children: [
             PageView.builder(
               controller: _controller,
-              physics: const AuroraBouncingScrollPhysics(),
+              physics: widget.physics ?? const AuroraBouncingScrollPhysics(),
               onPageChanged: _onPageChanged,
               itemCount: widget.images.length,
               itemBuilder: (context, index) {

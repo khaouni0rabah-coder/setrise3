@@ -452,3 +452,253 @@ strings and `${...}` nesting reports **all 37 files balanced**.
 - Light-mode visual check: const leaf widgets (mock palettes, model badge
   colors, template colors) resolve dark tokens and will not flip in light
   mode until they are made non-const — a follow-up, not a Phase 2 defect.
+
+---
+
+## Phase 3 — Aurora card widgets (Story / Video / Person / Shop), built + wired (2026-12-01, unpushed)
+
+All four card widgets from spec §9 were built fully and wired into the
+screens whose data model fits. No logic, data model, or navigation was
+changed; no public widget was renamed; no push was made (push is the
+parent's job). The code is still unbuilt/unverified — no Flutter SDK.
+
+### New files (5)
+
+| File | Widget | Spec |
+|---|---|---|
+| `lib/core/widgets/aurora_cards.dart` | Barrel + shared helpers | §9 / §17 |
+| `lib/core/widgets/story_card.dart` | `AuroraStoryCard` | §9.1 |
+| `lib/core/widgets/video_card.dart` | `AuroraVideoCard`, `AuroraVideoAction`, `AuroraVideoActionColumn`, `AuroraVideoDescription` | §9.2 |
+| `lib/core/widgets/person_card.dart` | `AuroraPersonCard` | §9.4 |
+| `lib/core/widgets/shop_card.dart` | `AuroraShopCard` | §9.5 |
+
+Shared helpers (`aurora_cards.dart`): `AuroraFormatters.formatCount`
+(1,200 → "1.2K", 15,000 → "15K", 1,200,000 → "1.2M", <1,000 as-is)
+and `AuroraBrokenImage` (§17: surfaceVariant bg + 32px broken-image
+icon, textSecondary). All four cards are exported from
+`aurora_cards.dart` and from the `lib/core/theme/aurora.dart` barrel
+(`export '../widgets/aurora_cards.dart';`).
+
+**Story Card (§9.1):** 104x150, squircle 22, 3px gradient ring
+(primary → secondary, 135°) + 4px solid textPrimary dot top-right
+when unviewed; viewed = divider color, no gradient, no dot (the dot's
+absence is the second, non-color cue); live = success → info gradient
++ 14px pulsing like-color dot top-right (1.5s); bottom gradient
+adaptive (`AuroraContentColor.bottomGradient`) or fallback; name pill
+overline, rgba(background, 0.55) + 6px blur, padding 9/5, 8px margin;
+status badge 14px, 8px margin; 200ms linear image crossfade; `isOwn`
+variant (40px primary + button). Props: image/imageUrl, name,
+isViewed, isLive, isOwn, onTap, optional `contentColor` (raw —
+clamped inside the card; no automatic network fetching).
+
+**Video Card (§9.2):** edge-to-edge full screen, no radius; action
+column right: avatar 36px + 2px primary ring + adaptive glow
+(`avatarGlow`, 7% opacity, 8px blur) when a content color is given,
+20px gaps, Like → Comment → Save → Share, icon 30px in 44px touch
+targets, counter caption/textPrimary 4px below, `formatCount`;
+description: username + age, location pin 14 + caption white 90%,
+bodyMedium maxLines 2 + "...more" (expands inline on tap);
+background gradient rgba(0,0,0,0.6) → transparent at 40% height;
+double-tap like: heart 120px at the tap point clamped 32px from any
+edge (`AuroraPhysics.doubleTapHeartEdgeClamp`), 0 → 1.3 → 1.0,
+elasticOut 600ms (`AuroraMotion.doubleTapLike` + `bouncyCurve`),
+medium haptic at start, color via `likeBurst(like, clamped)` when a
+content color is present, `onDoubleTap` else `onLike` when not liked;
+multi-photo posts use `AuroraGallery` in place of a single image. The
+video player itself is out of scope — the card takes a `child` (video
+surface) or image provider(s); no player was invented.
+
+**Person Card (§9.4):** 3:4 ratio, squircle 24, elevation1 shadow;
+photos via shared `AuroraGallery` (external controller +
+`NeverScrollableScrollPhysics` in interactive mode — the card swipe
+owns the horizontal drag; photos flip by tapping the left/right third
+of the top 55%, handled in the card's `onTapUp` by position, NOT by
+nested detectors, because a nested tap would also fire the card's
+`onTap`); bottom gradient rgba(0,0,0,0.8) → transparent at 45% or
+adaptive; name + age 22px Bold white + 6px gap + verified icon +
+pulsing 8px success online dot (2s, scale 1 → 1.4 → 1); location
+bodyMedium white 90% + pin 14; slots `leadingBadge` / `trailingBadge`
+/ `topCenterBadge` / `belowLocation`; tap scale 1 → 1.03, 150ms
+easeOut. Interactive mode owns the drag: rotation =
+(dragX / screenWidth) × 15° (max 15, `AuroraPhysics.swipeRotation`),
+LIKE/NOPE stamps fade in after 40px (`swipeStampOpacity`), release
+threshold `datingReleaseThreshold` (min 35% of card width, 150px) or
+velocity > 800px/s → fling-off in the drag's direction (duration from
+distance/speed, clamped 150–600ms, easeOut), below threshold →
+spring-back (`swipeSpringBack`, mass 1 / stiffness 300 / damping 20)
+with the 600ms hard ceiling (`AuroraMotion.springCeiling`). External
+mode (`interactive: false`) adds no detectors and renders rotation +
+stamps from `externalDragOffset` only. Note: Gallery double-tap zoom
+only works in the card's center third — the photo tap zones consume
+taps on the sides.
+
+**Shop Card (§9.5):** 2-column grid, 1:1 image, squircle 18, hairline
+border (1px divider @ 60% Dark / full in Light); text area 12px
+padding; name bodyMedium SemiBold maxLines 1; 5 stars @ 12px (filled
+warning, empty divider) + numeric rating + review count; price style
++ priceStrike original alongside; discount badge top-left, warning
+bg (never like-red), white overline text; floating 40px circle cart
+button, primary bg + onPrimary icon, 550ms elasticOut bounce
+(TweenSequence 1 → 1.3 → 1.0 over `AuroraMotion.bouncy`) + medium
+haptic, required `onAddToCart`; shop top edge 2px clamped-color @ 40%
+when a content color is given (inline, equivalent to
+`AuroraContentColor.shopTopEdge`); image failure → `AuroraBrokenImage`.
+
+### Changed files (11)
+
+- `lib/core/theme/aurora.dart` — one line: exports
+  `../widgets/aurora_cards.dart`.
+- `lib/core/theme/gallery_widget.dart` — additive only: optional
+  `controller` (`PageController?`) and `physics` (`ScrollPhysics?`)
+  params on `AuroraGallery`; `_ownsController` tracking so an external
+  controller is never disposed. Defaults preserve existing behavior.
+- `lib/features/shop/widgets/product_card.dart` — rebuilt on
+  `AuroraShopCard`, same public constructor (`ProductCard({required
+  product})`, optional `onAddToCart` added). The catalogue has no real
+  photos — `ProductModel.images` holds emoji stand-ins — so the emoji
+  is passed as `imagePlaceholder` (48px). Discount badge computed
+  from `oldPrice` ("-X%"). Tap still navigates to
+  `ProductDetailScreen`. No cart system exists in the repo: when the
+  parent supplies no `onAddToCart`, tapping the cart button shows a
+  SnackBar ("<name> added to cart") instead of doing nothing.
+- `lib/features/shop/screens/` (8 files) — `childAspectRatio: 0.75`
+  → **0.62** in every grid using `ProductCard`: `category_screen`,
+  `daily_deals_screen`, `flash_sale_screen`, `recommended_screen`,
+  `shop_home_screen`, `trending_now_screen`, `user_shop_screen`,
+  `wishlist_screen`. Computed: the card needs image width W + ~89px
+  of text area; at 0.75 the cell height (1.33W) overflows by ~42px at
+  W≈174; 0.62 gives 1.61W, safe. `SellerProductCard` is a row widget,
+  not a grid card — not wired.
+- `lib/features/date/screens/widgets/swipe_card.dart` — `_buildCard`
+  now returns `AuroraPersonCard` in **external mode**
+  (`interactive: false`, `externalDragOffset: _dragOffset`):
+  SwipeCard keeps its gesture controller as the source of truth for
+  swipe state and the card renders rotation + LIKE/NOPE stamps only,
+  so the two never fight. The card's own `Transform` applies the
+  offset/rotation, so SwipeCard's build no longer wraps it in its own
+  `Transform.translate`/`rotate` (only its fade `Opacity` remains).
+  Threshold/velocity now come from `AuroraPhysics`
+  (`datingReleaseThreshold`, `datingFlingVelocity`); the previously
+  unused `_ctrl` (300ms) now drives spring-back via
+  `SpringSimulation(swipeSpringBack, 0, 1, v)` with the 600ms ceiling
+  timer (previously the card snapped back instantly). Super-like
+  (upward swipe) kept, via the card's `topCenterBadge` slot; BOOST
+  badge → `leadingBadge`, compatibility % pill → `trailingBadge`,
+  job row + interest chips (max 4) → `belowLocation`. Public API
+  unchanged (`profile`, `isTop`, `onLike`, `onNope`, `onSuperLike`).
+
+### Deliberately NOT wired (with reasons)
+
+- **Story bar** (`lib/features/setrize/screens/widgets/stories_bar.dart`):
+  `lib/features/setrize/models/story_model.dart` does not exist
+  (Phase 1 error #4), so `SetrizeStoriesBar` is unused dead code that
+  imports a missing file; and it is a 58px circle-avatar rail (88px
+  high), not the 104x150 rectangular Aurora Story Card — there is no
+  story data model to map onto the card. Left untouched.
+- **Video feed** (`SetScreen` → vertical `PageView` of `PostCard`s):
+  there is no real video player anywhere in the repo
+  (`VideoPlayer`/`video_player` appears nowhere in setrize/home/
+  player; `lib/features/player/` has only empty dirs), and `PostCard`
+  is heavily custom — horizontal swipe-to-dismiss (threshold 22% of
+  width or velocity > 850, rotation (dragX/width)×0.08), dynamic color
+  background (`PostModel.backgroundColor`), 700ms elasticOut
+  star-burst double-tap heart, action bar (Like/Comment/Boost/
+  music-disk/Share/Info), bottom info with Follow, info/message
+  sheets. Replacing it with `AuroraVideoCard` would break Boost,
+  music-disk, Info, and the dismiss behavior. `AuroraVideoCard` was
+  built fully standalone instead; wiring it into the feed is a
+  follow-up that needs a real video surface and a decision on which
+  `PostCard` behaviors to keep.
+- **`DateStoryModel`** (date feature): emoji avatar/mediaUrls — not a
+  fit for the rectangular Story Card. Skipped.
+- **Story/Video/Person/Shop card widgets as separate files** were
+  built; no screen was forced onto a card whose data did not fit.
+
+### Defects found and fixed during Phase 3
+
+- `person_card.dart`: three defects in the first draft — (1) the photo
+  tap zones were zero-width `Positioned` placeholders (non-functional);
+  (2) an `Opacity` wrapper that always evaluated to 1.0; (3)
+  `_flingOff` added a new listener to `_springController` on every
+  call, accumulating listeners, and the shared `_onSpringTick`
+  listener fought the fling animation. Fixed by rewriting the file:
+  one controller + one listener + one `_springTween` drives both
+  spring-back and fling-off (`_springIsFling` distinguishes them),
+  photo flipping moved to `onTapUp` by tap position, dead `Opacity`
+  removed, `_PhotoTapZone` deleted.
+- `video_card.dart`: a junk zero-height `Positioned` placeholder block
+  was removed during writing (one line too many was deleted by the
+  cleanup and the `Positioned(` line restored — the top-scrim block
+  was re-read and reads correctly), and a redundant ternary was
+  simplified.
+- Two API names used in early drafts did not exist and were corrected
+  before verification: `AuroraMotion.doubleTapHeart` →
+  `AuroraMotion.doubleTapLike` (+ `bouncyCurve` for the elasticOut),
+  and the bottom-sheet radius token does not exist (the description
+  expands inline instead, no sheet).
+
+### Verification performed (read-only)
+
+- Dart-aware brace/paren/bracket balance (string/comment-stripping
+  counter that also blanks `${...}` interpolations) over all 17
+  new/changed files: **0 imbalances**. Note: the simpler counter
+  falsely flagged `swipe_card.dart` (4 extra `(`, 3 extra `[`, 1
+  extra `{`) because it strips `//` comments before strings; the
+  interpolation-aware counter shows it balanced (137/137, 4/4, 27/27).
+- Grep: `palette_generator` / `figma_squircle` / `SFProDisplay` = **0**
+  in new/changed files; `Color(0x...)` = **0** in the four wired
+  screens (`stories_bar`, `post_card`, `swipe_card`, `product_card` +
+  the 8 shop grids).
+- Every import in the new files resolves: `flutter`,
+  `dart:async`/`dart:math`/`dart:ui`, relative paths that exist
+  (`../theme/*`, `product_detail_screen.dart`,
+  `../models/product_model.dart`), and
+  `package:creator_studio/...` paths that exist — except the
+  pre-existing `package:creator_studio/features/date/models/
+  dating_profile_model.dart` import in `swipe_card.dart`, which was
+  already broken before Phase 3 (Phase 1 error #4) and was kept
+  unchanged.
+- Every theme API used was checked against the actual files:
+  `AuroraColors.ofContext` + tokens, `AuroraTextStyles` (incl.
+  `username`), `AuroraRadius` (incl. `squircleBorder`,
+  `stadiumRadius`), `AuroraMotion` (`doubleTapLike` 600ms,
+  `bouncy`/`bouncyCurve`, `springCeiling`, `livePulse`,
+  `onlinePulse`), `AuroraPhysics` (`swipeRotation`,
+  `swipeStampOpacity`, `datingReleaseThreshold`,
+  `datingFlingVelocity`, `swipeSpringBack`,
+  `doubleTapHeartEdgeClamp` = 32), `AuroraContentColor` (`clamp`,
+  `bottomGradient`, `fallbackBottomGradient`, `avatarGlow` returns a
+  single `BoxShadow` — wrapped in a list at the call site,
+  `likeBurst(likeRed, clamped)` takes two args),
+  `AuroraGallery` (`controller`/`physics` params added in this phase),
+  `AuroraIcons` (`videoActionSize`, `minTouchTarget`, `storyBadge`),
+  `AuroraElevation.elevation1`, `AuroraHaptics.medium()`.
+
+### Pre-existing errors hit while reading (not fixed)
+
+- `lib/features/setrize/models/story_model.dart` missing (Phase 1
+  error #4) — blocks any Story Card wiring and makes
+  `SetrizeStoriesBar` dead code.
+- `lib/features/date/models/dating_profile_model.dart` missing
+  (Phase 1 error #4) — `swipe_card.dart` and `discover_tab.dart`
+  (which uses `SwipeCard` + `DatingProfile.mockProfiles()`) do not
+  compile today for this pre-existing reason; the Phase 3 wiring
+  changes no imports and no public API, so it adds no new breakage.
+- No real video player in the repo; `lib/features/player/` is empty
+  dirs — the Video Card is standalone until a video surface exists.
+
+### What still needs a Flutter SDK to verify (Phase 3 additions)
+
+- `flutter pub get` (must resolve `google_fonts` /
+  `shared_preferences` against 40+ existing deps) + `flutter analyze`
+  on the 5 new widget files, the 2 rewritten files
+  (`swipe_card.dart`, `product_card.dart`), the 8 grid files, and
+  `aurora.dart` / `gallery_widget.dart`.
+- Runtime behavior, all unverified: swipe spring-back/fling-off and
+  the 600ms ceiling on the Person Card (and the same physics via the
+  SwipeCard controller); double-tap heart position clamp (32px) and
+  the 0 → 1.3 → 1.0 elasticOut over 600ms; Gallery photo flipping by
+  tap in the Person Card; cart-button bounce (550ms elasticOut) on the
+  Shop Card; the 8 shop grids at `childAspectRatio: 0.62` with real
+  content (no overflow); Story Card ring/dot states; light-mode
+  rendering of all four cards.

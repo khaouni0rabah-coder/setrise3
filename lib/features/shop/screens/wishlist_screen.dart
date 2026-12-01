@@ -61,7 +61,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                     crossAxisCount: 2,
                     crossAxisSpacing: 10,
                     mainAxisSpacing: 10,
-                    childAspectRatio: 0.75,
+                    childAspectRatio: 0.62,
                   ),
                   itemCount: items.length,
                   itemBuilder: (_, i) => ProductCard(product: items[i]),
