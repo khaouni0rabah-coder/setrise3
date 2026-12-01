@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import '../theme/app_colors.dart';
 
 class VipLevel {
@@ -19,8 +20,8 @@ class VipLevel {
 
 // تم تعريفه كـ const بشكل صحيح
 const List<VipLevel> vipLevels = [
-  VipLevel(name: 'VIP', requiredCoins: 100, badgeColor: Color(0xFFFFD60A), badgeIcon: '⭐', perks: ['شارة VIP', 'دخول الغرف المميزة', 'رموز تعبيرية حصرية']),
-  VipLevel(name: 'Gold VIP', requiredCoins: 500, badgeColor: Color(0xFFFFD60A), badgeIcon: '🌟', perks: ['كل مزايا VIP', 'أولوية في الدردشة', 'هدية يومية مجانية']),
-  VipLevel(name: 'Diamond VIP', requiredCoins: 2000, badgeColor: Color(0xFF00BCD4), badgeIcon: '💎', perks: ['كل مزايا Gold', 'مدير في الغرف', 'خصم 20% على الهدايا']),
-  VipLevel(name: 'Legend', requiredCoins: 10000, badgeColor: Color(0xFFFF4500), badgeIcon: '👑', perks: ['كل المزايا', 'غرفة خاصة', 'مدير عام', 'ربح من البثوث']),
+  VipLevel(name: 'VIP', requiredCoins: 100, badgeColor: AuroraColors.dark.warning, badgeIcon: '⭐', perks: ['شارة VIP', 'دخول الغرف المميزة', 'رموز تعبيرية حصرية']),
+  VipLevel(name: 'Gold VIP', requiredCoins: 500, badgeColor: AuroraColors.dark.warning, badgeIcon: '🌟', perks: ['كل مزايا VIP', 'أولوية في الدردشة', 'هدية يومية مجانية']),
+  VipLevel(name: 'Diamond VIP', requiredCoins: 2000, badgeColor: AuroraColors.dark.secondary, badgeIcon: '💎', perks: ['كل مزايا Gold', 'مدير في الغرف', 'خصم 20% على الهدايا']),
+  VipLevel(name: 'Legend', requiredCoins: 10000, badgeColor: AuroraColors.dark.error, badgeIcon: '👑', perks: ['كل المزايا', 'غرفة خاصة', 'مدير عام', 'ربح من البثوث']),
 ];

@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import 'package:creator_studio/features/chat/models/chat_models.dart';
 
 class ConversationTile extends StatelessWidget {
@@ -28,22 +29,22 @@ class ConversationTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        color: Colors.white,
+        color: AuroraColors.ofContext(context).surface,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(children: [
           // Avatar
           Stack(children: [
             CircleAvatar(radius: 28,
-              backgroundColor: const Color(0xFFE5E5EA),
-              child: Text(c.name[0], style: const TextStyle(
-                color: Color(0xFF3C3C43), fontWeight: FontWeight.w700,
+              backgroundColor: AuroraColors.ofContext(context).surfaceVariant,
+              child: Text(c.name[0], style: TextStyle(
+                color: AuroraColors.ofContext(context).textPrimary, fontWeight: FontWeight.w700,
                 fontSize: 20))),
             if (c.isOnline)
               Positioned(bottom: 0, right: 0,
                 child: Container(width: 12, height: 12,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF34C759), shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 2)))),
+                    color: AuroraColors.ofContext(context).success, shape: BoxShape.circle,
+                    border: Border.all(color: AuroraColors.ofContext(context).surface, width: 2)))),
           ]),
           const SizedBox(width: 12),
 
@@ -51,19 +52,19 @@ class ConversationTile extends StatelessWidget {
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               if (c.isPinned)
-                const Padding(padding: EdgeInsets.only(right: 4),
+                Padding(padding: const EdgeInsets.only(right: 4),
                   child: Icon(CupertinoIcons.pin_fill,
-                    size: 12, color: Color(0xFF8E8E93))),
+                    size: 12, color: AuroraColors.ofContext(context).textSecondary)),
               Flexible(child: Text(c.name,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600,
-                  color: Colors.black), overflow: TextOverflow.ellipsis)),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600,
+                  color: AuroraColors.ofContext(context).textPrimary), overflow: TextOverflow.ellipsis)),
               if (c.isVerified) ...[
                 const SizedBox(width: 3),
-                const Icon(Icons.verified_rounded, color: Color(0xFF007AFF), size: 14)],
+                Icon(Icons.verified_rounded, color: AuroraColors.ofContext(context).secondary, size: 14)],
               const Spacer(),
               Text(_timeAgo(c.lastMessageTime),
                 style: TextStyle(fontSize: 13,
-                  color: hasUnread ? const Color(0xFF007AFF) : const Color(0xFF8E8E93))),
+                  color: hasUnread ? AuroraColors.ofContext(context).secondary : AuroraColors.ofContext(context).textSecondary)),
             ]),
             const SizedBox(height: 3),
             Row(children: [
@@ -72,24 +73,24 @@ class ConversationTile extends StatelessWidget {
                 Icon(c.lastMessageStatus == MessageStatus.read
                   ? CupertinoIcons.checkmark_alt : CupertinoIcons.checkmark,
                   size: 13, color: c.lastMessageStatus == MessageStatus.read
-                    ? const Color(0xFF4FC3F7) : const Color(0xFF8E8E93)),
+                    ? AuroraColors.ofContext(context).secondary : AuroraColors.ofContext(context).textSecondary),
                 const SizedBox(width: 3),
               ],
               if (c.isMuted)
-                const Padding(padding: EdgeInsets.only(right: 3),
-                  child: Icon(CupertinoIcons.bell_slash, size: 13, color: Color(0xFF8E8E93))),
+                Padding(padding: const EdgeInsets.only(right: 3),
+                  child: Icon(CupertinoIcons.bell_slash, size: 13, color: AuroraColors.ofContext(context).textSecondary)),
               Expanded(child: Text(c.lastMessage ?? '',
                 maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 14,
-                  color: hasUnread ? Colors.black : const Color(0xFF8E8E93),
+                  color: hasUnread ? AuroraColors.ofContext(context).textPrimary : AuroraColors.ofContext(context).textSecondary,
                   fontWeight: hasUnread ? FontWeight.w500 : FontWeight.normal))),
               if (hasUnread)
                 Container(width: 20, height: 20,
                   decoration: BoxDecoration(
-                    color: c.isMuted ? const Color(0xFF8E8E93) : const Color(0xFF007AFF),
+                    color: c.isMuted ? AuroraColors.ofContext(context).textDisabled : AuroraColors.ofContext(context).primary,
                     shape: BoxShape.circle),
                   child: Center(child: Text('${c.unreadCount}',
-                    style: const TextStyle(color: Colors.white, fontSize: 11,
+                    style: TextStyle(color: AuroraColors.ofContext(context).onPrimary, fontSize: 11,
                       fontWeight: FontWeight.w700)))),
             ]),
           ])),

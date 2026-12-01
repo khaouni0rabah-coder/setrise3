@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import 'package:creator_studio/features/date/models/dating_profile_model.dart';
 
 class SwipeCard extends StatefulWidget {
@@ -132,14 +133,14 @@ class _SwipeCardState extends State<SwipeCard>
           // ✅ Swipe indicators
           if (showOverlay && _showLike)
             Positioned(top: 40, left: 20,
-              child: _Label(text: '❤️ LIKE', color: const Color(0xFF34C759))),
+              child: _Label(text: '❤️ LIKE', color: AuroraColors.ofContext(context).success)),
           if (showOverlay && _showNope)
             Positioned(top: 40, right: 20,
-              child: _Label(text: 'NOPE ✕', color: const Color(0xFFFF3B30))),
+              child: _Label(text: 'NOPE ✕', color: AuroraColors.ofContext(context).error)),
           if (showOverlay && _showSuper)
             Positioned(top: 40, left: 0, right: 0,
               child: Center(child: _Label(
-                  text: '⭐ SUPER', color: const Color(0xFF007AFF)))),
+                  text: '⭐ SUPER', color: AuroraColors.ofContext(context).secondary))),
 
           // Compatibility
           if (p.compatibilityPct > 0)
@@ -164,7 +165,7 @@ class _SwipeCardState extends State<SwipeCard>
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFF9500),
+                  color: AuroraColors.ofContext(context).warning,
                   borderRadius: BorderRadius.circular(8)),
                 child: const Text('🚀 Boosted', style: TextStyle(
                   color: Colors.white, fontSize: 10,
@@ -180,12 +181,12 @@ class _SwipeCardState extends State<SwipeCard>
                 const SizedBox(width: 8),
                 if (p.isVerified)
                   const Icon(Icons.verified_rounded,
-                      color: Color(0xFF007AFF), size: 22),
+                      color: AuroraColors.dark.secondary, size: 22),
                 if (p.isOnline) ...[
                   const SizedBox(width: 6),
                   Container(width: 10, height: 10,
                     decoration: const BoxDecoration(
-                      color: Color(0xFF34C759), shape: BoxShape.circle)),
+                      color: AuroraColors.dark.success, shape: BoxShape.circle)),
                 ],
               ]),
               const SizedBox(height: 4),
@@ -228,8 +229,8 @@ class _SwipeCardState extends State<SwipeCard>
 
   Widget _colorFallback(DatingProfile p) {
     final colors = [
-      const Color(0xFF1A0A2E), const Color(0xFF0A1628),
-      const Color(0xFF2E1A0A), const Color(0xFF0A1A0A),
+      AuroraColors.dark.surfaceVariant, AuroraColors.dark.surfaceVariant,
+      AuroraColors.dark.surfaceVariant, AuroraColors.dark.background,
     ];
     final color = colors[p.id.hashCode % colors.length];
     return Container(color: color,

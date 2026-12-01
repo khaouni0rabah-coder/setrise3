@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import '../theme/app_colors.dart';
 
 class PublishButton extends StatelessWidget {
@@ -18,7 +19,7 @@ class PublishButton extends StatelessWidget {
         height: 56,
         decoration: BoxDecoration(
           color: isLoading ? PostColors.accent.withOpacity(0.7) : PostColors.accent,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(AuroraRadius.stadiumRadius(56)),
           boxShadow: [
             BoxShadow(
               color: PostColors.accent.withOpacity(0.35),

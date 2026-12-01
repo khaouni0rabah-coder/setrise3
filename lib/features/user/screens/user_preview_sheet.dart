@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 
 void showUserPreviewSheet(
   BuildContext context, {
@@ -13,7 +14,7 @@ void showUserPreviewSheet(
   int postsCount = 0,
   bool isVerified = false,
   bool isFollowing = false,
-  Color accent = const Color(0xFF6C63FF),
+  Color accent = AuroraColors.dark.secondary,
   VoidCallback? onViewProfile,
 }) {
   showModalBottomSheet(
@@ -113,7 +114,7 @@ class _UserPreviewSheetState extends State<_UserPreviewSheet>
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFF0D0D0D),
+        color: AuroraColors.dark.surface,
         borderRadius:
             BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -303,7 +304,7 @@ class _UserPreviewSheetState extends State<_UserPreviewSheet>
       backgroundColor: Colors.transparent,
       builder: (_) => Container(
         decoration: const BoxDecoration(
-          color: Color(0xFF0D0D0D),
+          color: AuroraColors.dark.surface,
           borderRadius:
               BorderRadius.vertical(top: Radius.circular(28)),
         ),

@@ -2,6 +2,7 @@ import 'dart:math' show cos, sin, pi;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../data/formatters.dart';
@@ -757,7 +758,7 @@ class _InfoSheet extends StatelessWidget {
             filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFF0D0D0D).withOpacity(0.88),
+                color: AuroraColors.dark.background.withOpacity(0.88),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
                 border: Border(top: BorderSide(color: accent.withOpacity(0.35), width: 1.4)),
               ),
@@ -1038,7 +1039,7 @@ class _MessageSheetState extends State<_MessageSheet> {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
             child: Container(
-              color: const Color(0xFF0C0C0C).withOpacity(0.9),
+              color: AuroraColors.dark.background.withOpacity(0.9),
               child: ListView(
                 controller: controller,
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),

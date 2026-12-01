@@ -5,6 +5,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../filters/filter_registry.dart';
@@ -187,29 +188,29 @@ class _FilterTile extends StatelessWidget {
     switch (id) {
       case 'none':
         return const LinearGradient(
-          colors: [Color(0xFF4A4A4A), Color(0xFF2A2A2A)],
+          colors: [AuroraColors.dark.textDisabled, AuroraColors.dark.divider],
         );
       case 'vivid':
         return const LinearGradient(
-          colors: [Color(0xFFFF375F), Color(0xFFA855F7)],
+          colors: [AuroraColors.dark.like, AuroraColors.dark.secondary],
         );
       case 'warm':
         return const LinearGradient(
-          colors: [Color(0xFFFF9500), Color(0xFFFF2D55)],
+          colors: [AuroraColors.dark.warning, AuroraColors.dark.like],
         );
       case 'cool':
         return const LinearGradient(
-          colors: [Color(0xFF007AFF), Color(0xFF64D2FF)],
+          colors: [AuroraColors.dark.secondary, AuroraColors.dark.secondary],
         );
       case 'grayscale':
       case 'sepia':
       case 'invert':
         return const LinearGradient(
-          colors: [Color(0xFF8E8E93), Color(0xFF3A3A3C)],
+          colors: [AuroraColors.dark.textSecondary, AuroraColors.dark.textDisabled],
         );
       default:
         return const LinearGradient(
-          colors: [Color(0xFF4A4A4A), Color(0xFF2A2A2A)],
+          colors: [AuroraColors.dark.textDisabled, AuroraColors.dark.divider],
         );
     }
   }

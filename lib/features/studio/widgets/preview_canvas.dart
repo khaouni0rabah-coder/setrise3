@@ -9,6 +9,7 @@ library;
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import 'package:video_player/video_player.dart';
 
 import '../entities/layer.dart';
@@ -55,9 +56,9 @@ class PreviewCanvas extends StatelessWidget {
           color: StudioColors.canvas,
           borderRadius: BorderRadius.circular(StudioRadius.lg),
           border: Border.all(color: StudioColors.separator, width: 0.5),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
-              color: Color(0x40000000),
+              color: AuroraColors.dark.background.withOpacity(0.25),
               blurRadius: 30,
               spreadRadius: -8,
               offset: Offset(0, 12),

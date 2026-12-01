@@ -231,10 +231,9 @@ class _BubbleContent extends StatelessWidget {
       bottomRight: Radius.circular(isMe ? 4 : 18),
     );
     final bubbleColor = isMe
-        ? (Theme.of(context).brightness == Brightness.dark
-            // surfaceVariant #1A2230 + 10% primary overlay = #2E3643.
-            ? const Color(0xFF2E3643)
-            : colors.primary.withOpacity(0.10))
+        // surfaceVariant + 10% primary overlay (spec section 12).
+        ? Color.alphaBlend(
+            colors.primary.withOpacity(0.10), colors.surfaceVariant)
         : Colors.transparent;
 
     final body = _buildBody(context, isMe, colors);

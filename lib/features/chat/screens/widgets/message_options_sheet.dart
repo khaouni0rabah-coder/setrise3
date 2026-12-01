@@ -3,6 +3,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import 'package:creator_studio/features/chat/models/chat_models.dart';
 
 class MessageOptionsSheet {
@@ -48,7 +49,7 @@ class _OptionsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        color: Color(0xFFF2F2F7),
+        color: AuroraColors.dark.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       padding: EdgeInsets.fromLTRB(16, 16, 16,
         16 + MediaQuery.of(context).padding.bottom),
@@ -56,7 +57,7 @@ class _OptionsSheet extends StatelessWidget {
 
         // Reactions
         Container(padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-          decoration: BoxDecoration(color: Colors.white,
+          decoration: BoxDecoration(color: AuroraColors.ofContext(context).surfaceVariant,
             borderRadius: BorderRadius.circular(14)),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: _reactions.map((e) => GestureDetector(
@@ -66,7 +67,7 @@ class _OptionsSheet extends StatelessWidget {
         const SizedBox(height: 10),
 
         // Actions
-        Container(decoration: BoxDecoration(color: Colors.white,
+        Container(decoration: BoxDecoration(color: AuroraColors.ofContext(context).surfaceVariant,
           borderRadius: BorderRadius.circular(14)),
           child: Column(children: [
             _Tile(icon: CupertinoIcons.arrowshape_turn_up_left,
@@ -100,15 +101,15 @@ class _OptionsSheet extends StatelessWidget {
         // Cancel
         GestureDetector(onTap: () => Navigator.pop(context),
           child: Container(width: double.infinity, height: 52,
-            decoration: BoxDecoration(color: Colors.white,
+            decoration: BoxDecoration(color: AuroraColors.ofContext(context).surfaceVariant,
               borderRadius: BorderRadius.circular(14)),
             child: const Center(child: Text('Cancel', style: TextStyle(
-              color: Color(0xFF007AFF), fontSize: 16,
+              color: AuroraColors.ofContext(context).secondary, fontSize: 16,
               fontWeight: FontWeight.w600))))),
       ]));
   }
 
-  Widget _divider() => const Divider(height: 0.5, indent: 52, color: Color(0xFFE5E5EA));
+  Widget _divider() => const Divider(height: 0.5, indent: 52, color: AuroraColors.dark.divider);
 }
 
 class _Tile extends StatelessWidget {
@@ -117,7 +118,7 @@ class _Tile extends StatelessWidget {
   final Color color;
   final VoidCallback onTap;
   const _Tile({required this.icon, required this.label,
-    required this.onTap, this.color = Colors.black});
+    required this.onTap, this.color = AuroraColors.dark.textPrimary});
 
   @override
   Widget build(BuildContext context) => CupertinoButton(

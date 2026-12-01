@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import '../theme/app_colors.dart';
 import '../models/share_data.dart';
 
@@ -372,7 +373,7 @@ class _QuickShareRow extends StatelessWidget {
           _QuickShareIcon(
             icon: Icons.camera_alt_rounded,
             label: 'Story',
-            color: const Color(0xFFFF2D55),
+            color: AuroraColors.ofContext(context).like,
             onTap: onShareToStory,
           ),
           _QuickShareIcon(
@@ -384,7 +385,7 @@ class _QuickShareRow extends StatelessWidget {
           _QuickShareIcon(
             icon: Icons.chat_rounded,
             label: 'Chat',
-            color: const Color(0xFF34C759),
+            color: AuroraColors.ofContext(context).success,
             onTap: () {
               // يمكن فتح قائمة المحادثات أو مشاركة سريعة
               HapticFeedback.selectionClick();
@@ -393,7 +394,7 @@ class _QuickShareRow extends StatelessWidget {
           _QuickShareIcon(
             icon: Icons.link_rounded,
             label: 'Copy Link',
-            color: const Color(0xFFFF9500),
+            color: AuroraColors.ofContext(context).warning,
             onTap: onCopyLink,
           ),
         ],

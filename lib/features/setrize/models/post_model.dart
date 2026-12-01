@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 
 class PostModel {
   final String id;
@@ -105,11 +106,11 @@ class PostModel {
 
   static List<PostModel> getMockPosts() {
     final colors = [
-      const Color(0xFF1A0A2E),
-      const Color(0xFF0A1628),
-      const Color(0xFF1A0A0A),
-      const Color(0xFF0A1A0A),
-      const Color(0xFF1A1A0A),
+      AuroraColors.dark.surfaceVariant,
+      AuroraColors.dark.surfaceVariant,
+      AuroraColors.dark.surfaceVariant,
+      AuroraColors.dark.background,
+      AuroraColors.dark.surfaceVariant,
     ];
 
     return List.generate(

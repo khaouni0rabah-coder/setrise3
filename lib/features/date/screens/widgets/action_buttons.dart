@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 
 class ActionButtons extends StatelessWidget {
   final VoidCallback onNope;
@@ -23,19 +24,19 @@ class ActionButtons extends StatelessWidget {
         // ✕ Nope
         _Btn(
           size: 58, icon: Icons.close_rounded,
-          color: const Color(0xFFFF3B30),
+          color: AuroraColors.ofContext(context).error,
           onTap: () { HapticFeedback.mediumImpact(); onNope(); }),
         const SizedBox(width: 16),
         // ⭐ Super Like
         _Btn(
           size: 50, icon: Icons.star_rounded,
-          color: const Color(0xFF007AFF),
+          color: AuroraColors.ofContext(context).secondary,
           onTap: () { HapticFeedback.heavyImpact(); onSuperLike(); }),
         const SizedBox(width: 16),
         // ❤️ Like
         _Btn(
           size: 58, icon: Icons.favorite_rounded,
-          color: const Color(0xFF34C759),
+          color: AuroraColors.ofContext(context).like,
           onTap: () { HapticFeedback.mediumImpact(); onLike(); }),
       ],
     );
@@ -57,7 +58,7 @@ class _Btn extends StatelessWidget {
     child: Container(
       width: size, height: size,
       decoration: BoxDecoration(
-        color: Colors.black,
+        color: AuroraColors.dark.background,
         shape: BoxShape.circle,
         border: Border.all(color: color.withOpacity(0.5), width: 2),
         boxShadow: [BoxShadow(

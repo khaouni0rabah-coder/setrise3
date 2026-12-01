@@ -3,6 +3,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import 'package:creator_studio/features/chat/models/chat_models.dart';
 
 class MessageInputBar extends StatefulWidget {
@@ -37,7 +38,7 @@ class _MessageInputBarState extends State<MessageInputBar> {
       // Attach options
       if (_showAttach)
         Container(
-          color: const Color(0xFFF2F2F7),
+          color: AuroraColors.ofContext(context).surfaceVariant,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -55,7 +56,7 @@ class _MessageInputBarState extends State<MessageInputBar> {
 
       // Input row
       Container(
-        color: Colors.white,
+        color: AuroraColors.ofContext(context).surface,
         padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
         child: SafeArea(top: false,
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -66,7 +67,7 @@ class _MessageInputBarState extends State<MessageInputBar> {
                 decoration: const BoxDecoration(shape: BoxShape.circle),
                 child: Icon(
                   _showAttach ? CupertinoIcons.xmark_circle_fill : CupertinoIcons.paperclip,
-                  color: const Color(0xFF8E8E93), size: 24))),
+                  color: AuroraColors.ofContext(context).textSecondary, size: 24))),
             const SizedBox(width: 6),
 
             // Text field
@@ -74,27 +75,27 @@ class _MessageInputBarState extends State<MessageInputBar> {
               constraints: const BoxConstraints(minHeight: 36, maxHeight: 120),
               child: Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF2F2F7),
+                  color: AuroraColors.ofContext(context).surfaceVariant,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFE5E5EA))),
+                  border: Border.all(color: AuroraColors.ofContext(context).divider)),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 child: TextField(
                   controller: widget.controller,
                   focusNode: widget.focusNode,
                   maxLines: null, textCapitalization: TextCapitalization.sentences,
-                  style: const TextStyle(fontSize: 16, color: Colors.black),
-                  decoration: const InputDecoration(
+                  style: TextStyle(fontSize: 16, color: AuroraColors.ofContext(context).textPrimary),
+                  decoration: InputDecoration(
                     hintText: 'Message...', border: InputBorder.none,
                     isDense: true, contentPadding: EdgeInsets.zero,
-                    hintStyle: TextStyle(color: Color(0xFF8E8E93))))))),
+                    hintStyle: TextStyle(color: AuroraColors.ofContext(context).textSecondary)))))),
             const SizedBox(width: 6),
 
             // Send / Mic
             GestureDetector(
               onTap: widget.hasText ? _send : () => widget.onSendMedia(MessageType.audio),
               child: Container(width: 36, height: 36,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF007AFF), shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  color: AuroraColors.ofContext(context).secondary, shape: BoxShape.circle),
                 child: Icon(
                   widget.hasText ? CupertinoIcons.arrow_up : CupertinoIcons.mic_fill,
                   color: Colors.white, size: 18))),
@@ -114,11 +115,11 @@ class _AttachBtn extends StatelessWidget {
     onTap: onTap,
     child: Column(mainAxisSize: MainAxisSize.min, children: [
       Container(width: 50, height: 50,
-        decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle,
+        decoration: BoxDecoration(color: AuroraColors.ofContext(context).surface, shape: BoxShape.circle,
           boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 8)]),
         child: Center(child: Text(icon, style: const TextStyle(fontSize: 24)))),
       const SizedBox(height: 4),
-      Text(label, style: const TextStyle(fontSize: 11, color: Color(0xFF8E8E93))),
+      Text(label, style: TextStyle(fontSize: 11, color: AuroraColors.ofContext(context).textSecondary)),
     ]));
 }
 

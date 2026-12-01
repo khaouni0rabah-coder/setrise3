@@ -8,6 +8,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import 'package:creator_studio/features/news/models/news_post_model.dart';
 import 'package:creator_studio/features/comment/screens/comments_screen.dart';
 import 'package:creator_studio/features/comment/models/comment_model.dart';
@@ -30,7 +31,7 @@ class _NewsPostCardState extends State<NewsPostCard>
   late final Animation<double> _likeScale;
   bool _showFullBody = false;
 
-  static const Color _accent = Color(0xFF007AFF);
+  static const Color _accent = AuroraColors.dark.secondary;
 
   @override
   void initState() {
@@ -166,7 +167,7 @@ class _NewsPostCardState extends State<NewsPostCard>
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFF111111),
+        color: AuroraColors.ofContext(context).surface,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Colors.white.withOpacity(0.07)),
       ),

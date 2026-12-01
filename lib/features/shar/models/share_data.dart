@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 
 class QuickShareUser {
   final String id;
@@ -53,7 +54,7 @@ class ShareData {
     this.subtitle,
     this.imageUrl,
     this.link,
-    this.accentColor = const Color(0xFF6C63FF),
+    this.accentColor = AuroraColors.dark.secondary,
     this.quickShareUsers,
     this.customOptions,
     this.onShareToStory,

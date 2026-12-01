@@ -22,9 +22,12 @@ class ChatColors {
 
   static const Color online = AuroraColors.dark.success;
 
-  /// Own-message bubble: surfaceVariant + 10% primary overlay, precomputed
-  /// as #2E3643 (spec section 12). Was solid blue #007AFF with white text.
-  static const Color outgoing = Color(0xFF2E3643);
+  /// Own-message bubble: surfaceVariant + 10% primary overlay
+  /// (spec section 12). Computed from Aurora tokens instead of the
+  /// precomputed literal #2E3643. Was solid blue #007AFF with white text.
+  static Color get outgoing => Color.alphaBlend(
+      AuroraColors.dark.primary.withOpacity(0.10),
+      AuroraColors.dark.surfaceVariant);
 
   /// Other person's messages have no bubble in Aurora (plain text on
   /// background); kept for legacy call sites.

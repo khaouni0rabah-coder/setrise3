@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 
 class CreateSheet extends StatelessWidget {
   const CreateSheet({super.key});
@@ -18,10 +19,10 @@ class CreateSheet extends StatelessWidget {
         const Text('Create', style: TextStyle(color: Colors.white, fontSize: 20,
           fontWeight: FontWeight.w900, fontFamily: 'Inter')),
         const SizedBox(height: 20),
-        _item(context, Icons.videocam_rounded,  'Video',      'Post a short video',    const Color(0xFFFF3B30)),
-        _item(context, Icons.image_rounded,      'Photo',      'Share a photo',         const Color(0xFF007AFF)),
-        _item(context, Icons.mic_rounded,        'Voice Rize', 'Start a voice post',    const Color(0xFF34C759)),
-        _item(context, Icons.live_tv_rounded,    'Go Live',    'Start a live stream',   const Color(0xFFFF9500)),
+        _item(context, Icons.videocam_rounded,  'Video',      'Post a short video',    AuroraColors.ofContext(context).error),
+        _item(context, Icons.image_rounded,      'Photo',      'Share a photo',         AuroraColors.ofContext(context).secondary),
+        _item(context, Icons.mic_rounded,        'Voice Rize', 'Start a voice post',    AuroraColors.ofContext(context).success),
+        _item(context, Icons.live_tv_rounded,    'Go Live',    'Start a live stream',   AuroraColors.ofContext(context).warning),
       ]),
     );
   }

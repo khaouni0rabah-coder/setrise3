@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import 'package:creator_studio/features/date/models/dating_profile_model.dart';
 
 class MatchOverlay extends StatefulWidget {
@@ -52,7 +53,7 @@ class _MatchOverlayState extends State<MatchOverlay>
             // 🎊 Title
             ShaderMask(
               shaderCallback: (b) => const LinearGradient(
-                colors: [Color(0xFFFF3B30), Color(0xFFFF6584)],
+                colors: [AuroraColors.dark.error, AuroraColors.dark.like],
               ).createShader(b),
               child: const Text("It's a Match! ❤️",
                 style: TextStyle(color: Colors.white, fontSize: 34,
@@ -77,13 +78,13 @@ class _MatchOverlayState extends State<MatchOverlay>
               Container(margin: const EdgeInsets.symmetric(horizontal: -10),
                 padding: const EdgeInsets.all(10),
                 decoration: const BoxDecoration(
-                  color: Color(0xFFFF3B30), shape: BoxShape.circle),
+                  color: AuroraColors.dark.error, shape: BoxShape.circle),
                 child: const Icon(Icons.favorite_rounded,
                   color: Colors.white, size: 24)),
               // Match avatar
               Container(width: 110, height: 110,
                 decoration: BoxDecoration(shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFFF3B30), width: 3)),
+                  border: Border.all(color: AuroraColors.ofContext(context).error, width: 3)),
                 child: ClipOval(child: widget.profile.photos.isNotEmpty
                   ? Image.network(widget.profile.photos.first,
                       fit: BoxFit.cover,
@@ -103,10 +104,10 @@ class _MatchOverlayState extends State<MatchOverlay>
                 child: Container(width: double.infinity, height: 54,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFFF3B30), Color(0xFFFF6584)]),
+                      colors: [AuroraColors.dark.error, AuroraColors.dark.like]),
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [BoxShadow(
-                      color: const Color(0xFFFF3B30).withOpacity(0.4),
+                      color: AuroraColors.ofContext(context).error.withOpacity(0.4),
                       blurRadius: 20, offset: const Offset(0, 8))]),
                   child: const Center(child: Row(
                     mainAxisSize: MainAxisSize.min, children: [

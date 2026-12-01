@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import '../theme/colors.dart';
 import '../models/models.dart';
 
@@ -107,7 +108,7 @@ class _Btn extends StatelessWidget {
           Container(
             width: 58, height: 58,
             decoration: BoxDecoration(
-              color: isEnd ? const Color(0xFFFF3B30) : (active ? Colors.white : Colors.white.withOpacity(0.15)),
+              color: isEnd ? AuroraColors.ofContext(context).error : (active ? Colors.white : Colors.white.withOpacity(0.15)),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, color: isEnd ? Colors.white : (active ? Colors.black : Colors.white), size: 24),

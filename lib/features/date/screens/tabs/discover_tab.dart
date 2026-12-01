@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import 'package:creator_studio/features/date/models/dating_profile_model.dart';
 import 'package:creator_studio/features/date/screens/widgets/swipe_card.dart';
 import 'package:creator_studio/features/date/screens/widgets/action_buttons.dart';
@@ -157,7 +158,7 @@ class _DatingAppBar extends StatelessWidget {
       child: Row(children: [
         ShaderMask(
           shaderCallback: (b) => const LinearGradient(
-            colors: [Color(0xFFFF3B30), Color(0xFFFF6584)]).createShader(b),
+            colors: [AuroraColors.dark.error, AuroraColors.dark.like]).createShader(b),
           child: const Text('Discover', style: TextStyle(
             color: Colors.white, fontSize: 26,
             fontWeight: FontWeight.w900, fontFamily: 'Inter'))),
@@ -203,12 +204,12 @@ class _FilterSheetState extends State<_FilterSheet> {
   double _ageTo   = 35;
   bool   _sortInterests = false;
 
-  static const _accent = Color(0xFFFF3B30);
+  static const _accent = AuroraColors.dark.error;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(color: Color(0xFF0D0D0D),
+      decoration: const BoxDecoration(color: AuroraColors.dark.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       padding: EdgeInsets.fromLTRB(20, 16, 20,
         20 + MediaQuery.of(context).padding.bottom),
@@ -319,7 +320,7 @@ class _EmptyState extends StatelessWidget {
       GestureDetector(onTap: onReset,
         child: Container(padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           decoration: BoxDecoration(
-            color: const Color(0xFFFF3B30),
+            color: AuroraColors.ofContext(context).error,
             borderRadius: BorderRadius.circular(20)),
           child: const Text('Start Over', style: TextStyle(
             color: Colors.white, fontSize: 14,

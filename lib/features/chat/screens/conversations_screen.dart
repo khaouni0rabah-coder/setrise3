@@ -3,6 +3,7 @@
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import 'package:creator_studio/features/chat/models/chat_models.dart';
 import 'package:creator_studio/features/chat/screens/chat_screen.dart';
 import 'package:creator_studio/features/chat/screens/widgets/conversation_tile.dart';
@@ -30,16 +31,16 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2F2F7),
+      backgroundColor: AuroraColors.ofContext(context).background,
       body: CustomScrollView(slivers: [
         // ── Header ───────────────────────────────────────
         CupertinoSliverNavigationBar(
-          backgroundColor: const Color(0xFFF2F2F7),
+          backgroundColor: AuroraColors.ofContext(context).background,
           largeTitle: const Text('Messages'),
           trailing: CupertinoButton(padding: EdgeInsets.zero,
             onPressed: () {},
-            child: const Icon(CupertinoIcons.pencil_circle_fill,
-              color: Color(0xFF007AFF), size: 28))),
+            child: Icon(CupertinoIcons.pencil_circle_fill,
+              color: AuroraColors.ofContext(context).secondary, size: 28))),
 
         // ── Search ────────────────────────────────────────
         SliverToBoxAdapter(child: Padding(
@@ -55,7 +56,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
             final c = _filtered[i];
             return Column(children: [
               ConversationTile(conversation: c, onTap: () => _openChat(c)),
-              const Divider(height: 0.5, indent: 72, color: Color(0xFFE5E5EA)),
+              Divider(height: 0.5, indent: 72, color: AuroraColors.ofContext(context).divider),
             ]);
           },
           childCount: _filtered.length)),

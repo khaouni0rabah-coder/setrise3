@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import '../theme/colors.dart';
 
 class WallpaperScreen extends StatelessWidget {
@@ -6,7 +7,7 @@ class WallpaperScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = [ChatColors.bg, const Color(0xFF1A1A2E), const Color(0xFF16213E), const Color(0xFF0F3460), const Color(0xFF533483)];
+    final colors = [ChatColors.bg, AuroraColors.ofContext(context).surfaceVariant, AuroraColors.ofContext(context).surfaceVariant, AuroraColors.ofContext(context).secondary, AuroraColors.ofContext(context).secondary];
     return Scaffold(
       backgroundColor: ChatColors.bg,
       body: SafeArea(

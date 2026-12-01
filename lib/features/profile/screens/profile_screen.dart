@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../data/formatters.dart';
@@ -403,15 +404,15 @@ class _ProfileScreenState extends State<ProfileScreen>
   Widget _buildSetRizeGrid() {
     // شبكة فيديوهات المستخدم
     final List<Color> colors = [
-      const Color(0xFF1A0A2E),
-      const Color(0xFF0A1628),
-      const Color(0xFF1A0A0A),
-      const Color(0xFF0A1A0A),
-      const Color(0xFF1A1A0A),
-      const Color(0xFF2E0A1A),
-      const Color(0xFF0A2E2E),
-      const Color(0xFF2E1A0A),
-      const Color(0xFF001A2E),
+      AuroraColors.dark.surfaceVariant,
+      AuroraColors.dark.surfaceVariant,
+      AuroraColors.dark.surfaceVariant,
+      AuroraColors.dark.background,
+      AuroraColors.dark.surfaceVariant,
+      AuroraColors.dark.surfaceVariant,
+      AuroraColors.dark.surfaceVariant,
+      AuroraColors.dark.surfaceVariant,
+      AuroraColors.dark.background,
     ];
     return GridView.builder(
       padding: const EdgeInsets.all(2),
@@ -496,10 +497,10 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   Widget _buildShopGrid() {
     final List<Color> colors = [
-      const Color(0xFFFF9500),
-      const Color(0xFF34C759),
-      const Color(0xFF007AFF),
-      const Color(0xFFFF2D55),
+      AuroraColors.dark.warning,
+      AuroraColors.dark.success,
+      AuroraColors.dark.secondary,
+      AuroraColors.dark.like,
     ];
     return GridView.builder(
       padding: const EdgeInsets.all(2),

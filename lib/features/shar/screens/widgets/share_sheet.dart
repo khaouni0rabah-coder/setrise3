@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 
 class SharePostData {
   final String postId;
@@ -15,7 +16,7 @@ class SharePostData {
   const SharePostData({
     required this.postId, required this.authorName, required this.authorUsername,
     this.authorAvatar, this.content, this.mediaUrl,
-    this.accentColor = const Color(0xFF6C63FF),
+    this.accentColor = AuroraColors.dark.secondary,
   });
 }
 
@@ -70,7 +71,7 @@ class _ShareSheetState extends State<_ShareSheet> with SingleTickerProviderState
         SizedBox(width: 10), Text('Posted to your profile!',
           style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600)),
       ]),
-      backgroundColor: const Color(0xFF1C1C1E), behavior: SnackBarBehavior.floating,
+      backgroundColor: AuroraColors.ofContext(context).surfaceVariant, behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       margin: const EdgeInsets.all(16), duration: const Duration(seconds: 2),
     ));
@@ -81,7 +82,7 @@ class _ShareSheetState extends State<_ShareSheet> with SingleTickerProviderState
     HapticFeedback.selectionClick();
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('Link copied!'), backgroundColor: Color(0xFF1C1C1E),
+      content: Text('Link copied!'), backgroundColor: AuroraColors.dark.surfaceVariant,
       duration: Duration(seconds: 1), behavior: SnackBarBehavior.floating));
   }
 
@@ -93,7 +94,7 @@ class _ShareSheetState extends State<_ShareSheet> with SingleTickerProviderState
       initialChildSize: 0.62, minChildSize: 0.45, maxChildSize: 0.92,
       snap: true, snapSizes: const [0.62, 0.92],
       builder: (_, ctrl) => Container(
-        decoration: const BoxDecoration(color: Color(0xFF0D0D0D),
+        decoration: const BoxDecoration(color: AuroraColors.dark.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
         child: Column(children: [
           // Handle
@@ -174,9 +175,9 @@ class _ShareSheetState extends State<_ShareSheet> with SingleTickerProviderState
                   duration: const Duration(milliseconds: 300),
                   width: double.infinity, height: 56,
                   decoration: BoxDecoration(
-                    color: _isSuccess ? const Color(0xFF34C759) : _isSharing ? _accent.withOpacity(0.7) : _accent,
-                    borderRadius: BorderRadius.circular(18),
-                    boxShadow: [BoxShadow(color: (_isSuccess ? const Color(0xFF34C759) : _accent).withOpacity(0.35),
+                    color: _isSuccess ? AuroraColors.ofContext(context).success : _isSharing ? _accent.withOpacity(0.7) : _accent,
+                    borderRadius: BorderRadius.circular(AuroraRadius.stadiumRadius(56)),
+                    boxShadow: [BoxShadow(color: (_isSuccess ? AuroraColors.ofContext(context).success : _accent).withOpacity(0.35),
                       blurRadius: 20, offset: const Offset(0, 8))]),
                   child: Center(child: _isSharing
                     ? const SizedBox(width: 22, height: 22,
@@ -205,11 +206,11 @@ class _ShareSheetState extends State<_ShareSheet> with SingleTickerProviderState
               // Quick share icons
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _AppIcon(icon: Icons.chat_rounded,      label: 'Chat',  color: const Color(0xFF34C759)),
-                  _AppIcon(icon: Icons.camera_alt_rounded, label: 'Story', color: const Color(0xFFFF2D55)),
-                  _AppIcon(icon: Icons.email_rounded,      label: 'Email', color: const Color(0xFF007AFF)),
-                  _AppIcon(icon: Icons.link_rounded,       label: 'Link',  color: const Color(0xFFFF9500), onTap: _copyLink),
-                  _AppIcon(icon: Icons.more_horiz_rounded, label: 'More',  color: const Color(0xFF8E8E93)),
+                  _AppIcon(icon: Icons.chat_rounded,      label: 'Chat',  color: AuroraColors.ofContext(context).success),
+                  _AppIcon(icon: Icons.camera_alt_rounded, label: 'Story', color: AuroraColors.ofContext(context).like),
+                  _AppIcon(icon: Icons.email_rounded,      label: 'Email', color: AuroraColors.ofContext(context).secondary),
+                  _AppIcon(icon: Icons.link_rounded,       label: 'Link',  color: AuroraColors.ofContext(context).warning, onTap: _copyLink),
+                  _AppIcon(icon: Icons.more_horiz_rounded, label: 'More',  color: AuroraColors.ofContext(context).textSecondary),
                 ]),
               const SizedBox(height: 20),
               // Options

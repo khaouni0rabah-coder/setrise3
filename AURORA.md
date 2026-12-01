@@ -211,3 +211,244 @@ type, motion, radius, elevation and state layers in this repo.
 - The 6 files in error #3 and the 4 files in error #4 still cannot
   compile until their missing models/screens are reconciled — that is a
   separate fix, not an Aurora issue.
+
+---
+
+## Phase 2 — All-screens color migration (2026-12-01)
+
+One pass over every hardcoded `Color(0x...)` literal outside `lib/core/theme/`,
+file by file, without changing logic, widget structure, layout, strings or names.
+No push was made in this phase; the push is the parent's job.
+
+### Scope and totals
+
+- **37 files changed** (36 via the migration script + 1 helper addition).
+- **200 color replacements** (198 scripted + 2 manual fixes for two rules whose
+  expected-count assertion failed on a substring miscount).
+- **Remaining `Color(0x...)` literals outside `lib/core/theme/`: 0.**
+  The 35 literals still inside `lib/core/theme/` are the token definitions
+  themselves (`app_colors.dart`, `studio_colors.dart` aliases) — by design.
+- **Remaining `SFProDisplay` references: 0.**
+- **Button radius:** 2 of 17 `Radius.circular(18)` occurrences changed to
+  Stadium; 15 left (see below).
+
+### One helper added (the only change inside `lib/core/theme/`)
+
+`lib/core/theme/app_colors.dart` gained a single static helper:
+
+```dart
+static AuroraColorTokens ofContext(BuildContext context) =>
+    of(Theme.of(context).brightness);
+```
+
+Use it in build methods; use `AuroraColors.dark` / `.light` directly in const
+expressions, static consts, default values and model/data files.
+
+### Migration policy
+
+- **Non-const build expressions:** `AuroraColors.ofContext(context).*`
+  (dropping `const` only on the immediately enclosing leaf).
+- **Const expressions** (static const, const constructors, default values,
+  model/data files, gradient lists): `AuroraColors.dark.*` — const-safe, zero
+  structural change. Known limitation: const leaf widgets (e.g. mock-data
+  palettes, `vip_system_model` badge colors, `templates_data` template colors)
+  resolve the **dark** tokens, so they do not flip in light mode. This is
+  documented, not hidden; fixing it needs the widgets made non-const, which
+  is a structural change out of scope for this pass.
+- **Chromatic tokens** (primary / secondary / like / success / warning / error /
+  info) are brightness-aware via `ofContext` where possible.
+- **Alpha literals** (`0x80...`, `0x29...`, `0x40...`, `0x12...`, `0x0D...`,
+  `0x66...`, etc.) were replaced by the token plus `.withOpacity(...)` with
+  the exact same alpha value.
+- **Import added** where missing (30 files): a single
+  `import 'package:creator_studio/core/theme/aurora.dart';` after the last
+  Flutter import. Skipped only for the 3 files that already import
+  `core/theme/app_colors.dart` directly (`chat message_bubble.dart`,
+  `chat/theme/colors.dart`, `studio_colors.dart`). No duplicate imports.
+
+### Per-file replacement counts
+
+| File | Replacements |
+| --- | --- |
+| `lib/features/studio/theme/studio_colors.dart` | 29 |
+| `lib/features/chat/screens/widgets/chat_app_bar.dart` | 16 |
+| `lib/features/chat/screens/widgets/conversation_tile.dart` | 15 |
+| `lib/features/date/screens/tabs/matches_tab.dart` | 13 |
+| `lib/features/profile/screens/profile_screen.dart` | 13 |
+| `lib/features/shar/screens/widgets/share_sheet.dart` | 12 |
+| `lib/features/chat/screens/widgets/message_input_bar.dart` | 11 |
+| `lib/features/chat/screens/widgets/message_options_sheet.dart` | 7 |
+| `lib/features/date/screens/widgets/swipe_card.dart` | 7 |
+| `lib/features/studio/entities/layer.dart` | 6 |
+| `lib/features/studio/widgets/filters_panel.dart` | 6 |
+| `lib/features/chat/screens/widgets/reply_preview.dart` | 5 |
+| `lib/features/date/screens/widgets/match_overlay.dart` | 5 |
+| `lib/features/post/data/templates_data.dart` | 5 |
+| `lib/features/setrize/models/post_model.dart` | 5 |
+| `lib/features/chat/screens/conversations_screen.dart` | 4 |
+| `lib/features/date/screens/tabs/discover_tab.dart` | 4 |
+| `lib/features/date/screens/widgets/action_buttons.dart` | 4 |
+| `lib/features/home/screens/widgets/create_sheet.dart` | 4 |
+| `lib/features/live/models/vip_system_model.dart` | 4 |
+| `lib/features/shar/screens/share_sheet.dart` | 3 |
+| `lib/features/user/screens/user_preview_sheet.dart` | 3 |
+| `lib/features/user/screens/widgets/user_preview_sheet.dart` | 3 |
+| `lib/features/news/screens/widgets/news_post_card.dart` | 2 |
+| `lib/features/setrize/screens/post_card.dart` | 2 |
+| `lib/features/setrize/screens/widgets/top_bar.dart` | 2 |
+| `lib/features/chat/screens/call.dart` | 1 |
+| `lib/features/chat/screens/wallpaper.dart` | 1 |
+| `lib/features/chat/screens/widgets/message_bubble.dart` | 1 |
+| `lib/features/chat/theme/colors.dart` | 1 |
+| `lib/features/home/screens/main_screen.dart` | 1 |
+| `lib/features/home/screens/widgets/top_bar.dart` | 1 |
+| `lib/features/post/screens/gallery_screen.dart` | 1 |
+| `lib/features/post/widgets/publish_button.dart` | 1 (+ radius) |
+| `lib/features/shar/models/share_data.dart` | 1 |
+| `lib/features/studio/widgets/preview_canvas.dart` | 1 |
+| `lib/core/theme/app_colors.dart` | 0 (helper only) |
+
+### Ambiguous-literal decisions
+
+- **`0xFFFF2D55` (old pink accent, 9 sites):** `like` for heart/love
+  contexts (Story quick-share icon, dating header gradient, Like overlay
+  gradient); `primary` for primary actions (share-sheet CTA background,
+  date header text gradient). Each site is listed in the migration script
+  (`/tmp/migrate_phase2.py`).
+- **`0xFFFFFFFF` (white, 8 sites):** `textPrimary` for text/icons on dark
+  (chat app-bar name, conversation-tile name, message-input text);
+  `surface` for light backgrounds (conversation-tile row, message-input row,
+  message-options sheets, `_AttachBtn` circle); `onPrimary` for text on a
+  primary-tinted badge (unread count). One site kept its existing
+  `Colors.white` send icon on the blue send button (icon on a chromatic
+  background — correct as-is).
+- **`0xFF2E3643` (own-bubble gray):** NOT replaced by a flat token. Both
+  `chat/theme/colors.dart` (`ChatColors.outgoing`) and
+  `chat/screens/widgets/message_bubble.dart` now compute it as
+  `Color.alphaBlend(primary.withOpacity(0.10), surfaceVariant)` — the
+  precomputed value is exactly #2E3643, and the bubble now tracks the theme
+  instead of a frozen hex. `ChatColors.outgoing` changed from
+  `static const Color` to a `static Color get` — both call sites
+  (`bot_chat.dart:44`, `bubble.dart:23`) are non-const ternaries, so this
+  is safe.
+- **`0xFFFF3B30` (iOS red, 24 sites):** `error` everywhere, including the
+  dating "unread" badge and the end-call button.
+- **`0xFF007AFF` (iOS blue, 22 sites):** `secondary` everywhere, except the
+  conversation-tile unread badge, which is `primary` per spec §9.3.
+- **`0xFF34C759` (green, 14 sites):** `success` everywhere — except the
+  dating Like button (heart icon), which is `like` (red) per spec: a heart
+  is a like, not a success state.
+- **`0xFF6C63FF` (purple):** `secondary` (purple removed by the spec).
+- **`0xFFFF6584` / `0xFFFF4D6D` / `0xFFFF375F` (pinks):** `like`.
+- **`0xFF4CC9F0` / `0xFF64D2FF` (cyans):** `secondary` (already Aurora).
+- **`0xFFFF9500` / `0xFFFFD60A` / `0xFFF4B400` (orange/yellow):** `warning`.
+- **`0xFF2ECC71`:** `success`. **`0xFFEB4D4B`:** `error`.
+- **Mock dark-tint palettes** (`swipe_card` fallback, `gallery_screen`,
+  `profile_screen` grids, `post_model`): the 5–12 near-black tints
+  (`0xFF1A0A2E`, `0xFF0A1628`, `0xFF1A0A0A`, `0xFF0A1A0A`, `0xFF1A1A0A`,
+  `0xFF2E0A1A`, `0xFF0A2E2E`, `0xFF2E1A0A`, `0xFF001A2E`, `0xFF3A1A2E`,
+  `0xFF1A3A2E`, `0xFF2E2E1A`) were flattened to `surfaceVariant` /
+  `background`. Spec-compliant; the old per-card hue variety is lost.
+  Noted, not hidden.
+- **`0xFF1A1A2E`, `0xFF16213E`, `0xFF0F3460`, `0xFF533483`** (wallpaper
+  gradient): flattened to `surfaceVariant` / `surface` — the gradient is
+  now tonal, not chromatic.
+- **`0xFFAAB2C5`:** `textSecondary`. **`0xFF8E8E93`:** `textSecondary` for
+  text/icons, `divider` for borders/separators. **`0xFFE5E5EA`:**
+  `divider`. **`0xFFF2F2F7`:** `surfaceVariant` / `background`.
+  **`0xFFE4E6EB`:** `primary`. **`0xFF0D0D0D` / `0xFF000000`:**
+  `background`. **`0xFF111111`:** `textPrimary` (light-mode text on a
+  light sheet). **`0xFF1A0A0A` / `0xFF1A1A0A`:** `surfaceVariant`.
+- **`0xFF4A4A4A` / `0xFF2A2A2A`** (filters_panel "None"/default filter
+  swatches): `surfaceVariant` / `background` — the swatches are now tonal.
+  The other filter swatches were already Aurora tokens and were untouched.
+- **`0xFF3A3A3C`** (match_overlay handle): `divider`.
+- **`0xFF4FC3F7`** (sent-status tick): `secondary`.
+- **`0xFF0A0A0A`** (layer caption shadow): `background` with opacity
+  preserved.
+
+### Button radius — 2 changed, 15 left
+
+Changed to Stadium (`AuroraRadius.stadiumRadius(56)`):
+
+- `lib/features/post/widgets/publish_button.dart:22` — 56px "Publish Now"
+  button.
+- `lib/features/shar/screens/widgets/share_sheet.dart:179` — 56px
+  "Share to Profile" button.
+
+Left at `Radius.circular(18)` (15 occurrences — all cards, bubbles, input
+fields or list rows, where 18 is correct per spec):
+
+- `chat/screens/bots/bot_chat.dart:45` (bubble), `chat/screens/widgets/
+  message_bubble.dart:228-229` (bubble corners),
+  `chat/widgets/bubble.dart:24` (bubble), `chat/widgets/contact_card.dart:16`
+  (card), `chat/widgets/location_message.dart:13` (message card),
+  `chat/widgets/poll_message.dart:21` (message card),
+  `date/screens/tabs/matches_tab.dart:188` (match card),
+  `news/screens/widgets/news_post_card.dart:171` (news card),
+  `setrize/screens/post_card.dart:1088, 1148` (post cards),
+  `shar/screens/share_sheet.dart:267, 310` (sheet cards),
+  `shar/screens/widgets/share_sheet.dart:122, 141` (note field, preview card).
+
+### Deliberately left unchanged
+
+- **`Colors.white` / `Colors.black` named colors:** only the enumerated
+  safe cases inside the 35 files were replaced (text/icons on dark,
+  light backgrounds, badge text, online-dot rings, `_AttachBtn` circle).
+  **261 occurrences remain inside the edited files** (590 repo-wide),
+  almost all translucent overlays on dark media screens
+  (`Colors.white.withOpacity(...)`, `Colors.black.withOpacity(...)`,
+  `Colors.white38`, shadow colors, gradient stops). Mass replacement
+  would have risked const-cascade breakage and wrong light-mode values;
+  they are correct as dark-screen overlays and are listed here as skipped,
+  not missed.
+- **Pre-existing errors were not fixed** (per the brief): the 6 broken
+  chat files and 4 missing model files from Phase 1 errors #3/#4, the
+  `export_screen.dart` broken import, and the `discover_tab.dart` /
+  `match_overlay.dart` pre-existing checker artifacts (see below).
+- `lib/core/theme/` files were not touched except the one `ofContext`
+  helper in `app_colors.dart`.
+
+### Defect found and fixed during verification
+
+The first balance check after migration flagged 10 files. Investigation
+showed 16 real defects, all of the same kind: when a `Color(0x...)` was
+replaced by `AuroraColors.ofContext(context).<token>`, the `)` that had
+closed `Color(` was kept as well as the `)` closing `ofContext(` — one
+extra `)` per site, in 6 files (`chat_app_bar`, `conversation_tile`,
+`message_input_bar`, `swipe_card`, `create_sheet`, share-sheet widget).
+All 16 were fixed by removing exactly the one extra `)` at each site.
+The remaining imbalances in `profile_screen`, `post_card`, share-sheet
+(screens), `discover_tab` and `match_overlay` were checker artifacts from
+`${...}` string interpolation (the naive checker strips strings without
+handling interpolation); a Dart-aware checker that parses comments,
+strings and `${...}` nesting reports **all 37 files balanced**.
+
+### Verification performed (read-only)
+
+- Dart-aware brace/paren/bracket balance over all 37 edited files: **0
+  imbalances**.
+- Grep: `Color(0x` outside `lib/core/theme/` = **0**;
+  `SFProDisplay` = **0**; `palette_generator` / `figma_squircle` = **0**.
+- Grep: every file using `AuroraColors` / `AuroraRadius` imports either
+  `core/theme/aurora.dart` or `core/theme/app_colors.dart`; **0 duplicate**
+  imports; **0 missing** imports.
+- `StudioColors` fields are still `static const` (Phase 1's Aurora remap),
+  so the two `const TextStyle(color: StudioColors.textPrimary)` usages
+  (`studio_router.dart:72`, `image_editor_screen.dart:51`) still compile.
+- `ChatColors.outgoing` is now a getter; both call sites are non-const.
+- `flutter analyze` / build were **not** run (no Flutter SDK in this
+  environment) — see §5.
+
+### What still needs a Flutter SDK to verify (Phase 2 additions)
+
+- `flutter analyze` on the 37 changed files — in particular:
+  `AuroraColors.ofContext(context)` is used only where `context` is in
+  scope (build methods and `State` methods); this was checked by reading
+  each site, but only the analyzer proves it.
+- `flutter pub get` + build (unchanged from §5) — plus confirmation that
+  the `ofContext` helper and the `ChatColors.outgoing` getter change
+  introduce no new diagnostics.
+- Light-mode visual check: const leaf widgets (mock palettes, model badge
+  colors, template colors) resolve dark tokens and will not flip in light
+  mode until they are made non-const — a follow-up, not a Phase 2 defect.

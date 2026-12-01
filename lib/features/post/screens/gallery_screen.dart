@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import '../theme/app_colors.dart';
 import 'editor_screen.dart';
 
@@ -7,10 +8,18 @@ class GalleryScreen extends StatelessWidget {
 
   // ألوان وهمية لمحاكاة الصور
   final List<Color> _mockMedia = const [
-    Color(0xFF1A0A2E), Color(0xFF0A1628), Color(0xFF1A0A0A),
-    Color(0xFF0A1A0A), Color(0xFF1A1A0A), Color(0xFF2E0A1A),
-    Color(0xFF0A2E2E), Color(0xFF2E1A0A), Color(0xFF001A2E),
-    Color(0xFF3A1A2E), Color(0xFF1A3A2E), Color(0xFF2E2E1A),
+    AuroraColors.dark.surfaceVariant,
+    AuroraColors.dark.surfaceVariant,
+    AuroraColors.dark.surfaceVariant,
+    AuroraColors.dark.background,
+    AuroraColors.dark.surfaceVariant,
+    AuroraColors.dark.surfaceVariant,
+    AuroraColors.dark.surfaceVariant,
+    AuroraColors.dark.surfaceVariant,
+    AuroraColors.dark.background,
+    AuroraColors.dark.surfaceVariant,
+    AuroraColors.dark.surfaceVariant,
+    AuroraColors.dark.surfaceVariant,
   ];
 
   @override

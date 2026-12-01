@@ -1,6 +1,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../utils/typedefs.dart';
@@ -139,8 +140,8 @@ enum StickerKind { emoji, gif, png, animated }
 class StudioTextPreset with _$StudioTextPreset {
   const factory StudioTextPreset({
     @Default(48) double fontSize,
-    @Default(Color(0xFFFFFFFF)) Color color,
-    @Default(Color(0xFF000000)) Color strokeColor,
+    @Default(AuroraColors.dark.textPrimary) Color color,
+    @Default(AuroraColors.dark.background) Color strokeColor,
     @Default(2.0) double strokeWidth,
     @Default(null) Color? backgroundColor,
     @Default(TextAlign.center) TextAlign align,
@@ -160,8 +161,8 @@ class StudioTextPreset with _$StudioTextPreset {
 
   static const StudioTextPreset tiktokCaption = StudioTextPreset(
     fontSize: 42,
-    color: Color(0xFFFFFFFF),
-    strokeColor: Color(0xFF000000),
+    color: AuroraColors.dark.textPrimary,
+    strokeColor: AuroraColors.dark.background,
     strokeWidth: 3,
     fontWeight: FontWeight.w800,
     animation: TextAnimationKind.popIn,
@@ -169,8 +170,8 @@ class StudioTextPreset with _$StudioTextPreset {
 
   static const StudioTextPreset reelsSubtitle = StudioTextPreset(
     fontSize: 36,
-    color: Color(0xFFFFD60A),
-    strokeColor: Color(0xFF000000),
+    color: AuroraColors.dark.warning,
+    strokeColor: AuroraColors.dark.background,
     strokeWidth: 1.5,
     fontWeight: FontWeight.w700,
     animation: TextAnimationKind.fadeIn,

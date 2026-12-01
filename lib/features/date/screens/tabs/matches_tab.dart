@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 import 'package:creator_studio/features/date/models/dating_profile_model.dart';
 
 class MatchesTab extends StatefulWidget {
@@ -30,7 +31,7 @@ class _MatchesTabState extends State<MatchesTab> {
     // TODO: Navigator.of(context, rootNavigator: true).pushNamed('/chat/${m.id}');
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text('Opening chat with ${m.name}'),
-      backgroundColor: const Color(0xFFFF3B30), duration: const Duration(seconds: 1)));
+      backgroundColor: AuroraColors.ofContext(context).error, duration: const Duration(seconds: 1)));
   }
 
   @override
@@ -42,16 +43,16 @@ class _MatchesTabState extends State<MatchesTab> {
           if (!_searching) ...[
             ShaderMask(
               shaderCallback: (b) => const LinearGradient(
-                colors: [Color(0xFFFF3B30), Color(0xFFFF6584)]).createShader(b),
+                colors: [AuroraColors.dark.error, AuroraColors.dark.like]).createShader(b),
               child: const Text('Matches', style: TextStyle(color: Colors.white,
                 fontSize: 26, fontWeight: FontWeight.w900, fontFamily: 'Inter'))),
             const SizedBox(width: 8),
             Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
               decoration: BoxDecoration(
-                color: const Color(0xFFFF3B30).withOpacity(0.12),
+                color: AuroraColors.ofContext(context).error.withOpacity(0.12),
                 borderRadius: BorderRadius.circular(10)),
               child: Text('${_matches.length}', style: const TextStyle(
-                color: Color(0xFFFF3B30), fontSize: 13,
+                color: AuroraColors.dark.error, fontSize: 13,
                 fontWeight: FontWeight.w800, fontFamily: 'Inter'))),
             const Spacer(),
             GestureDetector(onTap: () => setState(() => _searching = true),
@@ -70,7 +71,7 @@ class _MatchesTabState extends State<MatchesTab> {
             TextButton(onPressed: () => setState(() {
               _searching = false; _searchCtrl.clear(); _query = '';
             }), child: const Text('Cancel',
-              style: TextStyle(color: Color(0xFFFF3B30), fontFamily: 'Inter'))),
+              style: TextStyle(color: AuroraColors.ofContext(context).error, fontFamily: 'Inter'))),
           ],
         ])),
 
@@ -85,7 +86,7 @@ class _MatchesTabState extends State<MatchesTab> {
             child: Container(margin: const EdgeInsets.only(right: 10),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
               decoration: BoxDecoration(
-                color: active ? const Color(0xFFFF3B30) : Colors.white.withOpacity(0.07),
+                color: active ? AuroraColors.ofContext(context).error : Colors.white.withOpacity(0.07),
                 borderRadius: BorderRadius.circular(20)),
               child: Text(e.value, style: TextStyle(
                 color: Colors.white,
@@ -153,7 +154,7 @@ class _NewMatchCard extends StatelessWidget {
               child: Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFFFF3B30), Color(0xFFFF6584)]),
+                    colors: [AuroraColors.dark.error, AuroraColors.dark.like]),
                   borderRadius: BorderRadius.circular(6)),
                 child: const Text('NEW', style: TextStyle(color: Colors.white,
                   fontSize: 9, fontWeight: FontWeight.w900)))),
@@ -161,7 +162,7 @@ class _NewMatchCard extends StatelessWidget {
             Positioned(bottom: 6, right: 6,
               child: Container(width: 12, height: 12,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF34C759), shape: BoxShape.circle,
+                  color: AuroraColors.ofContext(context).success, shape: BoxShape.circle,
                   border: Border.all(color: Colors.black, width: 2)))),
         ]),
         const SizedBox(height: 6),
@@ -183,10 +184,10 @@ class _ConvoTile extends StatelessWidget {
       child: Container(margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: hasUnread ? const Color(0xFFFF3B30).withOpacity(0.05) : Colors.transparent,
+          color: hasUnread ? AuroraColors.ofContext(context).error.withOpacity(0.05) : Colors.transparent,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: hasUnread
-            ? const Color(0xFFFF3B30).withOpacity(0.15)
+            ? AuroraColors.ofContext(context).error.withOpacity(0.15)
             : Colors.white.withOpacity(0.05))),
         child: Row(children: [
           Stack(children: [
@@ -197,7 +198,7 @@ class _ConvoTile extends StatelessWidget {
               Positioned(bottom: 0, right: 0,
                 child: Container(width: 12, height: 12,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF34C759), shape: BoxShape.circle,
+                    color: AuroraColors.ofContext(context).success, shape: BoxShape.circle,
                     border: Border.all(color: Colors.black, width: 2)))),
           ]),
           const SizedBox(width: 14),
@@ -208,7 +209,7 @@ class _ConvoTile extends StatelessWidget {
                 fontFamily: 'Inter')),
               const Spacer(),
               Text(match.timeAgo, style: TextStyle(
-                color: hasUnread ? const Color(0xFFFF3B30) : Colors.white38,
+                color: hasUnread ? AuroraColors.ofContext(context).error : Colors.white38,
                 fontSize: 11, fontFamily: 'Inter')),
             ]),
             const SizedBox(height: 4),
@@ -221,7 +222,7 @@ class _ConvoTile extends StatelessWidget {
                 const SizedBox(width: 8),
                 Container(width: 20, height: 20,
                   decoration: const BoxDecoration(
-                    color: Color(0xFFFF3B30), shape: BoxShape.circle),
+                    color: AuroraColors.dark.error, shape: BoxShape.circle),
                   child: Center(child: Text('${match.unreadCount}',
                     style: const TextStyle(color: Colors.white, fontSize: 11,
                       fontWeight: FontWeight.w800)))),

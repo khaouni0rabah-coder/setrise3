@@ -1,6 +1,7 @@
 // lib/features/home/screens/widgets/top_bar.dart
 
 import 'package:flutter/material.dart';
+import 'package:creator_studio/core/theme/aurora.dart';
 
 class TopBar extends StatelessWidget {
   final bool panelOpen;
@@ -36,7 +37,7 @@ class TopBar extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               ShaderMask(
                 shaderCallback: (b) => const LinearGradient(
-                  colors: [Color(0xFF6C63FF), Color(0xFFFF6584)],
+                  colors: [AuroraColors.dark.secondary, AuroraColors.dark.like],
                 ).createShader(b),
                 child: Text(displayText,
                   style: const TextStyle(color: Colors.white, fontSize: 18,

@@ -129,6 +129,14 @@ class AuroraColors {
   static AuroraColorTokens of(Brightness brightness) =>
       brightness == Brightness.dark ? dark : light;
 
+  /// Returns the token set for the brightness of the current [Theme].
+  /// Use this in build methods (non-const expressions) so screens follow
+  /// the active Dark / Light mode. In const expressions (static const
+  /// fields, const constructors, model defaults) use [dark] / [light]
+  /// directly — a const expression cannot read the Theme.
+  static AuroraColorTokens ofContext(BuildContext context) =>
+      of(Theme.of(context).brightness);
+
   /// Tonal elevation helper (spec section 7.2): blends white into
   /// [baseColor] at [percent] (0.0–1.0). Stays entirely inside Aurora's
   /// neutrals — never introduces an accent color into a surface tint.
