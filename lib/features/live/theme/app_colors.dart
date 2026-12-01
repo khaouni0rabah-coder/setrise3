@@ -1,14 +1,29 @@
+/// Live colors — Aurora UI v4.0 alias.
+///
+/// Aurora is the single source of truth (lib/core/theme/app_colors.dart).
+/// Field names are kept so existing call sites keep compiling.
+library;
+
 import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
 
 class LiveColors {
   LiveColors._();
-  static const Color bg = Color(0xFF0D0D0D);
-  static const Color surface = Color(0xFF1C1C1E);
-  static const Color text = Colors.white;
-  static const Color text2 = Color(0xFF8E8E93);
-  static const Color accent = Color(0xFFFF2D55);
-  static const Color gold = Color(0xFFFFD60A);
-  static const Color diamond = Color(0xFF00BCD4);
-  static const Color border = Color(0xFF38383A);
-  static const Color online = Color(0xFF34C759);
+  static const Color bg = AuroraColors.dark.background;
+  static const Color surface = AuroraColors.dark.surface;
+  static const Color text = AuroraColors.dark.textPrimary;
+  static const Color text2 = AuroraColors.dark.textSecondary;
+
+  /// Aurora like #FF4D6D (was pink #FF2D55).
+  static const Color accent = AuroraColors.dark.like;
+
+  /// Aurora warning #F4B400 (was gold #FFD60A).
+  static const Color gold = AuroraColors.dark.warning;
+
+  /// Aurora secondary #4CC9F0 (was cyan #00BCD4).
+  static const Color diamond = AuroraColors.dark.secondary;
+
+  static const Color border = AuroraColors.dark.divider;
+  static const Color online = AuroraColors.dark.success;
 }

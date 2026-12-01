@@ -1,14 +1,27 @@
+/// Shop colors — Aurora UI v4.0 alias.
+///
+/// Aurora is the single source of truth (lib/core/theme/app_colors.dart).
+/// Field names are kept so existing call sites keep compiling.
+library;
+
 import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
 
 class ShopColors {
   ShopColors._();
-  static const Color bg = Color(0xFF0D0D0D);
-  static const Color surface = Color(0xFF1C1C1E);
-  static const Color text = Colors.white;
-  static const Color text2 = Color(0xFF8E8E93);
-  static const Color accent = Color(0xFFFF9500);
-  static const Color red = Color(0xFFFF3B30);
-  static const Color green = Color(0xFF34C759);
-  static const Color border = Color(0xFF38383A);
-  static const Color gold = Color(0xFFFFD60A);
+  static const Color bg = AuroraColors.dark.background;
+  static const Color surface = AuroraColors.dark.surface;
+  static const Color text = AuroraColors.dark.textPrimary;
+  static const Color text2 = AuroraColors.dark.textSecondary;
+
+  /// Aurora warning #F4B400 (was orange #FF9500).
+  static const Color accent = AuroraColors.dark.warning;
+
+  static const Color red = AuroraColors.dark.error;
+  static const Color green = AuroraColors.dark.success;
+  static const Color border = AuroraColors.dark.divider;
+
+  /// Aurora warning #F4B400 (was gold #FFD60A).
+  static const Color gold = AuroraColors.dark.warning;
 }

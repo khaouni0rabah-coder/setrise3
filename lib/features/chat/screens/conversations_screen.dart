@@ -3,9 +3,9 @@
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:setrise/features/chat/models/chat_models.dart';
-import 'package:setrise/features/chat/screens/chat_screen.dart';
-import 'package:setrise/features/chat/screens/widgets/conversation_tile.dart';
+import 'package:creator_studio/features/chat/models/chat_models.dart';
+import 'package:creator_studio/features/chat/screens/chat_screen.dart';
+import 'package:creator_studio/features/chat/screens/widgets/conversation_tile.dart';
 
 class ConversationsScreen extends StatefulWidget {
   const ConversationsScreen({super.key});

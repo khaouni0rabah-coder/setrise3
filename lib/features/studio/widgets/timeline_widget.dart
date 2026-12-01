@@ -248,9 +248,10 @@ class _TimelineWidgetState extends State<TimelineWidget> {
         decoration: BoxDecoration(
           color: StudioColors.accent,
           borderRadius: BorderRadius.circular(1),
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
-                color: Color(0x80FF2D55),
+                // Aurora: glow in the accent color (was hardcoded pink).
+                color: StudioColors.accent.withOpacity(0.5),
                 blurRadius: 4,
                 spreadRadius: 1),
           ],

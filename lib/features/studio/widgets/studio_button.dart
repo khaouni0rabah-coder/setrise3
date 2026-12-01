@@ -43,7 +43,8 @@ class _StudioButtonState extends State<StudioButton>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 100),
+      // Aurora micro motion: 150ms easeOut (spec section 3.1).
+      duration: const Duration(milliseconds: 150),
     );
     _scale = Tween<double>(begin: 1, end: 0.96).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeOut),
@@ -74,11 +75,8 @@ class _StudioButtonState extends State<StudioButton>
         StudioButtonSize.large => 22,
       };
 
-  double get _radius => switch (widget.size) {
-        StudioButtonSize.small => StudioRadius.sm,
-        StudioButtonSize.medium => StudioRadius.md,
-        StudioButtonSize.large => StudioRadius.lg,
-      };
+  /// Aurora Stadium shape (spec section 8): radius = height / 2.
+  double get _radius => StudioRadius.stadiumRadius(_dimensions.height);
 
   @override
   Widget build(BuildContext context) {
@@ -135,10 +133,13 @@ class _StudioButtonState extends State<StudioButton>
   }
 
   Widget _buildContent(bool disabled) {
+    // Aurora contrast rule (spec section 1): the primary button
+    // background is now silver #E4E6EB, so its foreground must be
+    // onPrimary #14161B — white text on silver fails contrast.
     final color = disabled
         ? StudioColors.textTertiary
         : widget.variant == StudioButtonVariant.primary
-            ? Colors.white
+            ? StudioColors.onAccent
             : StudioColors.textPrimary;
 
     if (widget.isLoading) {

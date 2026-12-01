@@ -118,7 +118,7 @@ class _AutoCaptionsScreenState extends ConsumerState<AutoCaptionsScreen> {
               selectedColor: StudioColors.accent,
               labelStyle: TextStyle(
                   color: selected
-                      ? Colors.white
+                      ? StudioColors.onAccent
                       : StudioColors.textSecondary,
                   fontWeight: FontWeight.w600),
             );

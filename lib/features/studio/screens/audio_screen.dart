@@ -257,7 +257,7 @@ class _AudioScreenState extends ConsumerState<AudioScreen>
               ),
               child: Icon(
                 _isRecording ? Icons.stop : Icons.mic,
-                color: Colors.white,
+                color: StudioColors.onAccent,
                 size: 32,
               ),
             ),

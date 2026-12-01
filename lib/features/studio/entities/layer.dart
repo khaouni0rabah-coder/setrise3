@@ -144,7 +144,7 @@ class StudioTextPreset with _$StudioTextPreset {
     @Default(2.0) double strokeWidth,
     @Default(null) Color? backgroundColor,
     @Default(TextAlign.center) TextAlign align,
-    @Default('SFProDisplay') String fontFamily,
+    @Default('Inter') String fontFamily,
     @Default(FontWeight.w700) FontWeight fontWeight,
     @Default(1.2) double height,
     @Default(null) List<Shadow>? shadows,

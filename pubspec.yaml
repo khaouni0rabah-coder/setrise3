@@ -80,6 +80,13 @@ dependencies:
   # ─── 🤖 Auto Captions (Whisper offline, cross-platform iOS+Android) ─────
   whisper_ggml: ^1.9.2
 
+  # ─── 🎨 Aurora UI v4.0 — Inter via google_fonts ────────────────────────
+  # (The custom font files declared here previously do not exist in
+  # assets/fonts/ — declaring them was a build error. Inter is loaded at
+  # runtime by google_fonts; see lib/core/theme/app_text_styles.dart.)
+  google_fonts: ^6.2.1
+  shared_preferences: ^2.3.0
+
   # ─── 🔧 Utilities ───────────────────────────────────────────────────────
   path_provider: ^2.1.4
   path: ^1.9.0
@@ -127,14 +134,3 @@ flutter:
     - assets/shaders/vhs_glitch.frag
     - assets/shaders/vignette.frag
     - assets/shaders/chromatic_aberration.frag
-
-  fonts:
-    - family: SFProDisplay
-      fonts:
-        - asset: assets/fonts/SFProDisplay-Regular.ttf
-        - asset: assets/fonts/SFProDisplay-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/SFProDisplay-Semibold.ttf
-          weight: 600
-        - asset: assets/fonts/SFProDisplay-Bold.ttf
-          weight: 700

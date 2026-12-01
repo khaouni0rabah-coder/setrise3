@@ -127,7 +127,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
           onSelected: (_) => setState(() => _quality = q),
           selectedColor: StudioColors.accent,
           labelStyle: TextStyle(
-              color: selected ? Colors.white : StudioColors.textSecondary,
+              color: selected ? StudioColors.onAccent : StudioColors.textSecondary,
               fontWeight: FontWeight.w600),
         );
       }).toList(),
@@ -145,7 +145,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
           onSelected: (_) => setState(() => _format = f),
           selectedColor: StudioColors.accent,
           labelStyle: TextStyle(
-              color: selected ? Colors.white : StudioColors.textSecondary,
+              color: selected ? StudioColors.onAccent : StudioColors.textSecondary,
               fontWeight: FontWeight.w600),
         );
       }).toList(),

@@ -1,14 +1,31 @@
+/// Date (dating) colors — Aurora UI v4.0 alias.
+///
+/// Aurora is the single source of truth (lib/core/theme/app_colors.dart).
+/// Field names are kept so existing call sites keep compiling.
+library;
+
 import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
 
 class DateColors {
   DateColors._();
-  static const Color bg = Color(0xFF0D0D0D);
-  static const Color surface = Color(0xFF1C1C1E);
-  static const Color text = Colors.white;
-  static const Color text2 = Color(0xFF8E8E93);
-  static const Color accent = Color(0xFFFF2D55); // أحمر وردي
-  static const Color like = Color(0xFF34C759);    // أخضر
-  static const Color nope = Color(0xFFFF3B30);    // أحمر
-  static const Color superLike = Color(0xFF007AFF); // أزرق
-  static const Color border = Color(0xFF38383A);
+  static const Color bg = AuroraColors.dark.background;
+  static const Color surface = AuroraColors.dark.surface;
+  static const Color text = AuroraColors.dark.textPrimary;
+  static const Color text2 = AuroraColors.dark.textSecondary;
+
+  /// Aurora like #FF4D6D (was pink #FF2D55).
+  static const Color accent = AuroraColors.dark.like;
+
+  /// Aurora success #2ECC71 (was green #34C759).
+  static const Color like = AuroraColors.dark.success;
+
+  /// Aurora error #EB4D4B (was red #FF3B30).
+  static const Color nope = AuroraColors.dark.error;
+
+  /// Aurora secondary #4CC9F0 (was blue #007AFF).
+  static const Color superLike = AuroraColors.dark.secondary;
+
+  static const Color border = AuroraColors.dark.divider;
 }

@@ -1,22 +1,36 @@
+/// Comment colors — Aurora UI v4.0 alias.
+///
+/// Aurora is the single source of truth (lib/core/theme/app_colors.dart).
+/// Field names are kept so existing call sites keep compiling.
+library;
+
 import 'package:flutter/material.dart';
+
+import '../../../core/theme/app_colors.dart';
 
 class CommentColors {
   CommentColors._();
 
-  static const Color background = Color(0xFF0D0D0D);
-  static const Color surface = Color(0xFF1C1C1E);
-  static const Color inputBackground = Color(0xFF2C2C2E);
-  static const Color bottomSheet = Color(0xFF1C1C1E);
+  static const Color background = AuroraColors.dark.background;
+  static const Color surface = AuroraColors.dark.surface;
+  static const Color inputBackground = AuroraColors.dark.surfaceVariant;
+  static const Color bottomSheet = AuroraColors.dark.surface;
 
-  static const Color textPrimary = Colors.white;
-  static const Color textSecondary = Color(0xFF8E8E93);
-  static const Color textHint = Color(0xFF636366);
+  static const Color textPrimary = AuroraColors.dark.textPrimary;
+  static const Color textSecondary = AuroraColors.dark.textSecondary;
+  static const Color textHint = AuroraColors.dark.textDisabled;
 
-  static const Color border = Color(0xFF38383A);
-  static const Color divider = Color(0xFF3A3A3C);
+  static const Color border = AuroraColors.dark.divider;
+  static const Color divider = AuroraColors.dark.divider;
 
-  static const Color likeActive = Colors.red;
-  static const Color upvoteActive = Color(0xFFFF9500); // برتقالي للسهم
-  static const Color saveActive = Color(0xFFFFD60A);   // أصفر للحفظ
-  static const Color deleteRed = Color(0xFFFF453A);
+  /// Aurora like #FF4D6D — heart ONLY (was Colors.red).
+  static const Color likeActive = AuroraColors.dark.like;
+
+  /// Aurora warning #F4B400 (was orange #FF9500).
+  static const Color upvoteActive = AuroraColors.dark.warning;
+
+  /// Aurora warning #F4B400 (was yellow #FFD60A).
+  static const Color saveActive = AuroraColors.dark.warning;
+
+  static const Color deleteRed = AuroraColors.dark.error;
 }

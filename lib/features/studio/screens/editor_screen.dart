@@ -164,7 +164,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
               ),
               child: Icon(
                 session.isPlaying ? Icons.pause : Icons.play_arrow,
-                color: Colors.white,
+                color: StudioColors.onAccent,
                 size: 28,
               ),
             ),

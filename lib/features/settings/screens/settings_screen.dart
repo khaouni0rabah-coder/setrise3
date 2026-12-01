@@ -1,18 +1,27 @@
+/// Settings screen — Aurora UI v4.0 (spec section 13).
+///
+/// Grouped, scannable navigation built from [SectionedListRow]:
+/// Account, Privacy, Notifications, Appearance (Dark / Light / System
+/// toggle lives here, wired to the Aurora theme-mode provider),
+/// Support, and a final destructive-only section (Log Out, Delete
+/// Account) where icon and label both use the error color.
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import '../theme/app_colors.dart';
-// import '../../../profile/screens/edit_profile_screen.dart'; // مستقبلًا
-// import '../../../auth/screens/login_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class SettingsScreen extends StatefulWidget {
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/sectioned_list_row.dart';
+import '../../studio/theme/studio_theme_provider.dart';
+import '../theme/app_colors.dart';
+
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
-  bool _isDarkMode = true; // دائمًا داكن في هذا التطبيق
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _isPrivateAccount = false;
   bool _notificationsLikes = true;
   bool _notificationsComments = true;
@@ -20,6 +29,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AuroraColors.of(Theme.of(context).brightness);
+    final themeMode = ref.watch(studioThemeModeProvider);
+
     return Scaffold(
       backgroundColor: SettingsColors.background,
       body: SafeArea(
@@ -27,173 +39,215 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             // Top bar
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 children: [
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
-                    child: const Icon(Icons.arrow_back_ios_new, color: SettingsColors.textPrimary, size: 22),
+                    child: Icon(
+                      Icons.arrow_back_ios_new,
+                      color: SettingsColors.textPrimary,
+                      size: 22,
+                    ),
                   ),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Settings',
-                      style: TextStyle(
+                      style: AuroraTextStyles.titleLarge.copyWith(
                         color: SettingsColors.textPrimary,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-            const Divider(color: SettingsColors.border, height: 1),
+            Divider(color: colors.divider, height: 1),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 children: [
-                  // ── قسم الحساب ──
-                  _buildSectionHeader('Account'),
-                  _buildTile(
-                    icon: Icons.person_outline,
-                    title: 'Personal Information',
-                    subtitle: 'Name, username, bio, avatar',
-                    onTap: () {
-                      // TODO: edit profile
-                    },
-                  ),
-                  _buildTile(
-                    icon: Icons.lock_outline,
-                    title: 'Privacy & Security',
-                    subtitle: 'Password, two-factor authentication',
-                    onTap: () {
-                      // TODO: privacy settings
-                    },
-                  ),
-                  _buildSwitchTile(
-                    icon: Icons.visibility_off_outlined,
-                    title: 'Private Account',
-                    subtitle: 'Only approved followers can see your content',
-                    value: _isPrivateAccount,
-                    onChanged: (v) => setState(() => _isPrivateAccount = v),
-                  ),
-                  _buildTile(
-                    icon: Icons.block_outlined,
-                    title: 'Blocked Accounts',
-                    subtitle: 'Manage blocked users',
-                    onTap: () {
-                      // TODO: blocked list
-                    },
-                  ),
-                  _buildTile(
-                    icon: Icons.flag_outlined,
-                    title: 'Report a Problem',
-                    subtitle: 'Report a technical issue or abuse',
-                    onTap: () {
-                      // TODO: report
-                    },
-                  ),
-
-                  const SizedBox(height: 24),
-                  // ── قسم الإشعارات ──
-                  _buildSectionHeader('Notifications'),
-                  _buildSwitchTile(
-                    icon: Icons.favorite_border,
-                    title: 'Likes',
-                    subtitle: 'When someone likes your content',
-                    value: _notificationsLikes,
-                    onChanged: (v) => setState(() => _notificationsLikes = v),
-                  ),
-                  _buildSwitchTile(
-                    icon: Icons.chat_bubble_outline,
-                    title: 'Comments',
-                    subtitle: 'When someone comments on your posts',
-                    value: _notificationsComments,
-                    onChanged: (v) => setState(() => _notificationsComments = v),
-                  ),
-                  _buildSwitchTile(
-                    icon: Icons.person_add_outlined,
-                    title: 'Follows',
-                    subtitle: 'When someone follows you',
-                    value: _notificationsFollows,
-                    onChanged: (v) => setState(() => _notificationsFollows = v),
+                  // ── Account ──
+                  SectionedListSection(
+                    title: 'Account',
+                    rows: [
+                      SectionedListRow(
+                        icon: Icons.person_outline,
+                        label: 'Personal Information',
+                        subtitle: 'Name, username, bio, avatar',
+                        trailing: SectionedListRow.chevron(context),
+                        onTap: () {
+                          // TODO: edit profile
+                        },
+                      ),
+                      SectionedListRow(
+                        icon: Icons.lock_outline,
+                        label: 'Privacy & Security',
+                        subtitle: 'Password, two-factor authentication',
+                        trailing: SectionedListRow.chevron(context),
+                        onTap: () {
+                          // TODO: privacy settings
+                        },
+                      ),
+                      SectionedListRow(
+                        icon: Icons.visibility_off_outlined,
+                        label: 'Private Account',
+                        subtitle:
+                            'Only approved followers can see your content',
+                        trailing: Switch(
+                          value: _isPrivateAccount,
+                          onChanged: (v) =>
+                              setState(() => _isPrivateAccount = v),
+                        ),
+                      ),
+                      SectionedListRow(
+                        icon: Icons.block_outlined,
+                        label: 'Blocked Accounts',
+                        subtitle: 'Manage blocked users',
+                        trailing: SectionedListRow.chevron(context),
+                        onTap: () {
+                          // TODO: blocked list
+                        },
+                      ),
+                      SectionedListRow(
+                        icon: Icons.flag_outlined,
+                        label: 'Report a Problem',
+                        subtitle: 'Report a technical issue or abuse',
+                        trailing: SectionedListRow.chevron(context),
+                        onTap: () {
+                          // TODO: report
+                        },
+                      ),
+                    ],
                   ),
 
-                  const SizedBox(height: 24),
-                  // ── قسم المحتوى ──
-                  _buildSectionHeader('Content'),
-                  _buildTile(
-                    icon: Icons.tune,
-                    title: 'Content Preferences',
-                    subtitle: 'Filter content by mood, region, and categories',
-                    onTap: () {
-                      // TODO: open filter sheet
-                    },
-                  ),
-                  _buildTile(
-                    icon: Icons.history,
-                    title: 'Watch History',
-                    subtitle: 'Clear or manage your view history',
-                    onTap: () {
-                      // TODO: clear history
-                    },
-                  ),
-                  _buildSwitchTile(
-                    icon: Icons.play_circle_outline,
-                    title: 'Autoplay Videos',
-                    subtitle: 'Play videos automatically',
-                    value: true,
-                    onChanged: (v) {
-                      setState(() {}); // وهمي
-                    },
-                  ),
-
-                  const SizedBox(height: 24),
-                  // ── قسم الدعم ──
-                  _buildSectionHeader('Support & About'),
-                  _buildTile(
-                    icon: Icons.help_outline,
-                    title: 'Help Center',
-                    subtitle: 'FAQs and tutorials',
-                    onTap: () {},
-                  ),
-                  _buildTile(
-                    icon: Icons.info_outline,
-                    title: 'About SetRise',
-                    subtitle: 'Version 1.0.0, build 2026',
-                    onTap: () {},
-                  ),
-                  _buildTile(
-                    icon: Icons.rate_review_outlined,
-                    title: 'Rate Us',
-                    subtitle: 'Leave a review',
-                    onTap: () {},
+                  // ── Notifications ──
+                  SectionedListSection(
+                    title: 'Notifications',
+                    rows: [
+                      SectionedListRow(
+                        icon: Icons.favorite_border,
+                        label: 'Likes',
+                        subtitle: 'When someone likes your content',
+                        trailing: Switch(
+                          value: _notificationsLikes,
+                          onChanged: (v) =>
+                              setState(() => _notificationsLikes = v),
+                        ),
+                      ),
+                      SectionedListRow(
+                        icon: Icons.chat_bubble_outline,
+                        label: 'Comments',
+                        subtitle: 'When someone comments on your posts',
+                        trailing: Switch(
+                          value: _notificationsComments,
+                          onChanged: (v) => setState(
+                            () => _notificationsComments = v,
+                          ),
+                        ),
+                      ),
+                      SectionedListRow(
+                        icon: Icons.person_add_outlined,
+                        label: 'Follows',
+                        subtitle: 'When someone follows you',
+                        trailing: Switch(
+                          value: _notificationsFollows,
+                          onChanged: (v) =>
+                              setState(() => _notificationsFollows = v),
+                        ),
+                      ),
+                    ],
                   ),
 
-                  const SizedBox(height: 24),
-                  // ── تسجيل الخروج ──
-                  _buildTile(
-                    icon: Icons.logout,
-                    title: 'Log Out',
-                    subtitle: 'Sign out of your account',
-                    iconColor: SettingsColors.red,
-                    textColor: SettingsColors.red,
-                    onTap: () {
-                      _showLogoutConfirmation();
-                    },
+                  // ── Appearance (Aurora theme mode) ──
+                  SectionedListSection(
+                    title: 'Appearance',
+                    rows: [
+                      SectionedListRow(
+                        icon: Icons.dark_mode_outlined,
+                        label: 'Appearance',
+                        subtitle: _themeModeLabel(themeMode),
+                        trailing: DropdownButton<ThemeMode>(
+                          value: themeMode,
+                          underline: const SizedBox.shrink(),
+                          style: AuroraTextStyles.caption.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: ThemeMode.system,
+                              child: Text('System'),
+                            ),
+                            DropdownMenuItem(
+                              value: ThemeMode.dark,
+                              child: Text('Dark'),
+                            ),
+                            DropdownMenuItem(
+                              value: ThemeMode.light,
+                              child: Text('Light'),
+                            ),
+                          ],
+                          onChanged: (mode) {
+                            if (mode == null) return;
+                            ref
+                                .read(studioThemeModeProvider.notifier)
+                                .setMode(mode);
+                          },
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 16),
-                  // حذف الحساب
-                  _buildTile(
-                    icon: Icons.delete_outline,
-                    title: 'Delete Account',
-                    subtitle: 'Permanently remove your account and data',
-                    iconColor: SettingsColors.red,
-                    textColor: SettingsColors.red,
-                    onTap: () {
-                      _showDeleteAccountConfirmation();
-                    },
+
+                  // ── Support ──
+                  SectionedListSection(
+                    title: 'Support',
+                    rows: [
+                      SectionedListRow(
+                        icon: Icons.help_outline,
+                        label: 'Help Center',
+                        subtitle: 'FAQs and tutorials',
+                        trailing: SectionedListRow.chevron(context),
+                        onTap: () {},
+                      ),
+                      SectionedListRow(
+                        icon: Icons.info_outline,
+                        label: 'About SetRise',
+                        subtitle: 'Version 1.0.0, build 2026',
+                        trailing: SectionedListRow.chevron(context),
+                        onTap: () {},
+                      ),
+                      SectionedListRow(
+                        icon: Icons.rate_review_outlined,
+                        label: 'Rate Us',
+                        subtitle: 'Leave a review',
+                        trailing: SectionedListRow.chevron(context),
+                        onTap: () {},
+                      ),
+                    ],
+                  ),
+
+                  // ── Destructive-only section ──
+                  // Icon and label both use the error color.
+                  SectionedListSection(
+                    title: 'Account Actions',
+                    rows: [
+                      SectionedListRow(
+                        icon: Icons.logout,
+                        label: 'Log Out',
+                        subtitle: 'Sign out of your account',
+                        destructive: true,
+                        onTap: _showLogoutConfirmation,
+                      ),
+                      SectionedListRow(
+                        icon: Icons.delete_outline,
+                        label: 'Delete Account',
+                        subtitle:
+                            'Permanently remove your account and data',
+                        destructive: true,
+                        onTap: _showDeleteAccountConfirmation,
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 40),
                 ],
@@ -205,80 +259,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildSectionHeader(String title) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-      child: Text(
-        title,
-        style: const TextStyle(
-          color: SettingsColors.textSecondary,
-          fontSize: 13,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.5,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTile({
-    required IconData icon,
-    required String title,
-    String? subtitle,
-    VoidCallback? onTap,
-    Color? iconColor,
-    Color? textColor,
-  }) {
-    return ListTile(
-      leading: Icon(icon, color: iconColor ?? SettingsColors.textPrimary, size: 24),
-      title: Text(title, style: TextStyle(color: textColor ?? SettingsColors.textPrimary, fontSize: 15, fontWeight: FontWeight.w500)),
-      subtitle: subtitle != null ? Text(subtitle, style: const TextStyle(color: SettingsColors.textSecondary, fontSize: 12)) : null,
-      trailing: const Icon(Icons.chevron_right, color: SettingsColors.textSecondary, size: 20),
-      onTap: onTap ?? () {},
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
-    );
-  }
-
-  Widget _buildSwitchTile({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required bool value,
-    required ValueChanged<bool> onChanged,
-  }) {
-    return ListTile(
-      leading: Icon(icon, color: SettingsColors.textPrimary, size: 24),
-      title: Text(title, style: const TextStyle(color: SettingsColors.textPrimary, fontSize: 15, fontWeight: FontWeight.w500)),
-      subtitle: Text(subtitle, style: const TextStyle(color: SettingsColors.textSecondary, fontSize: 12)),
-      trailing: Switch(
-        value: value,
-        onChanged: onChanged,
-        activeColor: SettingsColors.textPrimary,
-        activeTrackColor: SettingsColors.textPrimary.withOpacity(0.4),
-        inactiveThumbColor: SettingsColors.textSecondary,
-        inactiveTrackColor: SettingsColors.border,
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
-    );
-  }
+  String _themeModeLabel(ThemeMode mode) => switch (mode) {
+        ThemeMode.dark => 'Dark',
+        ThemeMode.light => 'Light',
+        ThemeMode.system => 'System',
+      };
 
   void _showLogoutConfirmation() {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: SettingsColors.surface,
-        title: const Text('Log Out', style: TextStyle(color: SettingsColors.textPrimary)),
-        content: const Text('Are you sure you want to log out?', style: TextStyle(color: SettingsColors.textSecondary)),
+        title: const Text(
+          'Log Out',
+          style: TextStyle(color: SettingsColors.textPrimary),
+        ),
+        content: const Text(
+          'Are you sure you want to log out?',
+          style: TextStyle(color: SettingsColors.textSecondary),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: SettingsColors.textSecondary)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: SettingsColors.textSecondary),
+            ),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
               // TODO: perform logout
             },
-            child: const Text('Log Out', style: TextStyle(color: SettingsColors.red)),
+            child: const Text(
+              'Log Out',
+              style: TextStyle(color: SettingsColors.red),
+            ),
           ),
         ],
       ),
@@ -290,19 +306,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: SettingsColors.surface,
-        title: const Text('Delete Account', style: TextStyle(color: SettingsColors.red)),
-        content: const Text('This will permanently delete your account and all data. This action cannot be undone.', style: TextStyle(color: SettingsColors.textSecondary)),
+        title: const Text(
+          'Delete Account',
+          style: TextStyle(color: SettingsColors.red),
+        ),
+        content: const Text(
+          'This will permanently delete your account and all data. This action cannot be undone.',
+          style: TextStyle(color: SettingsColors.textSecondary),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: SettingsColors.textSecondary)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: SettingsColors.textSecondary),
+            ),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
               // TODO: delete account
             },
-            child: const Text('Delete', style: TextStyle(color: SettingsColors.red)),
+            child: const Text(
+              'Delete',
+              style: TextStyle(color: SettingsColors.red),
+            ),
           ),
         ],
       ),

@@ -2,10 +2,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:setrise/features/date/models/dating_profile_model.dart';
-import 'package:setrise/features/date/screens/widgets/swipe_card.dart';
-import 'package:setrise/features/date/screens/widgets/action_buttons.dart';
-import 'package:setrise/features/date/screens/widgets/match_overlay.dart';
+import 'package:creator_studio/features/date/models/dating_profile_model.dart';
+import 'package:creator_studio/features/date/screens/widgets/swipe_card.dart';
+import 'package:creator_studio/features/date/screens/widgets/action_buttons.dart';
+import 'package:creator_studio/features/date/screens/widgets/match_overlay.dart';
 
 class DiscoverTab extends StatefulWidget {
   final VoidCallback? onNewMatch;
