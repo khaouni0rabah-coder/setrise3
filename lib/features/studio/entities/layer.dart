@@ -136,19 +136,54 @@ sealed class StudioLayer with _$StudioLayer {
 
 enum StickerKind { emoji, gif, png, animated }
 
+/// محوّل Color إلى/من عدد صحيح ARGB في JSON.
+class ColorConverter implements JsonConverter<Color, int> {
+  const ColorConverter();
+
+  @override
+  Color fromJson(int json) => Color(json);
+
+  @override
+  int toJson(Color color) => color.toARGB32();
+}
+
+/// محوّل FontWeight إلى/من فهرسه في JSON.
+class FontWeightConverter implements JsonConverter<FontWeight, int> {
+  const FontWeightConverter();
+
+  @override
+  FontWeight fromJson(int json) =>
+      FontWeight.values[json.clamp(0, FontWeight.values.length - 1)];
+
+  @override
+  int toJson(FontWeight weight) => weight.index;
+}
+
+/// محوّل TextAlign إلى/من اسمه في JSON.
+class TextAlignConverter implements JsonConverter<TextAlign, String> {
+  const TextAlignConverter();
+
+  @override
+  TextAlign fromJson(String json) => TextAlign.values
+      .firstWhere((a) => a.name == json, orElse: () => TextAlign.center);
+
+  @override
+  String toJson(TextAlign align) => align.name;
+}
+
 @freezed
 class StudioTextPreset with _$StudioTextPreset {
   const factory StudioTextPreset({
     @Default(48) double fontSize,
-    @Default(AuroraColors.dark.textPrimary) Color color,
-    @Default(AuroraColors.dark.background) Color strokeColor,
+    @ColorConverter() @Default(AuroraColors.dark.textPrimary) Color color,
+    @ColorConverter() @Default(AuroraColors.dark.background) Color strokeColor,
     @Default(2.0) double strokeWidth,
-    @Default(null) Color? backgroundColor,
-    @Default(TextAlign.center) TextAlign align,
+    @ColorConverter() @Default(null) Color? backgroundColor,
+    @TextAlignConverter() @Default(TextAlign.center) TextAlign align,
     @Default('Inter') String fontFamily,
-    @Default(FontWeight.w700) FontWeight fontWeight,
+    @FontWeightConverter() @Default(FontWeight.w700) FontWeight fontWeight,
     @Default(1.2) double height,
-    @Default(null) List<Shadow>? shadows,
+    @JsonKey(ignore: true) @Default(null) List<Shadow>? shadows,
     @Default(TextAnimationKind.none) TextAnimationKind animation,
   }) = _StudioTextPreset;
 

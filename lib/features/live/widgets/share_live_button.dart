@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../../shar/screens/share_sheet.dart';
 import '../models/live_room_model.dart';
+import '../../shar/models/share_data.dart';
 
 class ShareLiveButton extends StatelessWidget {
   final LiveRoomModel room;

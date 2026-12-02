@@ -2,8 +2,8 @@ class LiveBattleModel {
   final String id;
   final String host1Id;
   final String host2Id;
-  final int host1Score;
-  final int host2Score;
+  int host1Score;
+  int host2Score;
   final bool isActive;
 
   LiveBattleModel({

@@ -6,6 +6,8 @@ import '../../comment/screens/comments_screen.dart';
 import '../../shar/screens/share_sheet.dart';
 import '../../user/screens/user_preview_sheet.dart';
 import 'media_viewer_screen.dart';
+import '../../comment/models/comment_model.dart';
+import '../../shar/models/share_data.dart';
 
 class RizePostCard extends StatelessWidget {
   final RizePostModel post;

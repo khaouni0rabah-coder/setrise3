@@ -2,7 +2,7 @@ class GroupGiftModel {
   final String id;
   final String giftName;
   final int totalCost;
-  final int currentContributors;
+  int currentContributors;
   final int requiredContributors;
   final List<String> contributors;
   bool isCompleted;

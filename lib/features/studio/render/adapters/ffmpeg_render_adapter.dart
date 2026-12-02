@@ -2,6 +2,7 @@ library;
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui' show Color;
 
 import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
 import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit_config.dart';
@@ -265,10 +266,11 @@ class FFmpegRenderAdapter implements RenderAdapter {
         .replaceAll('%', '\\%');
   }
 
-  String _colorToHex(int color) {
-    final r = (color >> 16) & 0xff;
-    final g = (color >> 8) & 0xff;
-    final b = color & 0xff;
+  String _colorToHex(Color color) {
+    final argb = color.toARGB32();
+    final r = (argb >> 16) & 0xff;
+    final g = (argb >> 8) & 0xff;
+    final b = argb & 0xff;
     return '0x${r.toRadixString(16).padLeft(2, '0')}'
         '${g.toRadixString(16).padLeft(2, '0')}'
         '${b.toRadixString(16).padLeft(2, '0')}';

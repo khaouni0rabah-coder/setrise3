@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
-import '../../wallet/data/mock_wallet.dart';
 
 class WalletLiveBalance extends StatelessWidget {
   const WalletLiveBalance({super.key});

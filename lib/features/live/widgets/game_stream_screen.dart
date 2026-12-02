@@ -78,7 +78,3 @@ class _GameStreamScreenState extends State<GameStreamScreen> {
     );
   }
 }
-GestureDetector(
-  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SetScreen())),
-  child: Container(...)
-)

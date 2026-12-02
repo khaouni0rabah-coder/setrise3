@@ -312,15 +312,14 @@ class _AutoCaptionsScreenState extends ConsumerState<AutoCaptionsScreen> {
           .whereType<VideoLayer>()
           .firstWhere(
             (l) {
-              final source = session.project.sourceById(l.source);
-              return source?.mapOrNull(file: (s) => s.path) != null;
+              final source = l.source;
+              return source.mapOrNull(file: (s) => s.path) != null;
             },
             orElse: () =>
                 throw StateError('No video layer with a local file'),
           );
-      final videoPath = session.project
-          .sourceById(videoLayer.source)!
-          .mapOrNull(file: (s) => s.path)!;
+      final videoPath =
+          videoLayer.source.mapOrNull(file: (s) => s.path)!;
 
       final segments = await _whisper.transcribeVideo(
         videoPath,

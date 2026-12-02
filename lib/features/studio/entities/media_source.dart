@@ -55,6 +55,14 @@ sealed class MediaSource with _$MediaSource {
   factory MediaSource.fromJson(Map<String, dynamic> json) =>
       _$MediaSourceFromJson(json);
 
+  /// نوع MIME موحّد لكل الأنواع (generated لا يحمل حقل mimeType).
+  String get mimeType => map(
+        file: (s) => s.mimeType,
+        asset: (s) => s.mimeType,
+        remote: (s) => s.mimeType,
+        generated: (s) => 'image/generated',
+      );
+
   bool get isVideo => mimeType.startsWith('video/') || this is MediaSourceGenerated;
   bool get isImage => mimeType.startsWith('image/');
   bool get isAudioOnly => mimeType.startsWith('audio/');

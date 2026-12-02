@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 
 class MusicLiveTrackSelector extends StatelessWidget {
-  final Function(String title) onTrackSelected;
-  const MusicLiveTrackSelector({super.key, required this.onTrackSelected});
+  final Function(String title)? onTrackSelected;
+  const MusicLiveTrackSelector({super.key, this.onTrackSelected});
 
   final List<Map<String, String>> tracks = const [
     {'title': 'Epic Beat', 'artist': 'Producer X', 'emoji': '🎵'},
@@ -23,7 +23,7 @@ class MusicLiveTrackSelector extends StatelessWidget {
           leading: Text(t['emoji']!, style: const TextStyle(fontSize: 24)),
           title: Text(t['title']!, style: const TextStyle(color: LiveColors.text)),
           subtitle: Text(t['artist']!, style: const TextStyle(color: LiveColors.text2)),
-          onTap: () => onTrackSelected(t['title']!),
+          onTap: () => onTrackSelected?.call(t['title']!),
         )),
       ]),
     );

@@ -1,4 +1,4 @@
-Enterimport 'rize_post_model.dart';
+import 'rize_post_model.dart';
 
 class RizeRewindModel {
   final DateTime weekStart;

@@ -20,7 +20,7 @@ class LiveProfileScreen extends StatelessWidget {
               _buildTopBar(context),
               const SizedBox(height: 16),
               // معلومات المستخدم
-              const CircleAvatar(radius: 40, backgroundColor: LiveColors.accent.withOpacity(0.1), child: Text('🧑', style: TextStyle(fontSize: 36))),
+              CircleAvatar(radius: 40, backgroundColor: LiveColors.accent.withOpacity(0.1), child: Text('🧑', style: TextStyle(fontSize: 36))),
               const SizedBox(height: 10),
               const Text('Ahmed', style: TextStyle(color: LiveColors.text, fontSize: 22, fontWeight: FontWeight.w800)),
               const Text('@ahmed_k', style: TextStyle(color: LiveColors.text2)),

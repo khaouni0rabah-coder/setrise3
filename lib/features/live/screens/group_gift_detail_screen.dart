@@ -1,4 +1,4 @@
-Enterimport 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../widgets/group_gift_progress.dart';
 import '../data/mock_group_gifts.dart';

@@ -34,6 +34,7 @@ import 'live_challenge_detail_screen.dart';
 import 'group_gift_detail_screen.dart';
 import '../../comment/screens/comments_screen.dart';
 import '../../user/screens/user_preview_sheet.dart';
+import '../../comment/models/comment_model.dart';
 
 class LiveRoomScreen extends StatefulWidget {
   final LiveRoomModel room;

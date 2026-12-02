@@ -27,8 +27,8 @@ class EasyVideoEditorAdapter implements RenderAdapter {
     required CancellationToken cancellationToken,
   }) async {
     final videoLayer = job.project.layers.whereType<VideoLayer>().first;
-    final source = job.project.sourceById(videoLayer.source);
-    final path = source?.mapOrNull(file: (s) => s.path);
+    final source = videoLayer.source;
+    final path = source.mapOrNull(file: (s) => s.path);
     if (path == null) {
       throw StateError('Video source is not a local file');
     }

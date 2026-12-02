@@ -165,8 +165,8 @@ class CompositionEngine {
       if (!layer.isActiveAt(t)) continue;
 
       if (layer is AudioLayer) {
-        final source = project.sourceById(layer.source);
-        final path = source?.mapOrNull(file: (s) => s.path) ?? '';
+        final source = layer.source;
+        final path = source.mapOrNull(file: (s) => s.path) ?? '';
         items.add(AudioMixItem(
           sourcePath: path,
           sourceTimeMicros: (t - layer.start) + layer.sourceStart,
@@ -176,8 +176,8 @@ class CompositionEngine {
           fadeOutMs: layer.fadeOutMs,
         ));
       } else if (layer is VideoLayer) {
-        final source = project.sourceById(layer.source);
-        final path = source?.mapOrNull(file: (s) => s.path) ?? '';
+        final source = layer.source;
+        final path = source.mapOrNull(file: (s) => s.path) ?? '';
         items.add(AudioMixItem(
           sourcePath: path,
           sourceTimeMicros: (t - layer.start) + layer.sourceStart,
@@ -211,9 +211,9 @@ class CompositionEngine {
       StudioLayer layer, Microseconds t, StudioProject project) {
     return layer.map(
       video: (l) {
-        final source = project.sourceById(l.source);
-        final (w, h) = source?.dimensions ?? (0, 0);
-        final path = source?.mapOrNull(file: (s) => s.path) ?? '';
+        final source = l.source;
+        final (w, h) = source.dimensions;
+        final path = source.mapOrNull(file: (s) => s.path) ?? '';
         return VideoNode(
           transform: l.transform,
           opacity: l.transform.opacity,
@@ -225,9 +225,9 @@ class CompositionEngine {
         );
       },
       image: (l) {
-        final source = project.sourceById(l.source);
-        final (w, h) = source?.dimensions ?? (0, 0);
-        final path = source?.mapOrNull(file: (s) => s.path) ?? '';
+        final source = l.source;
+        final (w, h) = source.dimensions;
+        final path = source.mapOrNull(file: (s) => s.path) ?? '';
         return ImageNode(
           transform: l.transform,
           opacity: l.transform.opacity,

@@ -36,6 +36,9 @@ abstract interface class StudioCommand {
 
 class MacroCommand implements StudioCommand {
   @override
+  bool get isMergeable => false;
+
+  @override
   final String commandId;
   @override
   final String label;

@@ -5,7 +5,7 @@ import 'beauty_filter_slider.dart';
 import 'ar_filter_selector.dart';
 import 'sound_effects_library.dart';
 import 'music_live_track_selector.dart';
-import '../screens/viewer_list_sheet.dart';
+import 'viewer_list_sheet.dart';
 import '../screens/live_poll_screen.dart';
 import '../screens/gift_bundle_shop_screen.dart';
 
@@ -80,7 +80,7 @@ class _UnifiedHostDashboardState extends State<UnifiedHostDashboard> {
                 // تجميل
                 const BeautyFilterSlider(),
                 // فلاتر
-                ArFilterSelector(onSelected: (_) {}, selectedFilter: null),
+                ArFilterSelector(onSelected: (_) {}),
                 // موسيقى
                 MusicLiveTrackSelector(onTrackSelected: (_) {}),
                 // صوت

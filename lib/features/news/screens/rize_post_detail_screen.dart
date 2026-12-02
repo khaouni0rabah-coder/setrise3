@@ -4,6 +4,7 @@ import '../models/rize_post_model.dart';
 import '../data/mock_rize_replies.dart';
 import '../widgets/rize_reply_card.dart';
 import '../../comment/screens/comments_screen.dart';
+import '../../comment/models/comment_model.dart';
 
 class RizePostDetailScreen extends StatelessWidget {
   final RizePostModel post;

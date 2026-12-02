@@ -38,7 +38,7 @@ class VipUpgradeScreen extends StatelessWidget {
                       ...level.perks.map((p) => Padding(
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Row(children: [
-                          const Icon(Icons.check, color: LiveColors.green, size: 14),
+                          const Icon(Icons.check, color: LiveColors.online, size: 14),
                           const SizedBox(width: 6),
                           Text(p, style: const TextStyle(color: LiveColors.text, fontSize: 13)),
                         ]),

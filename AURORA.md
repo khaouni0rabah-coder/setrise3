@@ -772,3 +772,26 @@ fixes with the Aurora work instead of overwriting it.
   balance on all 8 created/changed files, 0 Color(0x...) in changed
   files, 0 package:setrise in lib/features/chat, all imports in
   changed files resolve.
+
+## Date / News / Live / Studio merge (2026-12-02)
+
+Victor pasted another AI's fix report for date, news, live and studio and the
+fixes were merged with Aurora kept (same methodology as the chat merge).
+Created the missing dating_profile_model, news_post_model, rize_repost_service,
+13 live files (mock data, gift/comment/schedule models, FollowController,
+host/voice widgets, game_live_screen), 10 news copies at the paths importers
+actually reference (old misnamed files remain — snapshot push cannot delete),
+studio filter_registry + upload_settings (adapted to real importer APIs), and
+test/features_smoke_test.dart (imports fixed to package:creator_studio).
+Applied verified edits: leading-Enter removal (8 files), missing imports,
+_buildTopBar(BuildContext), DateTime null fixes, google_maps_flutter removal
+(map screens rebuilt as LiveColors card lists), junk-tail trims, mutable model
+fields, voice_participant_tile replacement, draft_repository rewritten from
+broken drift to JSON-on-disk (decode bug fixed), isMergeable inserted into 13
+command classes, entity JSON converters, MediaSource mimeType getter,
+sourceById fixes, ffmpeg _colorToHex(Color).
+NOT taken: the pasted pre-Aurora studio_colors.dart (Aurora version kept).
+Deferred (need analyzer/SDK): Riverpod 3 migration (pubspec pins riverpod
+^2.6.1, current APIs valid), package-API edits for gal/record/pro_image_editor/
+background_downloader, build_runner generation for studio entities.
+Still unverified without a Flutter SDK: analyze/build/test/runtime.

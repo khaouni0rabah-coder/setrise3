@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../controllers/coin_controller.dart';
+import '../data/mock_coins.dart';
 
 class CoinBalanceWidget extends StatelessWidget {
-  final CoinController controller;
-  const CoinBalanceWidget({super.key, required this.controller});
+  final CoinController? controller;
+  const CoinBalanceWidget({super.key, this.controller});
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +17,7 @@ class CoinBalanceWidget extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.monetization_on, color: LiveColors.gold, size: 16),
           const SizedBox(width: 4),
-          Text('${controller.balance}', style: const TextStyle(color: LiveColors.gold, fontWeight: FontWeight.w700)),
+          Text('${controller?.balance ?? mockUserCoins}', style: const TextStyle(color: LiveColors.gold, fontWeight: FontWeight.w700)),
         ]),
       ),
     );

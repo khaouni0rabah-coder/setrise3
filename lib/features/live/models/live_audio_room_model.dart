@@ -1,3 +1,5 @@
+import 'speaker_model.dart';
+
 class LiveAudioRoomModel {
   final String id;
   final String hostId;
@@ -5,7 +7,7 @@ class LiveAudioRoomModel {
   final String hostAvatar;
   final String title;
   final List<SpeakerModel> speakers; // المتحدثون الحاليون
-  final List<String> raisedHands; // مستخدمون يريدون التحدث
+  List<String> raisedHands; // مستخدمون يريدون التحدث
   final int listenerCount; // عدد المستمعين
   final bool isLive;
   final String? category;

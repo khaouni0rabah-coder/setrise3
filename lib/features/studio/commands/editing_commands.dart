@@ -15,6 +15,9 @@ import 'studio_command.dart';
 // ─────────────────────────────────────────────────────────────────────────────
 
 class AddTrackCommand implements StudioCommand {
+  @override
+  bool get isMergeable => false;
+
   AddTrackCommand({
     required this.track,
     String? commandId,
@@ -55,6 +58,9 @@ class AddTrackCommand implements StudioCommand {
 }
 
 class RemoveTrackCommand implements StudioCommand {
+  @override
+  bool get isMergeable => false;
+
   RemoveTrackCommand({required this.trackId})
       : commandId = 'remove_track_$trackId';
 
@@ -107,6 +113,9 @@ class RemoveTrackCommand implements StudioCommand {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class AddLayerCommand implements StudioCommand {
+  @override
+  bool get isMergeable => false;
+
   AddLayerCommand({
     required this.layer,
     MediaSource? source,
@@ -155,6 +164,9 @@ class AddLayerCommand implements StudioCommand {
 }
 
 class DeleteLayerCommand implements StudioCommand {
+  @override
+  bool get isMergeable => false;
+
   DeleteLayerCommand({required this.layerId})
       : commandId = 'delete_layer_$layerId';
 
@@ -353,6 +365,9 @@ class TrimClipCommand implements StudioCommand {
 }
 
 class SplitClipCommand implements StudioCommand {
+  @override
+  bool get isMergeable => false;
+
   SplitClipCommand({
     required this.layerId,
     required this.atMicroseconds,
@@ -446,6 +461,9 @@ class SplitClipCommand implements StudioCommand {
 }
 
 class AddAudioCommand implements StudioCommand {
+  @override
+  bool get isMergeable => false;
+
   AddAudioCommand({
     required this.layer,
     required this.source,
@@ -473,6 +491,9 @@ class AddAudioCommand implements StudioCommand {
 }
 
 class AddTextCommand implements StudioCommand {
+  @override
+  bool get isMergeable => false;
+
   AddTextCommand({
     required this.layer,
     String? commandId,
@@ -497,6 +518,9 @@ class AddTextCommand implements StudioCommand {
 }
 
 class AddStickerCommand implements StudioCommand {
+  @override
+  bool get isMergeable => false;
+
   AddStickerCommand({
     required this.layer,
     String? commandId,
@@ -521,6 +545,9 @@ class AddStickerCommand implements StudioCommand {
 }
 
 class ApplyEffectCommand implements StudioCommand {
+  @override
+  bool get isMergeable => false;
+
   ApplyEffectCommand({
     required this.layer,
     String? commandId,
@@ -827,6 +854,9 @@ class UpdateSpeedCommand implements StudioCommand {
 }
 
 class ReorderLayerCommand implements StudioCommand {
+  @override
+  bool get isMergeable => false;
+
   ReorderLayerCommand({
     required this.layerId,
     required this.newIndex,
@@ -879,6 +909,9 @@ class ReorderLayerCommand implements StudioCommand {
 }
 
 class DuplicateLayerCommand implements StudioCommand {
+  @override
+  bool get isMergeable => false;
+
   DuplicateLayerCommand({
     required this.layerId,
     String? commandId,
@@ -937,6 +970,9 @@ class DuplicateLayerCommand implements StudioCommand {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class UpdateProjectSettingsCommand implements StudioCommand {
+  @override
+  bool get isMergeable => false;
+
   UpdateProjectSettingsCommand({
     required this.name,
     this.aspectRatio,
