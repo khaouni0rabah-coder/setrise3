@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../theme/colors.dart';
 import '../models/models.dart';
-import 'call.dart';
-import 'profile.dart';
+import '../screens/call.dart';
+import '../screens/profile.dart';
 
 class ContactCard extends StatelessWidget {
   final User user;

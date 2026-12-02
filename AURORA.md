@@ -702,3 +702,73 @@ when a content color is given (inline, equivalent to
   Shop Card; the 8 shop grids at `childAspectRatio: 0.62` with real
   content (no overflow); Story Card ring/dot states; light-mode
   rendering of all four cards.
+
+## Chat merge — Victor's fixed chat files merged with Aurora (2026-12-02)
+
+Victor supplied 14 "fixed chat files" and chose to merge the structural
+fixes with the Aurora work instead of overwriting it.
+
+### Created (2)
+- `lib/features/chat/models/chat_models.dart` — barrel + typedef aliases
+  (ChatMessage/MessageType/MessageStatus/MessageReaction/ChatUser).
+  Bug in the supplied version fixed: typedefs need `import 'models.dart';`
+  in addition to `export 'models.dart';` (export alone does not bring
+  names into the file's own scope). This resolves the 6 chat files that
+  imported the missing chat_models.dart (Phase 1 error #3).
+- `lib/features/chat/screens/archived.dart` — ArchivedScreen, which
+  inbox.dart already imported but did not exist. Uses ChatColors
+  (Aurora aliases), ConversationTile from widgets/tile.dart and
+  ChatScreen(conversation:) from chat.dart — signatures verified.
+
+### Merged / modified (6)
+- `lib/features/chat/models/models.dart` — superset merge. Current file
+  already had copyWith/fileSizeText/lastSeenText/displayName etc.; added
+  from Victor's version: Message.isForwarded (+ copyWith), Message.timeText,
+  Reaction.isMyReaction, User.isVerified, Conversation.isPinned,
+  Conversation.name/unreadCount/isOnline/isVerified/lastMessageText/
+  lastMessageTime/lastMessageStatus, static getMockConversations().
+  No current field was removed or changed; existing constructor call
+  sites (data/conversations.dart, mock_messages.dart, new_chat.dart,
+  chat.dart) remain valid.
+- `lib/features/chat/controllers/inbox_controller.dart` — wrong
+  MediaService stub replaced with Victor's InboxController (singleton
+  ChangeNotifier: load/archive/unarchive/mute/pin/markAsRead/delete/
+  search/totalUnread over mockConversations()). Repetitive Conversation
+  reconstruction factored into one _rebuild helper; public API unchanged
+  from Victor's version.
+- `lib/features/chat/screens/conversations_screen.dart` — import fix
+  only: nonexistent `chat_screen.dart` -> `chat.dart` (ChatScreen).
+  Aurora colors kept.
+- `lib/features/chat/widgets/contact_card.dart` — import fixes only:
+  `call.dart`/`profile.dart` -> `../screens/call.dart` /
+  `../screens/profile.dart`. CallScreen(user:, isVideo:) and
+  ProfileScreen(user:) signatures verified.
+- `lib/features/chat/screens/profile.dart` — stray leading `Enter`
+  token removed; otherwise untouched.
+- `lib/features/chat/widgets/app_bar.dart` — merged Victor's optional
+  subtitle/leading/onTitleTap parameters (chat.dart already passed
+  subtitle + leading, which did not compile before); current title
+  style and ChatColors kept.
+
+### Deliberately NOT taken from Victor's versions
+- screens/widgets/message_bubble.dart: kept the Aurora asymmetric
+  bubble rewrite (Phase 1); Victor's iOS-blue bubble with elastic
+  scale-in was not restored.
+- conversations_screen, conversation_tile, chat_app_bar,
+  message_input_bar, message_options_sheet, reply_preview: kept the
+  Aurora-token versions (Phase 2); Victor's hardcoded iOS Color(0x...)
+  versions were not restored. Their model member references
+  (name/unreadCount/lastMessageText/Time/Status/isOnline/isVerified/
+  isPinned, ChatMessage/MessageType aliases) are now provided by the
+  merged models + chat_models barrel.
+
+### Notes / still unverified
+- `lib/features/chat/data/9` junk file (1 byte) still exists; snapshot
+  push cannot delete files, so it was left in place locally too.
+- Duplicate ConversationTile classes (widgets/tile.dart vs
+  screens/widgets/conversation_tile.dart) remain pre-existing.
+- No Flutter SDK: flutter analyze/build and runtime behavior of the
+  merged chat files are unverified. Read-only checks passed: bracket
+  balance on all 8 created/changed files, 0 Color(0x...) in changed
+  files, 0 package:setrise in lib/features/chat, all imports in
+  changed files resolve.

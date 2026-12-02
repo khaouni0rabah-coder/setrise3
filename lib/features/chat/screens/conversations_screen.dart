@@ -5,7 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:creator_studio/core/theme/aurora.dart';
 import 'package:creator_studio/features/chat/models/chat_models.dart';
-import 'package:creator_studio/features/chat/screens/chat_screen.dart';
+import 'chat.dart';
 import 'package:creator_studio/features/chat/screens/widgets/conversation_tile.dart';
 
 class ConversationsScreen extends StatefulWidget {
