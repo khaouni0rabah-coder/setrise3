@@ -1,7 +1,7 @@
 /// Aurora UI v4.0 — barrel export.
 ///
 /// Single import point for the whole Aurora design system:
-/// `import 'package:creator_studio/core/theme/aurora.dart';`
+/// `import 'package:setrise/core/theme/aurora.dart';`
 library;
 
 export 'app_colors.dart';

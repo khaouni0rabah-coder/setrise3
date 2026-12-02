@@ -402,7 +402,7 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
   Future<void> _saveToGallery() async {
     if (_outputPath == null) return;
     try {
-      await Gal.putVideo(_outputPath!, album: 'Creator Studio');
+      await Gal.putVideo(_outputPath!, album: 'SetRise');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Saved to gallery! 📸')),

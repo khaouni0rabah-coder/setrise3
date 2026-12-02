@@ -9,7 +9,7 @@ library;
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:creator_studio/core/theme/aurora.dart';
+import 'package:setrise/core/theme/aurora.dart';
 import 'package:video_player/video_player.dart';
 
 import '../entities/layer.dart';

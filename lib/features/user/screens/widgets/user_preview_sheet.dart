@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:creator_studio/core/theme/aurora.dart';
+import 'package:setrise/core/theme/aurora.dart';
 
 void showUserPreviewSheet(
   BuildContext context, {

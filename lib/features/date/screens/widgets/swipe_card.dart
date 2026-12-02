@@ -4,9 +4,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:creator_studio/core/theme/aurora.dart';
-import 'package:creator_studio/core/widgets/aurora_cards.dart';
-import 'package:creator_studio/features/date/models/dating_profile_model.dart';
+import 'package:setrise/core/theme/aurora.dart';
+import 'package:setrise/core/widgets/aurora_cards.dart';
+import 'package:setrise/features/date/models/dating_profile_model.dart';
 
 /// Dating swipe card. The swipe CONTROLLER (drag state, thresholds,
 /// super-like) lives here; the visuals are the Aurora Person Card

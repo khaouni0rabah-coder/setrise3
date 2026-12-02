@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:creator_studio/core/theme/aurora.dart';
+import 'package:setrise/core/theme/aurora.dart';
 import '../theme/app_colors.dart';
 import '../models/share_data.dart';
 

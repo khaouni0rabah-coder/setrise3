@@ -3,19 +3,19 @@
 <plist version="1.0">
 <dict>
     <key>NSCameraUsageDescription</key>
-    <string>Creator Studio needs camera access to record videos and capture photos.</string>
+    <string>SetRise needs camera access to record videos and capture photos.</string>
 
     <key>NSMicrophoneUsageDescription</key>
-    <string>Creator Studio needs microphone access to record voice-overs and capture audio with videos.</string>
+    <string>SetRise needs microphone access to record voice-overs and capture audio with videos.</string>
 
     <key>NSPhotoLibraryUsageDescription</key>
-    <string>Creator Studio needs photo library access to import and save media.</string>
+    <string>SetRise needs photo library access to import and save media.</string>
 
     <key>NSPhotoLibraryAddUsageDescription</key>
-    <string>Creator Studio needs to save your exported videos and photos to your photo library.</string>
+    <string>SetRise needs to save your exported videos and photos to your photo library.</string>
 
     <key>NSFaceIDUsageDescription</key>
-    <string>Creator Studio uses Face ID to protect your drafts.</string>
+    <string>SetRise uses Face ID to protect your drafts.</string>
 
     <key>UIBackgroundModes</key>
     <array>
@@ -30,7 +30,7 @@
     <string>$(DEVELOPMENT_LANGUAGE)</string>
 
     <key>CFBundleDisplayName</key>
-    <string>Creator Studio</string>
+    <string>SetRise</string>
 
     <key>CFBundleExecutable</key>
     <string>$(EXECUTABLE_NAME)</string>
@@ -42,7 +42,7 @@
     <string>6.0</string>
 
     <key>CFBundleName</key>
-    <string>creator_studio</string>
+    <string>setrise</string>
 
     <key>CFBundlePackageType</key>
     <string>APPL</string>

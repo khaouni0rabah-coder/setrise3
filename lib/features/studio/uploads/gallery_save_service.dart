@@ -30,7 +30,7 @@ class GallerySaveService {
 
     await Gal.putVideo(
       videoPath,
-      album: albumName ?? 'Creator Studio',
+      album: albumName ?? 'SetRise',
     );
     return videoPath;
   }
@@ -45,7 +45,7 @@ class GallerySaveService {
 
     await Gal.putImage(
       imagePath,
-      album: albumName ?? 'Creator Studio',
+      album: albumName ?? 'SetRise',
     );
     return imagePath;
   }

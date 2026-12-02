@@ -843,3 +843,23 @@ advanced_compare _imageRow (no such code; file holds AffiliateDashboardScreen),
 filters_panel label/activeColor (already filter.name + activeColor),
 image_editor pro_image_editor 12 migration (repo pins 11.5.2).
 Still unverified without a Flutter SDK: analyze/build/test/runtime.
+
+## Rename: Creator Studio -> SetRise (2026-12-02)
+
+User chose the full rename: the app is SetRise only, features unchanged
+(including the studio feature; internal Studio* classes, the studio folder
+and StudioColors keep their names).
+
+- pubspec.yaml: name creator_studio -> setrise; description updated.
+  All pinned dependency versions kept, including google_fonts and
+  shared_preferences. Added three deps the code already imported but
+  pubspec lacked: google_maps_flutter ^2.6.1, flutter_whisper_kit ^0.2.0,
+  audio_analyzer ^0.1.2.
+- Imports: package:creator_studio/ -> package:setrise/ in 39 files
+  (lib + test); zero remain.
+- App label: MaterialApp title, Android android:label, iOS
+  CFBundleDisplayName and permission strings -> SetRise;
+  CFBundleName -> setrise.
+- Gallery album name 'Creator Studio' -> 'SetRise' (export_screen,
+  gallery_save_service x2).
+- Still unverified without a Flutter SDK: pub get/analyze/build/test.

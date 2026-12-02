@@ -5,7 +5,7 @@ import '../core/theme/app_theme.dart';
 import '../features/studio/navigation/studio_router.dart';
 import '../features/studio/theme/studio_theme_provider.dart';
 
-/// Root widget for the Creator Studio app.
+/// Root widget for the SetRise app.
 ///
 /// Aurora UI v4.0: theme is no longer forced to dark — [AuroraTheme]
 /// provides light + dark, and the mode (Dark / Light / System, default
@@ -20,7 +20,7 @@ class CreatorStudioApp extends ConsumerWidget {
     final themeMode = ref.watch(studioThemeModeProvider);
 
     return MaterialApp.router(
-      title: 'Creator Studio',
+      title: 'SetRise',
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,
       theme: AuroraTheme.light(),

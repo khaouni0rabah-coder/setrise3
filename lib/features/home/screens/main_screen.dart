@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:creator_studio/core/theme/aurora.dart';
+import 'package:setrise/core/theme/aurora.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import '../data/filter_state.dart';

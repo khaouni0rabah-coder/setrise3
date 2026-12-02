@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:creator_studio/core/widgets/aurora_cards.dart';
+import 'package:setrise/core/widgets/aurora_cards.dart';
 import '../models/product_model.dart';
 import 'product_detail_screen.dart';
 

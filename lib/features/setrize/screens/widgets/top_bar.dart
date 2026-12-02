@@ -1,7 +1,7 @@
 // lib/features/setrize/screens/widgets/top_bar.dart
 
 import 'package:flutter/material.dart';
-import 'package:creator_studio/core/theme/aurora.dart';
+import 'package:setrise/core/theme/aurora.dart';
 
 class SetrizeTopBar extends StatelessWidget {
   final VoidCallback onNotification;

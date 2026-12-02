@@ -2,8 +2,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:creator_studio/core/theme/aurora.dart';
-import 'package:creator_studio/features/date/models/dating_profile_model.dart';
+import 'package:setrise/core/theme/aurora.dart';
+import 'package:setrise/features/date/models/dating_profile_model.dart';
 
 class MatchesTab extends StatefulWidget {
   const MatchesTab({super.key});

@@ -8,12 +8,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:creator_studio/core/theme/aurora.dart';
-import 'package:creator_studio/features/news/models/news_post_model.dart';
-import 'package:creator_studio/features/comment/screens/comments_screen.dart';
-import 'package:creator_studio/features/comment/models/comment_model.dart';
-import 'package:creator_studio/features/shar/screens/widgets/share_sheet.dart';
-import 'package:creator_studio/features/user/screens/widgets/user_preview_sheet.dart';
+import 'package:setrise/core/theme/aurora.dart';
+import 'package:setrise/features/news/models/news_post_model.dart';
+import 'package:setrise/features/comment/screens/comments_screen.dart';
+import 'package:setrise/features/comment/models/comment_model.dart';
+import 'package:setrise/features/shar/screens/widgets/share_sheet.dart';
+import 'package:setrise/features/user/screens/widgets/user_preview_sheet.dart';
 
 class NewsPostCard extends StatefulWidget {
   final NewsPostModel post;

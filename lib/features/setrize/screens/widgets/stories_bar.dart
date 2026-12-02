@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:creator_studio/features/setrize/models/story_model.dart';
+import 'package:setrise/features/setrize/models/story_model.dart';
 
 class SetrizeStoriesBar extends StatelessWidget {
   final List<StoryModel> stories;

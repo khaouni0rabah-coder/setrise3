@@ -3,8 +3,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:creator_studio/core/theme/aurora.dart';
-import 'package:creator_studio/features/chat/models/chat_models.dart';
+import 'package:setrise/core/theme/aurora.dart';
+import 'package:setrise/features/chat/models/chat_models.dart';
 
 class MessageOptionsSheet {
   static void show(

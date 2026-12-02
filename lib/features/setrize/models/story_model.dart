@@ -4,7 +4,7 @@
 // screens/widgets/stories_bar.dart).
 
 import 'package:flutter/material.dart';
-import 'package:creator_studio/core/theme/aurora.dart';
+import 'package:setrise/core/theme/aurora.dart';
 
 /// حالة القصة في الشريط.
 enum StoryStatus { own, unseen, seen }

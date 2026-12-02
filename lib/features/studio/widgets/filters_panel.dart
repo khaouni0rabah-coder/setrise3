@@ -5,7 +5,7 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:creator_studio/core/theme/aurora.dart';
+import 'package:setrise/core/theme/aurora.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../filters/filter_registry.dart';

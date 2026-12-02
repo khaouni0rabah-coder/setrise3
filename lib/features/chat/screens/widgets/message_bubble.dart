@@ -8,7 +8,7 @@
 // No solid primary bubble — Aurora's primary is light silver and would
 // read as a stark white block.
 //
-// This file previously imported `package:creator_studio/.../chat_models.dart`
+// This file previously imported `package:setrise/.../chat_models.dart`
 // and used `ChatMessage` / `MessageType` / `MessageStatus` — none of
 // which exist in this repo (see AURORA.md, error #3). It now uses the
 // real model: `Message` / `MsgType` / `MsgStatus` / `Reaction` from

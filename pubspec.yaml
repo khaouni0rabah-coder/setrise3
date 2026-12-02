@@ -1,5 +1,5 @@
-name: creator_studio
-description: "Creator Studio — a production-ready Flutter engine for short-form video creation, inspired by TikTok, Instagram Reels, and CapCut."
+name: setrise
+description: "SetRise — تطبيق اجتماعي كامل (مواعدة + بث مباشر + أخبار + استوديو فيديو)."
 publish_to: "none"
 version: 1.0.0+1
 
@@ -8,11 +8,10 @@ environment:
   flutter: ">=3.19.0"
 
 # ===========================================================================
-# CREATOR STUDIO — PURE EDITOR (No Social, No Live)
+# SETRISE — SOCIAL APP (Date + Live + News + Studio)
 # ---------------------------------------------------------------------------
-# This package is a pure video editor. It records, edits, and exports.
-# Social media features (feed, stories, profile) and live streaming are
-# intentionally excluded — they belong to your main social app.
+# SetRise is a full social app: dating, live streaming, news, shop, chat
+# and a video studio. Renamed from creator_studio on 2026-12-02.
 # ===========================================================================
 
 dependencies:
@@ -107,6 +106,11 @@ dependencies:
 
   # ─── 📷 Image picker (for gallery import) ───────────────────────────────
   image_picker: ^1.1.2
+
+  # ─── 🗺️ Maps / 🎙️ Whisper kit / 🎧 Audio analysis (imported by map + studio) ──
+  google_maps_flutter: ^2.6.1
+  flutter_whisper_kit: ^0.2.0
+  audio_analyzer: ^0.1.2
 
 dev_dependencies:
   flutter_test:

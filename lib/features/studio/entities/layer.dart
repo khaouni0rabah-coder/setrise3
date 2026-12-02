@@ -1,7 +1,7 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:creator_studio/core/theme/aurora.dart';
+import 'package:setrise/core/theme/aurora.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../utils/typedefs.dart';

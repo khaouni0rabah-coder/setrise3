@@ -2,8 +2,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:creator_studio/core/theme/aurora.dart';
-import 'package:creator_studio/features/chat/models/chat_models.dart';
+import 'package:setrise/core/theme/aurora.dart';
+import 'package:setrise/features/chat/models/chat_models.dart';
 
 class ConversationTile extends StatelessWidget {
   final Conversation conversation;
