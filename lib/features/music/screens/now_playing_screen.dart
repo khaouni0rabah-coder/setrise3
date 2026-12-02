@@ -78,14 +78,14 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
               children: [
                 IconButton(icon: const Icon(Icons.shuffle, color: MusicColors.text2), onPressed: () {}),
                 const SizedBox(width: 16),
-                IconButton(icon: const Icon(Icons.skip_previous, color: MusicColors.text, iconSize: 36), onPressed: () {}),
+                IconButton(iconSize: 36, icon: const Icon(Icons.skip_previous, color: MusicColors.text), onPressed: () {}),
                 const SizedBox(width: 16),
                 GestureDetector(
                   onTap: () => setState(() => _isPlaying = !_isPlaying),
                   child: Container(width: 72, height: 72, decoration: const BoxDecoration(color: MusicColors.accent, shape: BoxShape.circle), child: Icon(_isPlaying ? Icons.pause : Icons.play_arrow, color: Colors.white, size: 40)),
                 ),
                 const SizedBox(width: 16),
-                IconButton(icon: const Icon(Icons.skip_next, color: MusicColors.text, iconSize: 36), onPressed: () {}),
+                IconButton(iconSize: 36, icon: const Icon(Icons.skip_next, color: MusicColors.text), onPressed: () {}),
                 const SizedBox(width: 16),
                 IconButton(icon: const Icon(Icons.repeat, color: MusicColors.text2), onPressed: () {}),
               ],

@@ -93,7 +93,7 @@ class _DateCardState extends State<DateCard> with SingleTickerProviderStateMixin
           angle: _dragX / 500,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 300),
-            height: double.infinity,
+            constraints: const BoxConstraints.expand(),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
               color: DateColors.surface,

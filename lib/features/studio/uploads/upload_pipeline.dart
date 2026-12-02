@@ -71,7 +71,7 @@ class UploadPipeline {
       httpRequestMethod: job.settings.method,
       directory: job.file.parent.path,
       baseDirectory: BaseDirectory.root,
-      updates: Updates.progressAndStatus,
+      updates: Updates.statusAndProgress,
       retries: job.settings.maxRetries,
       allowCellular: job.settings.allowCellular,
     );
@@ -94,12 +94,16 @@ class UploadPipeline {
     _activeTasks.remove(jobId);
   }
 
+  /// background_downloader 9.x supports pause for download tasks only;
+  /// pausing an upload cancels it.
   Future<void> pause(String jobId) async {
-    await FileDownloader().pause(taskId: jobId);
+    await cancel(jobId);
   }
 
   void _handleUpdate(TaskUpdate update) {
-    if (update is TaskProgressUpdate) {
+    // background_downloader 9.x: TaskUpdate is sealed — status and
+    // progress arrive as separate TaskStatusUpdate / TaskProgressUpdate.
+    if (update is TaskStatusUpdate) {
       final status = switch (update.status) {
         TaskStatus.running => UploadStatus.uploading,
         TaskStatus.complete => UploadStatus.completed,
@@ -108,11 +112,24 @@ class UploadPipeline {
         TaskStatus.paused => UploadStatus.paused,
         _ => UploadStatus.uploading,
       };
+      if (status == UploadStatus.completed ||
+          status == UploadStatus.cancelled ||
+          status == UploadStatus.failed) {
+        _activeTasks.remove(update.task.taskId);
+      }
       _progressController.add(UploadProgress(
-        fraction: update.progress,
-        bytesSent: (update.progress * 1000000).round(),
-        totalBytes: 1000000,
+        fraction: status == UploadStatus.completed ? 1.0 : 0,
+        bytesSent: 0,
+        totalBytes: 0,
         status: status,
+      ));
+    } else if (update is TaskProgressUpdate) {
+      final progress = update.progress.clamp(0.0, 1.0);
+      _progressController.add(UploadProgress(
+        fraction: progress,
+        bytesSent: (progress * update.expectedFileSize).round(),
+        totalBytes: update.expectedFileSize,
+        status: UploadStatus.uploading,
       ));
     }
   }

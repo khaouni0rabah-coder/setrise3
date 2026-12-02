@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../shar/screens/share_sheet.dart';
+import '../../shar/models/share_data.dart';
 import '../theme/app_colors.dart';
 
 class ShareProductButton extends StatelessWidget {

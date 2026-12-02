@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
-import '../controllers/search_controller.dart';
+import '../controllers/search_controller.dart' as music;
 import '../widgets/track_tile.dart';
 import 'now_playing_screen.dart';
 
@@ -13,7 +13,7 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final _ctrl = TextEditingController();
-  final _searchCtrl = SearchController();
+  final _searchCtrl = music.SearchController();
 
   void _search(String q) => _searchCtrl.search(q);
 

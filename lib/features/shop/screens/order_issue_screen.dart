@@ -21,7 +21,8 @@ class OrderIssueScreen extends StatelessWidget {
             ],
           ),
         ),
-      );
+      ),
+    );
   }
 
   Widget _buildOption(String label) => Container(
@@ -40,4 +41,4 @@ class OrderIssueScreen extends StatelessWidget {
     const SizedBox(width: 12),
     const Text('مشكلة في الطلب', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
   ]);
-      }
+}

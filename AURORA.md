@@ -802,3 +802,44 @@ Fixed the comment feature left broken after the merges: two imports pointed
 at nonexistent comment_models.dart (now comment_model.dart) and the private
 enum _MediaType was used across three files (renamed to CommentMediaType,
 15 occurrences). Mechanical rename only; still unverified without an SDK.
+
+## External fix-set merge 3 (2026-12-02)
+
+Victor pasted another AI's "final fixed files" (from a different sandbox
+copy) and said apply everything; merged with Aurora kept, verifying each
+item against this repo first.
+Created lib/features/setrize/models/story_model.dart (was missing;
+StoryModel/StoryStatus/mockStories matching stories_bar.dart, ring colors
+from AuroraColors.dark tokens, no Color(0x...) literals).
+upload_pipeline.dart: adopted background_downloader 9.x sealed update
+handling (TaskStatusUpdate vs TaskProgressUpdate, Updates.statusAndProgress,
+pause cancels uploads) while keeping fields/fileField/allowCellular and
+settings.endpoint/method/maxRetries; public API unchanged.
+gallery_save_service.dart: requestPermission() now actually requests access.
+Removed leading-Enter corruption in 5 map/music files.
+Verified line fixes applied: missing share_data imports (7 files using
+ShareData: chat share_message_sheet, comments_screen, share_music_button,
+profile_screen, setrize post_card, product_detail_screen,
+share_product_button — share_sheet.dart does not re-export ShareData);
+drafts_screen const/null savedAt -> fixed DateTime(2026,...) and non-const
+constructor; now_playing iconSize moved from Icon to IconButton (x2);
+music search_screen SearchController aliased as music (conflicts with
+Flutter's); missing closing paren in order_issue/price_alerts/sell_faster
+screens; marketplace_screen const Text with interpolation; gift_card_service
+mockGiftCardValues -> giftCardAmounts (3x); seller_dashboard missing
+order_card import; advanced_cart missing cart_model/product_model imports;
+marketplace_listing_detail chat.ChatScreen -> ChatScreen;
+face_detection_service non-const FaceDetectorOptions, nullable landmarks
+filtered, Point<int> .x/.y; date/blind/speed cards height:infinity ->
+BoxConstraints.expand; date_home TabBar wrapped in Expanded;
+matches_tab emoji imageUrl shown as text instead of NetworkImage.
+NOT taken: pasted pubspec.yaml (name: setrise + all deps "any" would break
+this repo's creator_studio package and 38 package:creator_studio imports,
+re-add google_maps_flutter, drop google_fonts) and pasted comment_model.dart
+(would revert CommentMediaType to MediaType, breaking the comment fix).
+Skipped as not real here: app_routes sellerAvatar (no app_routes.dart, no
+sellerAvatar routing), profile_screen late-init (fields are literals),
+advanced_compare _imageRow (no such code; file holds AffiliateDashboardScreen),
+filters_panel label/activeColor (already filter.name + activeColor),
+image_editor pro_image_editor 12 migration (repo pins 11.5.2).
+Still unverified without a Flutter SDK: analyze/build/test/runtime.

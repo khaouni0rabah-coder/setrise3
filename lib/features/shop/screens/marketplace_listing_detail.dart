@@ -40,7 +40,7 @@ class MarketplaceListingDetail extends StatelessWidget {
                   type: chat.ConvType.friend,
                   lastMessage: null, unread: 0, isArchived: false, isMuted: false, updatedAt: DateTime.now(),
                 );
-                Navigator.push(context, MaterialPageRoute(builder: (_) => chat.ChatScreen(conversation: conv)));
+                Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(conversation: conv)));
               },
               child: Container(
                 width: double.infinity, height: 52,

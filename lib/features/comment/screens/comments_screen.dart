@@ -4,6 +4,7 @@ import '../theme/app_colors.dart';
 import '../models/comment_model.dart';
 import '../data/mock_comments.dart';
 import '../../shar/screens/share_sheet.dart';
+import '../../shar/models/share_data.dart';
 import '../../user/screens/user_preview_sheet.dart';
 
 // ═══════════════════════════════════════════════════════════════

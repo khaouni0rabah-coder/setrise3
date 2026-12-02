@@ -7,6 +7,7 @@ import '../data/formatters.dart';
 import '../../settings/screens/settings_screen.dart';
 import '../../user/screens/user_preview_sheet.dart';
 import '../../shar/screens/share_sheet.dart';
+import '../../shar/models/share_data.dart';
 import '../../setrize/screens/set_screen.dart';
 import '../../news/screens/rize_feed_screen.dart';
 import '../../shop/screens/shop_home_screen.dart';

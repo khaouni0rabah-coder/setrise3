@@ -19,8 +19,8 @@ class GiftCardService {
     await Future.delayed(const Duration(seconds: 2));
 
     // التحقق من القيمة المدعومة
-    if (!mockGiftCardValues.contains(amount)) {
-      throw ArgumentError('قيمة البطاقة غير مدعومة. القيم المتاحة: $mockGiftCardValues');
+    if (!giftCardAmounts.contains(amount)) {
+      throw ArgumentError('قيمة البطاقة غير مدعومة. القيم المتاحة: $giftCardAmounts');
     }
 
     // توليد كود عشوائي (16 رقم)
@@ -42,7 +42,7 @@ class GiftCardService {
   }
 
   /// القيم المدعومة لبطاقات الهدايا
-  List<double> get availableValues => List.unmodifiable(mockGiftCardValues);
+  List<double> get availableValues => List.unmodifiable(giftCardAmounts);
 
   /// البطاقات المشتراة (mock)
   final List<GiftCardModel> _purchasedCards = [];

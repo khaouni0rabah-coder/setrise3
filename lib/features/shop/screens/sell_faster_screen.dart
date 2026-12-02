@@ -21,7 +21,8 @@ class SellFasterScreen extends StatelessWidget {
             ],
           ),
         ),
-      );
+      ),
+    );
   }
 
   Widget _buildTip(String title, String description) => Container(
@@ -39,4 +40,4 @@ class SellFasterScreen extends StatelessWidget {
     const SizedBox(width: 12),
     const Text('نصائح للبيع', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
   ]);
-      }
+}

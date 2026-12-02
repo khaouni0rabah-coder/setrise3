@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../data/mock_coupons.dart';
 import '../widgets/cart_item.dart';
+import '../models/cart_model.dart';
+import '../models/product_model.dart';
 
 class AdvancedCartScreen extends StatefulWidget {
   const AdvancedCartScreen({super.key});

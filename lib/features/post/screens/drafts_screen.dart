@@ -3,16 +3,21 @@ import '../theme/app_colors.dart';
 import '../models/draft_model.dart';
 
 class DraftsScreen extends StatelessWidget {
-  const DraftsScreen({super.key});
+  DraftsScreen({super.key});
 
   // بيانات وهمية
-  final List<DraftModel> _drafts = const [
-    DraftModel(id: '1', caption: 'My awesome video draft', savedAt: _dummyDate),
-    DraftModel(id: '2', caption: 'Product review #tech', savedAt: _dummyDate),
-    DraftModel(id: '3', caption: 'Just thinking...', savedAt: _dummyDate),
+  final List<DraftModel> _drafts = [
+    DraftModel(
+        id: '1',
+        caption: 'My awesome video draft',
+        savedAt: DateTime(2026, 1, 1)),
+    DraftModel(
+        id: '2',
+        caption: 'Product review #tech',
+        savedAt: DateTime(2026, 1, 2)),
+    DraftModel(
+        id: '3', caption: 'Just thinking...', savedAt: DateTime(2026, 1, 3)),
   ];
-
-  static const _dummyDate = null; // سيتم تجاهله في العرض
 
   @override
   Widget build(BuildContext context) {

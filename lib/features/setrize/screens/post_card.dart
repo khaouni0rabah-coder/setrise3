@@ -9,6 +9,7 @@ import '../data/formatters.dart';
 import '../models/post_model.dart';
 import '../../comment/screens/comments_screen.dart';
 import '../../shar/screens/share_sheet.dart';
+import '../../shar/models/share_data.dart';
 import '../../user/screens/user_preview_sheet.dart';
 
 class PostCard extends StatefulWidget {

@@ -81,7 +81,7 @@ class _SpeedDateCardState extends State<SpeedDateCard>
       child: Transform.translate(
         offset: Offset(_dragX, 0),
         child: Container(
-          height: double.infinity,
+          constraints: const BoxConstraints.expand(),
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),

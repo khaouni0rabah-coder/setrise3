@@ -1,4 +1,4 @@
-Enterimport 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../data/mock_artists.dart';
 import '../widgets/artist_card.dart';

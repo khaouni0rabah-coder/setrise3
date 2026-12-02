@@ -16,7 +16,8 @@ class GallerySaveService {
 
   Future<bool> requestPermission() async {
     await initialize();
-    return Gal.hasAccess(toAlbum: true);
+    if (await Gal.hasAccess(toAlbum: true)) return true;
+    return Gal.requestAccess(toAlbum: true);
   }
 
   Future<String?> saveVideo(String videoPath, {String? albumName}) async {

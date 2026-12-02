@@ -28,7 +28,7 @@ class FaceDetectionService {
   FaceDetectionService({FaceDetectorOptions? options})
       : _detector = FaceDetector(
           options: options ??
-              const FaceDetectorOptions(
+              FaceDetectorOptions(
                 enableContours: true,
                 enableLandmarks: true,
                 enableClassification: true,
@@ -69,10 +69,12 @@ class FaceDetectionService {
           f.boundingBox.width / sourceWidth,
           f.boundingBox.height / sourceHeight,
         ),
+        // landmarks values are nullable and position is Point<int> (.x/.y).
         landmarks: f.landmarks.values
+            .whereType<FaceLandmark>()
             .map((p) => p.position)
             .map((pos) =>
-                ui.Offset(pos.dx / sourceWidth, pos.dy / sourceHeight))
+                ui.Offset(pos.x / sourceWidth, pos.y / sourceHeight))
             .toList(),
         smilingProbability: f.smilingProbability,
         leftEyeOpenProbability: f.leftEyeOpenProbability,

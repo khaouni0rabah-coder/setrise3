@@ -86,7 +86,7 @@ class _BlindDateCardState extends State<BlindDateCard> with SingleTickerProvider
         child: Transform.rotate(
           angle: _dragX / 500,
           child: Container(
-            height: double.infinity,
+            constraints: const BoxConstraints.expand(),
             margin: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),

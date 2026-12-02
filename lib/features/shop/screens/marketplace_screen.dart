@@ -23,7 +23,7 @@ class MarketplaceScreen extends StatelessWidget {
                     Text(['👕', '📚', '🪑', '💻', '🧸', '⌚', '📷', '🎮'][i], style: const TextStyle(fontSize: 48)),
                     const SizedBox(height: 8),
                     Text('منتج ${i+1}', style: const TextStyle(color: ShopColors.text)),
-                    const Text('\$${(i+1)*50}', style: TextStyle(color: ShopColors.accent)),
+                    Text('\$${(i + 1) * 50}', style: const TextStyle(color: ShopColors.accent)),
                   ]),
                 )),
               ),

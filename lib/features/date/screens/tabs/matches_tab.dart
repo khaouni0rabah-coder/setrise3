@@ -142,13 +142,18 @@ class _NewMatchCard extends StatelessWidget {
       child: Column(children: [
         Stack(children: [
           ClipRRect(borderRadius: BorderRadius.circular(16),
-            child: Image.network(match.imageUrl, width: 100, height: 120,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(width: 100, height: 120,
-                color: Colors.white12,
-                child: Center(child: Text(match.name[0],
-                  style: const TextStyle(color: Colors.white,
-                    fontSize: 32, fontWeight: FontWeight.w900)))))),
+            // imageUrl may be an emoji, not a URL — show it as text then.
+            child: match.imageUrl.startsWith('http')
+              ? Image.network(match.imageUrl, width: 100, height: 120,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(width: 100, height: 120,
+                    color: Colors.white12,
+                    child: Center(child: Text(match.name[0],
+                      style: const TextStyle(color: Colors.white,
+                        fontSize: 32, fontWeight: FontWeight.w900)))))
+              : Container(width: 100, height: 120, color: Colors.white12,
+                  child: Center(child: Text(match.imageUrl,
+                    style: const TextStyle(fontSize: 48))))),
           if (match.isNew)
             Positioned(top: 8, left: 8,
               child: Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -191,9 +196,16 @@ class _ConvoTile extends StatelessWidget {
             : Colors.white.withOpacity(0.05))),
         child: Row(children: [
           Stack(children: [
+            // imageUrl may be an emoji, not a URL — show it as text then.
             CircleAvatar(radius: 28,
               backgroundColor: Colors.white12,
-              backgroundImage: NetworkImage(match.imageUrl)),
+              backgroundImage: match.imageUrl.startsWith('http')
+                  ? NetworkImage(match.imageUrl)
+                  : null,
+              child: match.imageUrl.startsWith('http')
+                  ? null
+                  : Text(match.imageUrl,
+                      style: const TextStyle(fontSize: 26))),
             if (match.isOnline)
               Positioned(bottom: 0, right: 0,
                 child: Container(width: 12, height: 12,

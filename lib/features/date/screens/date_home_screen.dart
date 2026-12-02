@@ -95,13 +95,14 @@ class _DateHomeScreenState extends State<DateHomeScreen>
                       fontWeight: FontWeight.w900,
                     ),
                   ),
-                  const Spacer(),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: DateColors.surface,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: TabBar(
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: DateColors.surface,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: TabBar(
                       controller: _tabCtrl,
                       indicator: BoxDecoration(
                         color: DateColors.accent,
@@ -111,11 +112,12 @@ class _DateHomeScreenState extends State<DateHomeScreen>
                       unselectedLabelColor: DateColors.text2,
                       labelStyle: const TextStyle(
                           fontSize: 13, fontWeight: FontWeight.w700),
-                      tabs: const [
-                        Tab(text: 'استكشاف'),
-                        Tab(text: 'مجهول'),
-                        Tab(text: 'سريع'),
-                      ],
+                        tabs: const [
+                          Tab(text: 'استكشاف'),
+                          Tab(text: 'مجهول'),
+                          Tab(text: 'سريع'),
+                        ],
+                      ),
                     ),
                   ),
                 ],

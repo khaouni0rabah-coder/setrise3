@@ -15,7 +15,8 @@ class PriceAlertsScreen extends StatelessWidget {
             const Expanded(child: Center(child: Text('لا توجد تنبيهات سعرية', style: TextStyle(color: ShopColors.text2)))),
           ],
         ),
-      );
+      ),
+    );
   }
 
   Widget _buildTopBar(BuildContext context) => Padding(
@@ -26,4 +27,4 @@ class PriceAlertsScreen extends StatelessWidget {
       const Text('تنبيهات الأسعار', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
     ]),
   );
-      }
+}
