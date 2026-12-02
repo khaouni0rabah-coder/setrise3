@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
-import '../models/comment_models.dart';
+import '../models/comment_model.dart';
 import '../data/mock_comments.dart';
 import '../../shar/screens/share_sheet.dart';
 import '../../user/screens/user_preview_sheet.dart';
@@ -381,7 +381,7 @@ class _CommentsScreenState extends State<CommentsScreen>
                 _isRecording = !_isRecording;
                 if (_isRecording) {
                   _pendingMedia.add(CommentMedia(
-                    type: _MediaType.audio,
+                    type: CommentMediaType.audio,
                     path:
                         'voice_${DateTime.now().millisecondsSinceEpoch}.aac',
                     audioDuration: const Duration(seconds: 10),
@@ -391,10 +391,10 @@ class _CommentsScreenState extends State<CommentsScreen>
             },
             onAddImage: () => setState(() => _pendingMedia.add(
                 const CommentMedia(
-                    type: _MediaType.image, path: 'img.jpg'))),
+                    type: CommentMediaType.image, path: 'img.jpg'))),
             onAddVideo: () => setState(() => _pendingMedia.add(
                 const CommentMedia(
-                    type: _MediaType.video, path: 'vid.mp4'))),
+                    type: CommentMediaType.video, path: 'vid.mp4'))),
             onRemoveMedia: (i) =>
                 setState(() => _pendingMedia.removeAt(i)),
             onCancelReply: () => setState(() {
@@ -684,11 +684,11 @@ class _MediaPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final images =
-        media.where((m) => m.type == _MediaType.image).toList();
+        media.where((m) => m.type == CommentMediaType.image).toList();
     final videos =
-        media.where((m) => m.type == _MediaType.video).toList();
+        media.where((m) => m.type == CommentMediaType.video).toList();
     final audios =
-        media.where((m) => m.type == _MediaType.audio).toList();
+        media.where((m) => m.type == CommentMediaType.audio).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -917,7 +917,7 @@ class _InputBar extends StatelessWidget {
                         height: 60,
                         margin: const EdgeInsets.only(right: 8),
                         decoration: BoxDecoration(
-                          color: m.type == _MediaType.audio
+                          color: m.type == CommentMediaType.audio
                               ? accent.withOpacity(0.1)
                               : CommentColors.inputBackground,
                           borderRadius:
@@ -926,12 +926,12 @@ class _InputBar extends StatelessWidget {
                               color: accent.withOpacity(0.2)),
                         ),
                         child: Icon(
-                          m.type == _MediaType.image
+                          m.type == CommentMediaType.image
                               ? Icons.image_rounded
-                              : m.type == _MediaType.video
+                              : m.type == CommentMediaType.video
                                   ? Icons.videocam_rounded
                                   : Icons.mic_rounded,
-                          color: m.type == _MediaType.audio
+                          color: m.type == CommentMediaType.audio
                               ? accent
                               : CommentColors.textSecondary,
                           size: 22,

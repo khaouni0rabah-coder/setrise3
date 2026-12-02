@@ -795,3 +795,10 @@ Deferred (need analyzer/SDK): Riverpod 3 migration (pubspec pins riverpod
 ^2.6.1, current APIs valid), package-API edits for gal/record/pro_image_editor/
 background_downloader, build_runner generation for studio entities.
 Still unverified without a Flutter SDK: analyze/build/test/runtime.
+
+## Comment fix (2026-12-02)
+
+Fixed the comment feature left broken after the merges: two imports pointed
+at nonexistent comment_models.dart (now comment_model.dart) and the private
+enum _MediaType was used across three files (renamed to CommentMediaType,
+15 occurrences). Mechanical rename only; still unverified without an SDK.

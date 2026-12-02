@@ -1,4 +1,4 @@
-import '../models/comment_models.dart';
+import '../models/comment_model.dart';
 
 List<CommentVM> generateMockComments() => [
       CommentVM(
@@ -22,7 +22,7 @@ List<CommentVM> generateMockComments() => [
         text: 'سعر ممتاز بصراحة! 💯',
         likes: 11, upvotes: 7, isOwn: true,
         media: [
-          CommentMedia(type: _MediaType.audio, path: 'voice_1.aac',
+          CommentMedia(type: CommentMediaType.audio, path: 'voice_1.aac',
               audioDuration: const Duration(seconds: 15)),
         ],
       ),
@@ -31,8 +31,8 @@ List<CommentVM> generateMockComments() => [
         text: 'شاهد مراجعتي على الفيديو 👇',
         likes: 33, upvotes: 22, reposted: true,
         media: [
-          CommentMedia(type: _MediaType.video, path: 'review_video.mp4'),
-          CommentMedia(type: _MediaType.image, path: 'img1.jpg'),
+          CommentMedia(type: CommentMediaType.video, path: 'review_video.mp4'),
+          CommentMedia(type: CommentMediaType.image, path: 'img1.jpg'),
         ],
       ),
     ];

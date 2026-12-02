@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 enum CommentContextType { product, live, post, reel, general }
 
-enum _MediaType { image, video, audio }
+enum CommentMediaType { image, video, audio }
 
 class CommentMedia {
-  final _MediaType type;
+  final CommentMediaType type;
   final String path;
   final Duration? audioDuration;
   const CommentMedia({required this.type, required this.path, this.audioDuration});
