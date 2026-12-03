@@ -876,7 +876,9 @@ checks locally because this environment has no Flutter SDK.
 Merged: Android Gradle scaffold/MainActivity/resources, generated
 Freezed/JSON files, missing studio/home/music/news/post files, dependency
 and API fixes, record_linux and ffmpeg min shims, pubspec.lock, audit/file
-indexes, and the Android APK workflow. The workflow restores the exact
+indexes. The Android APK workflow was prepared locally but GitHub rejected
+pushing .github/workflows/android-apk.yml with 403 Resource not accessible
+by integration, so it is not on main yet. That workflow restores the exact
 launcher icons and Gradle wrapper jar from base64 payloads under
 tool/android_binaries/ because the GitHub snapshot connector transports
 UTF-8 text only; run bash tool/restore_android_binaries.sh after a local
