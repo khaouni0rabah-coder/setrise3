@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:setrise/core/widgets/aurora_cards.dart';
 import '../models/product_model.dart';
-import 'product_detail_screen.dart';
+import '../screens/product_detail_screen.dart';
 
 /// Shop grid item, rebuilt on the Aurora Shop Card (spec section 9.5).
 ///
@@ -29,8 +29,7 @@ class ProductCard extends StatelessWidget {
         ? '-${((1 - product.price / product.oldPrice!) * 100).round()}%'
         : null;
     return AuroraShopCard(
-      imagePlaceholder:
-          Text(imageEmoji, style: const TextStyle(fontSize: 48)),
+      imagePlaceholder: Text(imageEmoji, style: const TextStyle(fontSize: 48)),
       name: product.name,
       rating: product.rating,
       reviewCount: product.reviewCount,

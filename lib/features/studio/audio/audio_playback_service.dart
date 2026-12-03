@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:just_audio/just_audio.dart';
 
 import '../composition/composition_engine.dart';
+import '../engine/preview_engine.dart';
 import '../utils/typedefs.dart';
 
 /// Implements [AudioPlaybackAdapter] using `just_audio`.
@@ -13,7 +14,6 @@ class AudioPlaybackService implements AudioPlaybackAdapter {
 
   final AudioPlayer _player = AudioPlayer();
 
-  @override
   final StreamController<double> _amplitudeController =
       StreamController<double>.broadcast();
   @override

@@ -87,8 +87,7 @@ class FiltersPanel extends ConsumerWidget {
                   filter: filter,
                   isSelected: isSelected,
                   onTap: () {
-                    ref.read(selectedFilterProvider.notifier).state =
-                        filter.id;
+                    ref.read(selectedFilterProvider.notifier).state = filter.id;
                   },
                 );
               },
@@ -150,17 +149,15 @@ class _FilterTile extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(StudioRadius.md),
                 border: Border.all(
-                  color: isSelected
-                      ? StudioColors.accent
-                      : StudioColors.separator,
+                  color:
+                      isSelected ? StudioColors.accent : StudioColors.separator,
                   width: isSelected ? 3 : 1,
                 ),
                 gradient: _getPreviewGradient(filter.id),
               ),
               child: isSelected
                   ? const Center(
-                      child: Icon(Icons.check,
-                          color: Colors.white, size: 28),
+                      child: Icon(Icons.check, color: Colors.white, size: 28),
                     )
                   : null,
             ),
@@ -169,8 +166,7 @@ class _FilterTile extends StatelessWidget {
               filter.name,
               style: TextStyle(
                 fontSize: 11,
-                fontWeight:
-                    isSelected ? FontWeight.w700 : FontWeight.w500,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                 color: isSelected
                     ? StudioColors.accent
                     : StudioColors.textSecondary,
@@ -188,29 +184,29 @@ class _FilterTile extends StatelessWidget {
     switch (id) {
       case 'none':
         return const LinearGradient(
-          colors: [AuroraColors.dark.textDisabled, AuroraColors.dark.divider],
+          colors: [StudioColors.textTertiary, StudioColors.separator],
         );
       case 'vivid':
         return const LinearGradient(
-          colors: [AuroraColors.dark.like, AuroraColors.dark.secondary],
+          colors: [StudioColors.like, StudioColors.accentSecondary],
         );
       case 'warm':
         return const LinearGradient(
-          colors: [AuroraColors.dark.warning, AuroraColors.dark.like],
+          colors: [StudioColors.warning, StudioColors.like],
         );
       case 'cool':
         return const LinearGradient(
-          colors: [AuroraColors.dark.secondary, AuroraColors.dark.secondary],
+          colors: [StudioColors.accentSecondary, StudioColors.accentSecondary],
         );
       case 'grayscale':
       case 'sepia':
       case 'invert':
         return const LinearGradient(
-          colors: [AuroraColors.dark.textSecondary, AuroraColors.dark.textDisabled],
+          colors: [StudioColors.textSecondary, StudioColors.textTertiary],
         );
       default:
         return const LinearGradient(
-          colors: [AuroraColors.dark.textDisabled, AuroraColors.dark.divider],
+          colors: [StudioColors.textTertiary, StudioColors.separator],
         );
     }
   }

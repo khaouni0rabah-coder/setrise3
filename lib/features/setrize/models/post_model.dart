@@ -106,11 +106,11 @@ class PostModel {
 
   static List<PostModel> getMockPosts() {
     final colors = [
-      AuroraColors.dark.surfaceVariant,
-      AuroraColors.dark.surfaceVariant,
-      AuroraColors.dark.surfaceVariant,
-      AuroraColors.dark.background,
-      AuroraColors.dark.surfaceVariant,
+      Color(0xFF1A2230),
+      Color(0xFF1A2230),
+      Color(0xFF1A2230),
+      Color(0xFF0B0F14),
+      Color(0xFF1A2230),
     ];
 
     return List.generate(

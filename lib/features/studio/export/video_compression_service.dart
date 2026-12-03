@@ -48,7 +48,7 @@ class VideoCompressionService {
 
   Future<void> initialize() async {
     if (_isInitialised) return;
-    VideoCompress.setLogLevel(LogLevel.warning);
+    await VideoCompress.setLogLevel(0);
     _isInitialised = true;
   }
 
@@ -75,10 +75,10 @@ class VideoCompressionService {
 
     final info = await VideoCompress.compressVideo(
       inputPath,
-      qualityValue,
+      quality: qualityValue,
       deleteOrigin: deleteOriginal,
       includeAudio: includeAudio,
-      frameRate: frameRate,
+      frameRate: frameRate ?? 30,
       startTime: startTimeMs,
       duration: durationMs,
     );
@@ -121,7 +121,10 @@ class VideoCompressionService {
     return VideoCompress.getMediaInfo(videoPath);
   }
 
-  Stream<int> get progressStream => VideoCompress.compressProgress$;
+  Stream<double> get progressStream => Stream<double>.multi((controller) {
+        final subscription = VideoCompress.compressProgress$.subscribe(controller.add);
+        controller.onCancel = subscription.unsubscribe;
+      });
 
   Future<void> cancelCompression() async {
     await VideoCompress.cancelCompression();

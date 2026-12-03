@@ -1,6 +1,5 @@
 library;
 
-import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -25,18 +24,14 @@ class SegmentationMask {
 
 class BackgroundRemovalService {
   BackgroundRemovalService({SelfieSegmenter? segmenter})
-      : _segmenter = segmenter ?? SelfieSegmenter(
-          mode: SegmenterMode.stream,
-          enableRawSizeMask: true,
-          enableRawSizeMaskConfidence: true,
-        );
+      : _segmenter = segmenter ??
+            SelfieSegmenter(
+              mode: SegmenterMode.stream,
+              enableRawSizeMask: true,
+            );
 
   final SelfieSegmenter _segmenter;
-  bool _isInitialised = false;
-
-  Future<void> initialize() async {
-    _isInitialised = true;
-  }
+  Future<void> initialize() async {}
 
   Future<SegmentationMask?> segmentFromBytes(
     Uint8List bytes, {
@@ -53,12 +48,13 @@ class BackgroundRemovalService {
       ),
     );
     final mask = await _segmenter.processImage(inputImage);
-    final raw = mask.rawSizeMask;
-    if (raw == null) return null;
+    if (mask == null || mask.confidences.isEmpty) return null;
     return SegmentationMask(
-      bytes: raw.bytes,
-      width: raw.size.width.toInt(),
-      height: raw.size.height.toInt(),
+      bytes: Uint8List.fromList(mask.confidences
+          .map((value) => (value * 255).round().clamp(0, 255))
+          .toList()),
+      width: mask.width,
+      height: mask.height,
     );
   }
 

@@ -35,7 +35,7 @@ enum ProjectStage {
 }
 
 @freezed
-class StudioProject with _$StudioProject {
+abstract class StudioProject with _$StudioProject {
   const factory StudioProject({
     required StudioId id,
     @Default('Untitled') String name,

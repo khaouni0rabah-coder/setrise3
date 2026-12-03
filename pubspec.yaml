@@ -4,8 +4,8 @@ publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: ">=3.3.0 <4.0.0"
-  flutter: ">=3.19.0"
+  sdk: ">=3.8.0 <4.0.0"
+  flutter: ">=3.32.0"
 
 # ===========================================================================
 # SETRISE — SOCIAL APP (Date + Live + News + Studio)
@@ -15,6 +15,8 @@ environment:
 # ===========================================================================
 
 dependencies:
+  core:
+    path: core
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
@@ -38,7 +40,7 @@ dependencies:
   video_player: ^2.9.2
 
   # ─── 🚀 Export ──────────────────────────────────────────────────────────
-  ffmpeg_kit_flutter_new: ^6.0.3
+  ffmpeg_kit_flutter_new: ^5.0.0
   easy_video_editor: ^0.1.6
 
   # ─── 🎵 Audio ───────────────────────────────────────────────────────────
@@ -55,12 +57,11 @@ dependencies:
   dio: ^5.7.0
 
   # ─── 🎭 Face detection & background removal ─────────────────────────────
-  google_mlkit_face_detection: ^0.12.0
+  google_mlkit_face_detection: ^0.13.2
   google_mlkit_selfie_segmentation: ^0.10.0
 
   # ─── 😀 Stickers / text ─────────────────────────────────────────────────
   emoji_picker_flutter: ^3.1.0
-  giphy_get: ^4.0.0
   detectable_text_field: ^3.0.2
 
   # ─── 🖼️ Image editor ────────────────────────────────────────────────────
@@ -69,12 +70,6 @@ dependencies:
   # ─── ✨ Animation & polish ──────────────────────────────────────────────
   flutter_animate: ^4.5.0
   lottie: ^3.1.2
-
-  # ─── 🎨 GPU filters ─────────────────────────────────────────────────────
-  flutter_image_filters: ^0.7.0
-
-  # ─── 🗂️ Draggable layered canvas ───────────────────────────────────────
-  stack_board: ^0.5.0
 
   # ─── 🤖 Auto Captions (Whisper offline, cross-platform iOS+Android) ─────
   whisper_ggml: ^1.9.2
@@ -91,7 +86,7 @@ dependencies:
   path: ^1.9.0
   uuid: ^4.5.1
   collection: ^1.18.0
-  freezed_annotation: ^2.4.4
+  freezed_annotation: ^3.0.0
   json_annotation: ^4.9.0
   file_picker: ^8.1.3
 
@@ -118,10 +113,23 @@ dev_dependencies:
   flutter_lints: ^4.0.0
 
   build_runner: ^2.4.13
-  freezed: ^2.5.7
+  freezed: ^3.0.0
   json_serializable: ^6.8.0
   drift_dev: ^2.20.0
   mocktail: ^1.0.4
+
+# video_editor_2 pins 0.6.x, whose Android Gradle script calls the removed
+# jcenter() API. 0.7.2+ keeps the thumbnail API and uses mavenCentral().
+dependency_overrides:
+  get_thumbnail_video: ^0.7.2
+  # Whisper imports this package name, but its Android plugin duplicates the
+  # full FFmpeg plugin. The local shim forwards its Dart API to the full plugin.
+  ffmpeg_kit_flutter_new_min:
+    path: third_party/ffmpeg_kit_flutter_new_min_shim
+  # record 5.2.1 locks in the broken Linux implementation; the local 1.1.1
+  # fork restores current startStream and hasPermission API compatibility.
+  record_linux:
+    path: third_party/record_linux
 
 flutter:
   uses-material-design: true
@@ -130,7 +138,6 @@ flutter:
   assets:
     - assets/icons/
     - assets/fonts/
-    - assets/shaders/
     - assets/stickers/
 
   shaders:

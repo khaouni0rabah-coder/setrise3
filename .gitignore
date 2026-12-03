@@ -1,0 +1,40 @@
+# Dart / Flutter artifacts
+.dart_tool/
+.packages
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# Android local state and build outputs
+android/local.properties
+android/.gradle/
+android/captures/
+android/key.properties
+android/app/debug/
+android/app/profile/
+android/app/release/
+
+# iOS generated files and dependencies
+ios/Flutter/ephemeral/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/.last_build_id
+ios/Pods/
+ios/.symlinks/
+ios/Runner/GeneratedPluginRegistrant.*
+
+# macOS/Windows/Linux generated plugin registrants
+macos/Flutter/GeneratedPluginRegistrant.swift
+windows/flutter/generated_plugin_registrant.cc
+linux/flutter/generated_plugin_registrant.cc
+
+# Logs and operating system files
+*.log
+.DS_Store
+Thumbs.db

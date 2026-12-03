@@ -31,7 +31,7 @@ class _NewsPostCardState extends State<NewsPostCard>
   late final Animation<double> _likeScale;
   bool _showFullBody = false;
 
-  static const Color _accent = AuroraColors.dark.secondary;
+  static const Color _accent = Color(0xFF4CC9F0);
 
   @override
   void initState() {

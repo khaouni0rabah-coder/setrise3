@@ -24,11 +24,27 @@ class _ChatLockScreenState extends State<ChatLockScreen> {
               children: [
                 const Icon(Icons.lock, color: ChatColors.accent, size: 64),
                 const SizedBox(height: 16),
-                const Text('قفل الشات', style: TextStyle(color: ChatColors.text, fontSize: 22, fontWeight: FontWeight.w800)),
+                const Text('قفل الشات',
+                    style: TextStyle(
+                        color: ChatColors.text,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800)),
                 const SizedBox(height: 8),
-                const Text('أدخل رمز المرور', style: TextStyle(color: ChatColors.text2)),
+                const Text('أدخل رمز المرور',
+                    style: TextStyle(color: ChatColors.text2)),
                 const SizedBox(height: 20),
-                TextField(controller: _code, obscureText: true, textAlign: TextAlign.center, style: const TextStyle(color: ChatColors.text, fontSize: 24, letterSpacing: 12), maxLength: 4, keyboardType: TextInputType.number, decoration: const InputBorder.none),
+                TextField(
+                    controller: _code,
+                    obscureText: true,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                        color: ChatColors.text,
+                        fontSize: 24,
+                        letterSpacing: 12),
+                    maxLength: 4,
+                    keyboardType: TextInputType.number,
+                    decoration:
+                        const InputDecoration(border: InputBorder.none)),
               ],
             ),
           ),

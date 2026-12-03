@@ -3,25 +3,23 @@ library;
 import 'dart:async';
 
 import 'package:camerawesome/camerawesome_plugin.dart';
-import 'package:flutter/material.dart';
 
 import '../entities/media_source.dart';
 import '../utils/typedefs.dart';
 
 class RecordingConfig {
   final bool enableAudio;
-  final ResolutionPreset resolution;
   final SensorConfig sensor;
   final FlashMode flash;
   final Duration? maxDuration;
 
-  const RecordingConfig({
+  RecordingConfig({
     this.enableAudio = true,
-    this.resolution = ResolutionPreset.ultra,
-    this.sensor = const SensorConfig(position: SensorPosition.back),
+    SensorConfig? sensor,
     this.flash = FlashMode.none,
     this.maxDuration,
-  });
+  }) : sensor = sensor ??
+            SensorConfig.single(sensor: Sensor.position(SensorPosition.back));
 }
 
 class RecordingResult {

@@ -1,0 +1,13 @@
+name: ffmpeg_kit_flutter_new_min
+description: Compatibility shim forwarding whisper_ggml to the app's full FFmpeg Kit plugin.
+version: 2.1.0
+publish_to: none
+
+environment:
+  sdk: ">=3.1.0 <4.0.0"
+  flutter: ">=3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ffmpeg_kit_flutter_new: ^5.0.0

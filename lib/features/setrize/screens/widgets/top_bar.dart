@@ -20,7 +20,7 @@ class SetrizeTopBar extends StatelessWidget {
       child: Row(children: [
         ShaderMask(
           shaderCallback: (b) => const LinearGradient(
-            colors: [AuroraColors.dark.secondary, AuroraColors.dark.like]).createShader(b),
+            colors: [Color(0xFF4CC9F0), Color(0xFFFF4D6D)]).createShader(b),
           child: const Text('Setrize', style: TextStyle(color: Colors.white, fontSize: 24,
             fontWeight: FontWeight.w900, fontFamily: 'Inter', letterSpacing: -0.5))),
         const Spacer(),
@@ -47,6 +47,6 @@ class _Btn extends StatelessWidget {
       if (badge)
         Positioned(top: 6, right: 6,
           child: Container(width: 8, height: 8,
-            decoration: const BoxDecoration(color: AuroraColors.dark.error, shape: BoxShape.circle))),
+            decoration: const BoxDecoration(color: Color(0xFFEB4D4B), shape: BoxShape.circle))),
     ]));
 }

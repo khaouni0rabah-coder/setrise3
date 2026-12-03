@@ -6,14 +6,13 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
 
 class SettingsColors {
   SettingsColors._();
-  static const Color background = AuroraColors.dark.background;
-  static const Color surface = AuroraColors.dark.surface;
-  static const Color textPrimary = AuroraColors.dark.textPrimary;
-  static const Color textSecondary = AuroraColors.dark.textSecondary;
-  static const Color red = AuroraColors.dark.error;
-  static const Color border = AuroraColors.dark.divider;
+  static const Color background = Color(0xFF0B0F14);
+  static const Color surface = Color(0xFF131922);
+  static const Color textPrimary = Color(0xFFFFFFFF);
+  static const Color textSecondary = Color(0xFFAAB2C5);
+  static const Color red = Color(0xFFEB4D4B);
+  static const Color border = Color(0xFF2A3443);
 }

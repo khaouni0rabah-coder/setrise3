@@ -3,7 +3,6 @@ library;
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 import 'package:photo_manager/photo_manager.dart';
 import 'package:uuid/uuid.dart';
@@ -40,7 +39,7 @@ class MediaPickerService {
     final mime = asset.mimeType ?? _guessMime(path);
     int width = asset.width;
     int height = asset.height;
-    Microseconds duration = asset.duration.inMicroseconds;
+    Microseconds duration = asset.duration;
     int sizeBytes = await file.length();
 
     return MediaSourceFile(

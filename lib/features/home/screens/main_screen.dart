@@ -6,8 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:setrise/core/theme/aurora.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_text_styles.dart';
-import '../data/filter_state.dart';
 import '../../setrize/screens/set_screen.dart';
 import '../../news/screens/rize_feed_screen.dart';
 import '../../chat/screens/inbox.dart';
@@ -17,8 +15,8 @@ import '../../search/screens/search_screen.dart';
 import '../../post/screens/create_hub_screen.dart';
 import '../widgets/bottom_nav.dart';
 import '../widgets/top_bar.dart';
-import '../widgets/pull_down_panel.dart';
-import '../widgets/filter_sheet.dart';
+import 'widgets/pull_down_panel.dart';
+import 'widgets/filter_sheet.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});

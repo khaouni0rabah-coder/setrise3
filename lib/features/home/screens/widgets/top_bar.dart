@@ -21,9 +21,8 @@ class TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final displayText = activeTabName == 'SetRize'
-        ? 'SetRize'
-        : 'SetRize $activeTabName';
+    final displayText =
+        activeTabName == 'SetRize' ? 'SetRize' : 'SetRize $activeTabName';
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
@@ -36,20 +35,23 @@ class TopBar extends StatelessWidget {
             onTap: onSetRizeTap,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               ShaderMask(
-                shaderCallback: (b) => const LinearGradient(
+                shaderCallback: (b) => LinearGradient(
                   colors: [AuroraColors.dark.secondary, AuroraColors.dark.like],
                 ).createShader(b),
                 child: Text(displayText,
-                  style: const TextStyle(color: Colors.white, fontSize: 18,
-                    fontWeight: FontWeight.w900, fontFamily: 'Inter',
-                    letterSpacing: -0.3)),
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                        fontFamily: 'Inter',
+                        letterSpacing: -0.3)),
               ),
               const SizedBox(width: 2),
               AnimatedRotation(
-                turns: panelOpen ? 0.5 : 0,
-                duration: const Duration(milliseconds: 260),
-                child: const Icon(Icons.keyboard_arrow_down_rounded,
-                  color: Colors.white, size: 20)),
+                  turns: panelOpen ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 260),
+                  child: const Icon(Icons.keyboard_arrow_down_rounded,
+                      color: Colors.white, size: 20)),
             ]),
           ),
         ),
@@ -60,12 +62,15 @@ class TopBar extends StatelessWidget {
         if (showSearchIcon && onSearchTap != null)
           GestureDetector(
             onTap: onSearchTap,
-            child: Container(width: 36, height: 36,
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.1),
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white.withOpacity(0.15))),
-              child: const Icon(Icons.search_rounded, color: Colors.white, size: 20)),
+            child: Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white.withOpacity(0.15))),
+                child: const Icon(Icons.search_rounded,
+                    color: Colors.white, size: 20)),
           ),
       ]),
     );

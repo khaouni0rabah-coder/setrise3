@@ -53,7 +53,7 @@ class _MatchOverlayState extends State<MatchOverlay>
             // 🎊 Title
             ShaderMask(
               shaderCallback: (b) => const LinearGradient(
-                colors: [AuroraColors.dark.error, AuroraColors.dark.like],
+                colors: [Color(0xFFEB4D4B), Color(0xFFFF4D6D)],
               ).createShader(b),
               child: const Text("It's a Match! ❤️",
                 style: TextStyle(color: Colors.white, fontSize: 34,
@@ -78,7 +78,7 @@ class _MatchOverlayState extends State<MatchOverlay>
               Container(margin: const EdgeInsets.symmetric(horizontal: -10),
                 padding: const EdgeInsets.all(10),
                 decoration: const BoxDecoration(
-                  color: AuroraColors.dark.error, shape: BoxShape.circle),
+                  color: Color(0xFFEB4D4B), shape: BoxShape.circle),
                 child: const Icon(Icons.favorite_rounded,
                   color: Colors.white, size: 24)),
               // Match avatar
@@ -104,7 +104,7 @@ class _MatchOverlayState extends State<MatchOverlay>
                 child: Container(width: double.infinity, height: 54,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [AuroraColors.dark.error, AuroraColors.dark.like]),
+                      colors: [Color(0xFFEB4D4B), Color(0xFFFF4D6D)]),
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [BoxShadow(
                       color: AuroraColors.ofContext(context).error.withOpacity(0.4),

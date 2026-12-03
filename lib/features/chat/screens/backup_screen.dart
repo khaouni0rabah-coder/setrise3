@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/colors.dart';
 import '../services/cloud_service.dart';
+import '../widgets/chat_backup_tile.dart';
 
 class BackupScreen extends StatefulWidget {
   const BackupScreen({super.key});
@@ -24,9 +25,16 @@ class _BackupScreenState extends State<BackupScreen> {
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ChatColors.text)),
+                  GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child:
+                          const Icon(Icons.arrow_back, color: ChatColors.text)),
                   const SizedBox(width: 12),
-                  const Text('النسخ الاحتياطي', style: TextStyle(color: ChatColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+                  const Text('النسخ الاحتياطي',
+                      style: TextStyle(
+                          color: ChatColors.text,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800)),
                 ],
               ),
             ),
@@ -34,10 +42,13 @@ class _BackupScreenState extends State<BackupScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  ChatBackupTile(lastBackup: _lastBackup, onBackup: () async {
-                    await _cloud.backup();
-                    setState(() => _lastBackup = DateTime.now().toString().substring(0, 16));
-                  }),
+                  ChatBackupTile(
+                      lastBackup: _lastBackup,
+                      onBackup: () async {
+                        await _cloud.backup();
+                        setState(() => _lastBackup =
+                            DateTime.now().toString().substring(0, 16));
+                      }),
                 ],
               ),
             ),

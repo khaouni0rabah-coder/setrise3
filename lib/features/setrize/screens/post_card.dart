@@ -8,6 +8,7 @@ import '../theme/app_text_styles.dart';
 import '../data/formatters.dart';
 import '../models/post_model.dart';
 import '../../comment/screens/comments_screen.dart';
+import '../../comment/models/comment_model.dart';
 import '../../shar/screens/share_sheet.dart';
 import '../../shar/models/share_data.dart';
 import '../../user/screens/user_preview_sheet.dart';
@@ -36,7 +37,8 @@ class PostCard extends StatefulWidget {
   State<PostCard> createState() => _PostCardState();
 }
 
-class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin {
+class _PostCardState extends State<PostCard>
+    with SingleTickerProviderStateMixin {
   late AnimationController _heartController;
   late Animation<double> _heartAnimation;
   bool _showHeart = false;
@@ -102,7 +104,9 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
     if (_isDismissing) return;
     final width = MediaQuery.of(context).size.width;
     setState(() {
-      _dragX = (_dragX + details.delta.dx).clamp(-width * 1.15, width * 1.15).toDouble();
+      _dragX = (_dragX + details.delta.dx)
+          .clamp(-width * 1.15, width * 1.15)
+          .toDouble();
       _isDraggingHorizontal = true;
     });
   }
@@ -161,7 +165,8 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
   }
 
   void _toggleFollow() {
-    widget.onUpdate(widget.post.copyWith(isFollowing: !widget.post.isFollowing));
+    widget
+        .onUpdate(widget.post.copyWith(isFollowing: !widget.post.isFollowing));
   }
 
   // ── فتح التعليقات (مربوط بـ comment/) ──
@@ -324,8 +329,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                       decoration: BoxDecoration(
                         color: Colors.greenAccent.withOpacity(0.12),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                            color: Colors.greenAccent, width: 2),
+                        border: Border.all(color: Colors.greenAccent, width: 2),
                       ),
                       child: const Text(
                         'INTERESTED',
@@ -351,8 +355,7 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
                       decoration: BoxDecoration(
                         color: Colors.redAccent.withOpacity(0.12),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                            color: Colors.redAccent, width: 2),
+                        border: Border.all(color: Colors.redAccent, width: 2),
                       ),
                       child: const Text(
                         'SKIP',
@@ -410,7 +413,8 @@ class _PostCardState extends State<PostCard> with SingleTickerProviderStateMixin
 class _DynamicBackground extends StatelessWidget {
   final Color baseColor;
   final Color accentColor;
-  const _DynamicBackground({required this.baseColor, required this.accentColor});
+  const _DynamicBackground(
+      {required this.baseColor, required this.accentColor});
 
   @override
   Widget build(BuildContext context) {
@@ -616,12 +620,10 @@ class _MusicDiskState extends State<_MusicDisk>
           color: Colors.black.withOpacity(0.6),
           border: Border.all(color: widget.accent, width: 2),
           boxShadow: [
-            BoxShadow(
-                color: widget.accent.withOpacity(0.4), blurRadius: 12),
+            BoxShadow(color: widget.accent.withOpacity(0.4), blurRadius: 12),
           ],
         ),
-        child: Icon(Icons.music_note_rounded,
-            color: widget.accent, size: 18),
+        child: Icon(Icons.music_note_rounded, color: widget.accent, size: 18),
       ),
     );
   }
@@ -659,8 +661,7 @@ class _BottomInfo extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: accent, width: 2),
                   boxShadow: [
-                    BoxShadow(
-                        color: accent.withOpacity(0.4), blurRadius: 10)
+                    BoxShadow(color: accent.withOpacity(0.4), blurRadius: 10)
                   ],
                   color: Colors.black38,
                 ),
@@ -687,11 +688,10 @@ class _BottomInfo extends StatelessWidget {
               GestureDetector(
                 onTap: onFollow,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 5),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
                   decoration: BoxDecoration(
-                    border:
-                        Border.all(color: accent, width: 1.5),
+                    border: Border.all(color: accent, width: 1.5),
                     borderRadius: BorderRadius.circular(20),
                     color: accent.withOpacity(0.12),
                   ),
@@ -746,7 +746,8 @@ class _InfoSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.of(context).padding.bottom;
-    final fullBio = 'Bio كامل لصاحب المحتوى: هذا الحساب ينشر محتوى قصير، تفاعلي، ويهتم بالمشاركة السريعة والردود المباشرة.';
+    final fullBio =
+        'Bio كامل لصاحب المحتوى: هذا الحساب ينشر محتوى قصير، تفاعلي، ويهتم بالمشاركة السريعة والردود المباشرة.';
 
     return DraggableScrollableSheet(
       initialChildSize: 0.75,
@@ -759,9 +760,12 @@ class _InfoSheet extends StatelessWidget {
             filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
             child: Container(
               decoration: BoxDecoration(
-                color: AuroraColors.dark.background.withOpacity(0.88),
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-                border: Border(top: BorderSide(color: accent.withOpacity(0.35), width: 1.4)),
+                color: Color(0xFF0B0F14).withOpacity(0.88),
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(28)),
+                border: Border(
+                    top: BorderSide(
+                        color: accent.withOpacity(0.35), width: 1.4)),
               ),
               child: ListView(
                 controller: scrollController,
@@ -770,7 +774,8 @@ class _InfoSheet extends StatelessWidget {
                   // مقبض
                   Center(
                     child: Container(
-                      width: 42, height: 4,
+                      width: 42,
+                      height: 4,
                       decoration: BoxDecoration(
                         color: Colors.white24,
                         borderRadius: BorderRadius.circular(2),
@@ -785,13 +790,15 @@ class _InfoSheet extends StatelessWidget {
                       GestureDetector(
                         onTap: onUserTap,
                         child: Container(
-                          width: 54, height: 54,
+                          width: 54,
+                          height: 54,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             border: Border.all(color: accent, width: 2),
                             color: Colors.black38,
                           ),
-                          child: const Icon(Icons.person_rounded, color: Colors.white, size: 28),
+                          child: const Icon(Icons.person_rounded,
+                              color: Colors.white, size: 28),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -812,7 +819,9 @@ class _InfoSheet extends StatelessWidget {
                               const SizedBox(height: 4),
                               Text(
                                 'Creator profile • connected to the current post',
-                                style: TextStyle(color: Colors.white.withOpacity(0.65), fontSize: 12),
+                                style: TextStyle(
+                                    color: Colors.white.withOpacity(0.65),
+                                    fontSize: 12),
                               ),
                             ],
                           ),
@@ -821,12 +830,17 @@ class _InfoSheet extends StatelessWidget {
                       GestureDetector(
                         onTap: onFollow,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 8),
                           decoration: BoxDecoration(
-                            color: post.isFollowing ? Colors.white : accent.withOpacity(0.14),
+                            color: post.isFollowing
+                                ? Colors.white
+                                : accent.withOpacity(0.14),
                             borderRadius: BorderRadius.circular(999),
                             border: Border.all(
-                              color: post.isFollowing ? Colors.white : accent.withOpacity(0.55),
+                              color: post.isFollowing
+                                  ? Colors.white
+                                  : accent.withOpacity(0.55),
                               width: 1.2,
                             ),
                           ),
@@ -848,7 +862,9 @@ class _InfoSheet extends StatelessWidget {
                   _SectionTitle(title: 'Bio'),
                   const SizedBox(height: 8),
                   _DarkCard(
-                    child: Text(fullBio, style: const TextStyle(color: Colors.white70, height: 1.55, fontSize: 13)),
+                    child: Text(fullBio,
+                        style: const TextStyle(
+                            color: Colors.white70, height: 1.55, fontSize: 13)),
                   ),
                   const SizedBox(height: 14),
 
@@ -859,13 +875,25 @@ class _InfoSheet extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _InfoRow(label: 'Type', value: post.isPlaying ? 'Video / Media' : 'Image / Post', accent: accent),
+                        _InfoRow(
+                            label: 'Type',
+                            value: post.isPlaying
+                                ? 'Video / Media'
+                                : 'Image / Post',
+                            accent: accent),
                         const SizedBox(height: 12),
-                        _InfoRow(label: 'Title', value: post.title, accent: accent),
+                        _InfoRow(
+                            label: 'Title', value: post.title, accent: accent),
                         const SizedBox(height: 12),
-                        _InfoRow(label: 'Audio', value: 'Original audio', accent: accent),
+                        _InfoRow(
+                            label: 'Audio',
+                            value: 'Original audio',
+                            accent: accent),
                         const SizedBox(height: 12),
-                        _InfoRow(label: 'Views', value: Formatters.formatCount(post.viewsCount), accent: accent),
+                        _InfoRow(
+                            label: 'Views',
+                            value: Formatters.formatCount(post.viewsCount),
+                            accent: accent),
                       ],
                     ),
                   ),
@@ -875,7 +903,9 @@ class _InfoSheet extends StatelessWidget {
                   _SectionTitle(title: 'Post Description'),
                   const SizedBox(height: 8),
                   _DarkCard(
-                    child: Text(post.title, style: const TextStyle(color: Colors.white70, height: 1.55, fontSize: 13)),
+                    child: Text(post.title,
+                        style: const TextStyle(
+                            color: Colors.white70, height: 1.55, fontSize: 13)),
                   ),
                   const SizedBox(height: 14),
 
@@ -884,7 +914,11 @@ class _InfoSheet extends StatelessWidget {
                     _SectionTitle(title: 'Hashtags'),
                     const SizedBox(height: 8),
                     _DarkCard(
-                      child: Text(post.hashtags!, style: TextStyle(color: accent, fontWeight: FontWeight.w700, fontSize: 13)),
+                      child: Text(post.hashtags!,
+                          style: TextStyle(
+                              color: accent,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13)),
                     ),
                     const SizedBox(height: 14),
                   ],
@@ -896,9 +930,14 @@ class _InfoSheet extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _MiniStat(label: 'Likes', value: post.likesCount.toString()),
-                        _MiniStat(label: 'Comments', value: post.commentsCount.toString()),
-                        _MiniStat(label: 'Shares', value: post.sharesCount.toString()),
+                        _MiniStat(
+                            label: 'Likes', value: post.likesCount.toString()),
+                        _MiniStat(
+                            label: 'Comments',
+                            value: post.commentsCount.toString()),
+                        _MiniStat(
+                            label: 'Shares',
+                            value: post.sharesCount.toString()),
                       ],
                     ),
                   ),
@@ -948,11 +987,14 @@ class _InfoSheet extends StatelessWidget {
                     child: Container(
                       height: 40,
                       decoration: BoxDecoration(
-                        border: Border.all(color: Colors.redAccent.withOpacity(0.4)),
+                        border: Border.all(
+                            color: Colors.redAccent.withOpacity(0.4)),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Center(
-                        child: Text('Report / Block', style: TextStyle(color: Colors.redAccent, fontSize: 13)),
+                        child: Text('Report / Block',
+                            style: TextStyle(
+                                color: Colors.redAccent, fontSize: 13)),
                       ),
                     ),
                   ),
@@ -973,7 +1015,11 @@ class _ActionSheetBtn extends StatelessWidget {
   final String label;
   final Color accent;
   final VoidCallback onTap;
-  const _ActionSheetBtn({required this.icon, required this.label, required this.accent, required this.onTap});
+  const _ActionSheetBtn(
+      {required this.icon,
+      required this.label,
+      required this.accent,
+      required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -991,7 +1037,9 @@ class _ActionSheetBtn extends StatelessWidget {
           children: [
             Icon(icon, size: 18, color: accent),
             const SizedBox(width: 6),
-            Text(label, style: TextStyle(color: accent, fontWeight: FontWeight.w700, fontSize: 12)),
+            Text(label,
+                style: TextStyle(
+                    color: accent, fontWeight: FontWeight.w700, fontSize: 12)),
           ],
         ),
       ),
@@ -1040,14 +1088,15 @@ class _MessageSheetState extends State<_MessageSheet> {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
             child: Container(
-              color: AuroraColors.dark.background.withOpacity(0.9),
+              color: Color(0xFF0B0F14).withOpacity(0.9),
               child: ListView(
                 controller: controller,
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
                 children: [
                   Center(
                     child: Container(
-                      width: 40, height: 4,
+                      width: 40,
+                      height: 4,
                       decoration: BoxDecoration(
                         color: Colors.white24,
                         borderRadius: BorderRadius.circular(2),
@@ -1060,7 +1109,8 @@ class _MessageSheetState extends State<_MessageSheet> {
                       CircleAvatar(
                         radius: 20,
                         backgroundColor: Colors.white10,
-                        child: const Icon(Icons.person_rounded, color: Colors.white),
+                        child: const Icon(Icons.person_rounded,
+                            color: Colors.white),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -1082,7 +1132,8 @@ class _MessageSheetState extends State<_MessageSheet> {
                     style: const TextStyle(color: Colors.white),
                     decoration: InputDecoration(
                       hintText: 'Write your message...',
-                      hintStyle: TextStyle(color: Colors.white.withOpacity(0.45)),
+                      hintStyle:
+                          TextStyle(color: Colors.white.withOpacity(0.45)),
                       filled: true,
                       fillColor: Colors.white10,
                       border: OutlineInputBorder(
@@ -1129,9 +1180,7 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(title,
         style: const TextStyle(
-            color: Colors.white,
-            fontSize: 14,
-            fontWeight: FontWeight.w900));
+            color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900));
   }
 }
 
@@ -1158,7 +1207,8 @@ class _InfoRow extends StatelessWidget {
   final String label;
   final String value;
   final Color accent;
-  const _InfoRow({required this.label, required this.value, required this.accent});
+  const _InfoRow(
+      {required this.label, required this.value, required this.accent});
 
   @override
   Widget build(BuildContext context) {
@@ -1230,7 +1280,9 @@ class _StarBurstPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color..style = PaintingStyle.fill;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
     final cx = size.width / 2;
     final cy = size.height / 2;
     final outer = size.width / 2;
@@ -1273,8 +1325,13 @@ class _NoisePainter extends CustomPainter {
     final rng = DateTime.now().millisecondsSinceEpoch;
 
     for (int i = 0; i < 800; i++) {
-      final x = (((rng * (i + 1) * 6364136223846793005 + 1442695040888963407) & 0xFFFF) / 0xFFFF) * size.width;
-      final y = (((rng * (i + 2) * 2862933555777941757 + 3037000499) & 0xFFFF) / 0xFFFF) * size.height;
+      final x = (((rng * (i + 1) * 6364136223846793005 + 1442695040888963407) &
+                  0xFFFF) /
+              0xFFFF) *
+          size.width;
+      final y = (((rng * (i + 2) * 2862933555777941757 + 3037000499) & 0xFFFF) /
+              0xFFFF) *
+          size.height;
       canvas.drawCircle(Offset(x, y), 0.6, paint);
     }
   }

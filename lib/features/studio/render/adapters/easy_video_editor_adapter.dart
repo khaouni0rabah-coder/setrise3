@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:easy_video_editor/easy_video_editor.dart';
 
 import '../../entities/layer.dart';
+import '../../entities/media_source.dart';
 import '../../entities/project.dart';
 import '../../render/render_pipeline.dart';
 
@@ -28,7 +29,7 @@ class EasyVideoEditorAdapter implements RenderAdapter {
   }) async {
     final videoLayer = job.project.layers.whereType<VideoLayer>().first;
     final source = videoLayer.source;
-    final path = source.mapOrNull(file: (s) => s.path);
+    final path = ((source) is MediaSourceFile ? (source as MediaSourceFile).path : null);
     if (path == null) {
       throw StateError('Video source is not a local file');
     }
@@ -62,6 +63,7 @@ class EasyVideoEditorAdapter implements RenderAdapter {
     if (cancellationToken.isCancelled) {
       throw StateError('Render cancelled');
     }
+    if (result == null) throw StateError('Video export returned no output path');
     return result;
   }
 }

@@ -54,7 +54,7 @@ class ShareData {
     this.subtitle,
     this.imageUrl,
     this.link,
-    this.accentColor = AuroraColors.dark.secondary,
+    this.accentColor = const Color(0xFF4CC9F0),
     this.quickShareUsers,
     this.customOptions,
     this.onShareToStory,

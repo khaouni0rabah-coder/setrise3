@@ -22,7 +22,7 @@ class StoryModel {
     required this.id,
     required this.username,
     this.avatar,
-    this.borderColor = AuroraColors.dark.secondary,
+    this.borderColor = const Color(0xFF4CC9F0),
     this.isLive = false,
     this.status = StoryStatus.unseen,
   });
@@ -35,11 +35,9 @@ const List<StoryModel> mockStories = [
       id: 's1',
       username: '@سارة',
       isLive: true,
-      borderColor: AuroraColors.dark.like),
-  StoryModel(id: 's2', username: '@أمين', borderColor: AuroraColors.dark.info),
+      borderColor: Color(0xFFFF4D6D)),
+  StoryModel(id: 's2', username: '@أمين', borderColor: Color(0xFF4CC9F0)),
   StoryModel(id: 's3', username: '@لينا', status: StoryStatus.seen),
-  StoryModel(
-      id: 's4', username: '@كريم', borderColor: AuroraColors.dark.success),
-  StoryModel(
-      id: 's5', username: '@نور', borderColor: AuroraColors.dark.warning),
+  StoryModel(id: 's4', username: '@كريم', borderColor: Color(0xFF2ECC71)),
+  StoryModel(id: 's5', username: '@نور', borderColor: Color(0xFFF4B400)),
 ];

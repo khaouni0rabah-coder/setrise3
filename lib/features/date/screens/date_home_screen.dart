@@ -156,6 +156,7 @@ class _DateHomeScreenState extends State<DateHomeScreen>
               (i) {
                 final user = _users[_currentIndex + i];
                 return Positioned(
+                  top: 0,
                   bottom: i * 10.0,
                   left: 8,
                   right: 8,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/colors.dart';
 import '../data/conversations.dart';
+import '../models/models.dart';
 import '../widgets/tile.dart';
 import 'chat.dart';
 
@@ -17,7 +18,12 @@ class _SearchChatScreenState extends State<SearchChatScreen> {
 
   void _search(String q) {
     setState(() {
-      _results = q.isEmpty ? [] : mockConversations().where((c) => c.displayName.toLowerCase().contains(q.toLowerCase())).toList();
+      _results = q.isEmpty
+          ? []
+          : mockConversations()
+              .where(
+                  (c) => c.displayName.toLowerCase().contains(q.toLowerCase()))
+              .toList();
     });
   }
 
@@ -32,7 +38,10 @@ class _SearchChatScreenState extends State<SearchChatScreen> {
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ChatColors.text)),
+                  GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child:
+                          const Icon(Icons.arrow_back, color: ChatColors.text)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: TextField(
@@ -41,7 +50,8 @@ class _SearchChatScreenState extends State<SearchChatScreen> {
                       style: const TextStyle(color: ChatColors.text),
                       decoration: InputDecoration(
                         hintText: 'بحث...',
-                        hintStyle: TextStyle(color: ChatColors.text2.withOpacity(0.5)),
+                        hintStyle:
+                            TextStyle(color: ChatColors.text2.withOpacity(0.5)),
                         border: InputBorder.none,
                       ),
                       onChanged: _search,
@@ -55,7 +65,11 @@ class _SearchChatScreenState extends State<SearchChatScreen> {
                 itemCount: _results.length,
                 itemBuilder: (ctx, i) => ConversationTile(
                   conversation: _results[i],
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(conversation: _results[i]))),
+                  onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) =>
+                              ChatScreen(conversation: _results[i]))),
                 ),
               ),
             ),

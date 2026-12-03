@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:setrise/core/theme/aurora.dart';
 import 'package:setrise/core/widgets/aurora_cards.dart';
@@ -96,9 +97,8 @@ class _SwipeCardState extends State<SwipeCard>
     _springStart = _dragOffset;
     _springing = true;
     final dx = _dragOffset.dx;
-    final v = dx.abs() > 1
-        ? (-velocityX / dx).clamp(-5.0, 5.0).toDouble()
-        : 0.0;
+    final v =
+        dx.abs() > 1 ? (-velocityX / dx).clamp(-5.0, 5.0).toDouble() : 0.0;
     _ctrl.reset();
     _ctrl.animateWith(
       SpringSimulation(AuroraPhysics.swipeSpringBack, 0, 1, v),
@@ -111,8 +111,7 @@ class _SwipeCardState extends State<SwipeCard>
     });
   }
 
-  double get _opacity =>
-      (1 - (_dragOffset.dx.abs() / 300)).clamp(0.0, 1.0);
+  double get _opacity => (1 - (_dragOffset.dx.abs() / 300)).clamp(0.0, 1.0);
 
   bool get _showSuper => _dragOffset.dy < -60 && _dragOffset.dx.abs() < 60;
 
@@ -132,12 +131,10 @@ class _SwipeCardState extends State<SwipeCard>
     final vx = d.velocity.pixelsPerSecond.dx;
     final vy = d.velocity.pixelsPerSecond.dy;
     // Release threshold: min(35% of card width, 150px) (spec 3.2).
-    final cardWidth =
-        context.size?.width ?? MediaQuery.of(context).size.width;
+    final cardWidth = context.size?.width ?? MediaQuery.of(context).size.width;
     final threshold = AuroraPhysics.datingReleaseThreshold(cardWidth);
 
-    if (_dragOffset.dx > threshold ||
-        vx > AuroraPhysics.datingFlingVelocity) {
+    if (_dragOffset.dx > threshold || vx > AuroraPhysics.datingFlingVelocity) {
       HapticFeedback.mediumImpact();
       widget.onLike();
     } else if (_dragOffset.dx < -threshold ||
@@ -218,8 +215,7 @@ class _SwipeCardState extends State<SwipeCard>
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(20),
-                  border:
-                      Border.all(color: Colors.white.withOpacity(0.2)),
+                  border: Border.all(color: Colors.white.withOpacity(0.2)),
                 ),
                 child: Text(tag,
                     style: const TextStyle(

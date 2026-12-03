@@ -9,7 +9,7 @@ class VipLevel {
   final String badgeIcon;
   final List<String> perks;
 
-  const VipLevel({
+  VipLevel({
     required this.name,
     required this.requiredCoins,
     required this.badgeColor,
@@ -18,10 +18,30 @@ class VipLevel {
   });
 }
 
-// تم تعريفه كـ const بشكل صحيح
-const List<VipLevel> vipLevels = [
-  VipLevel(name: 'VIP', requiredCoins: 100, badgeColor: AuroraColors.dark.warning, badgeIcon: '⭐', perks: ['شارة VIP', 'دخول الغرف المميزة', 'رموز تعبيرية حصرية']),
-  VipLevel(name: 'Gold VIP', requiredCoins: 500, badgeColor: AuroraColors.dark.warning, badgeIcon: '🌟', perks: ['كل مزايا VIP', 'أولوية في الدردشة', 'هدية يومية مجانية']),
-  VipLevel(name: 'Diamond VIP', requiredCoins: 2000, badgeColor: AuroraColors.dark.secondary, badgeIcon: '💎', perks: ['كل مزايا Gold', 'مدير في الغرف', 'خصم 20% على الهدايا']),
-  VipLevel(name: 'Legend', requiredCoins: 10000, badgeColor: AuroraColors.dark.error, badgeIcon: '👑', perks: ['كل المزايا', 'غرفة خاصة', 'مدير عام', 'ربح من البثوث']),
+// تم تعريفه كـ بشكل صحيح
+List<VipLevel> vipLevels = [
+  VipLevel(
+      name: 'VIP',
+      requiredCoins: 100,
+      badgeColor: AuroraColors.dark.warning,
+      badgeIcon: '⭐',
+      perks: ['شارة VIP', 'دخول الغرف المميزة', 'رموز تعبيرية حصرية']),
+  VipLevel(
+      name: 'Gold VIP',
+      requiredCoins: 500,
+      badgeColor: AuroraColors.dark.warning,
+      badgeIcon: '🌟',
+      perks: ['كل مزايا VIP', 'أولوية في الدردشة', 'هدية يومية مجانية']),
+  VipLevel(
+      name: 'Diamond VIP',
+      requiredCoins: 2000,
+      badgeColor: AuroraColors.dark.secondary,
+      badgeIcon: '💎',
+      perks: ['كل مزايا Gold', 'مدير في الغرف', 'خصم 20% على الهدايا']),
+  VipLevel(
+      name: 'Legend',
+      requiredCoins: 10000,
+      badgeColor: AuroraColors.dark.error,
+      badgeIcon: '👑',
+      perks: ['كل المزايا', 'غرفة خاصة', 'مدير عام', 'ربح من البثوث']),
 ];

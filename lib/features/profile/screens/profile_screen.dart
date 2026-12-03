@@ -405,15 +405,15 @@ class _ProfileScreenState extends State<ProfileScreen>
   Widget _buildSetRizeGrid() {
     // شبكة فيديوهات المستخدم
     final List<Color> colors = [
-      AuroraColors.dark.surfaceVariant,
-      AuroraColors.dark.surfaceVariant,
-      AuroraColors.dark.surfaceVariant,
-      AuroraColors.dark.background,
-      AuroraColors.dark.surfaceVariant,
-      AuroraColors.dark.surfaceVariant,
-      AuroraColors.dark.surfaceVariant,
-      AuroraColors.dark.surfaceVariant,
-      AuroraColors.dark.background,
+      Color(0xFF1A2230),
+      Color(0xFF1A2230),
+      Color(0xFF1A2230),
+      Color(0xFF0B0F14),
+      Color(0xFF1A2230),
+      Color(0xFF1A2230),
+      Color(0xFF1A2230),
+      Color(0xFF1A2230),
+      Color(0xFF0B0F14),
     ];
     return GridView.builder(
       padding: const EdgeInsets.all(2),
@@ -498,10 +498,10 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   Widget _buildShopGrid() {
     final List<Color> colors = [
-      AuroraColors.dark.warning,
-      AuroraColors.dark.success,
-      AuroraColors.dark.secondary,
-      AuroraColors.dark.like,
+      Color(0xFFF4B400),
+      Color(0xFF2ECC71),
+      Color(0xFF4CC9F0),
+      Color(0xFFFF4D6D),
     ];
     return GridView.builder(
       padding: const EdgeInsets.all(2),

@@ -33,11 +33,24 @@ class LibraryScreen extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: MusicColors.text)),
+                  GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: const Icon(Icons.arrow_back,
+                          color: MusicColors.text)),
                   const SizedBox(width: 12),
-                  const Text('My Library', style: TextStyle(color: MusicColors.text, fontSize: 22, fontWeight: FontWeight.w900)),
+                  const Text('My Library',
+                      style: TextStyle(
+                          color: MusicColors.text,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w900)),
                   const Spacer(),
-                  GestureDetector(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreatePlaylistScreen())), child: const Icon(Icons.add, color: MusicColors.accent, size: 28)),
+                  GestureDetector(
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const CreatePlaylistScreen())),
+                      child: const Icon(Icons.add,
+                          color: MusicColors.accent, size: 28)),
                 ],
               ),
             ),
@@ -45,13 +58,46 @@ class LibraryScreen extends StatelessWidget {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(children: [
-                _quickBtn(context, 'Liked', Icons.favorite, MusicColors.like, () => Navigator.push(context, MaterialPageRoute(builder: (_) => LikedSongsScreen(controller: LibraryController())))),
+                _quickBtn(
+                    context,
+                    'Liked',
+                    Icons.favorite,
+                    MusicColors.like,
+                    () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => LikedSongsScreen(
+                                controller: LibraryController())))),
                 const SizedBox(width: 12),
-                _quickBtn(context, 'History', Icons.history, MusicColors.accent, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HistoryScreen()))),
+                _quickBtn(
+                    context,
+                    'History',
+                    Icons.history,
+                    MusicColors.accent,
+                    () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const HistoryScreen()))),
                 const SizedBox(width: 12),
-                _quickBtn(context, 'Downloads', Icons.download, MusicColors.text2, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const DownloadsScreen()))),
+                _quickBtn(
+                    context,
+                    'Downloads',
+                    Icons.download,
+                    MusicColors.text2,
+                    () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const DownloadsScreen()))),
                 const SizedBox(width: 12),
-                _quickBtn(context, 'Artists', Icons.people, MusicColors.accent, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const FollowedArtistsScreen()))),
+                _quickBtn(
+                    context,
+                    'Artists',
+                    Icons.people,
+                    MusicColors.accent,
+                    () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const FollowedArtistsScreen()))),
               ]),
             ),
             const SizedBox(height: 16),
@@ -60,14 +106,79 @@ class LibraryScreen extends StatelessWidget {
                 length: 4,
                 child: Column(
                   children: [
-                    const TabBar(labelColor: MusicColors.accent, unselectedLabelColor: MusicColors.text2, indicatorColor: MusicColors.accent, tabs: [Tab(text: 'Recently'), Tab(text: 'Playlists'), Tab(text: 'Albums'), Tab(text: 'Artists')]),
+                    const TabBar(
+                        labelColor: MusicColors.accent,
+                        unselectedLabelColor: MusicColors.text2,
+                        indicatorColor: MusicColors.accent,
+                        tabs: [
+                          Tab(text: 'Recently'),
+                          Tab(text: 'Playlists'),
+                          Tab(text: 'Albums'),
+                          Tab(text: 'Artists')
+                        ]),
                     Expanded(
                       child: TabBarView(
                         children: [
-                          ListView(padding: const EdgeInsets.all(16), children: mockTracks.take(5).map((t) => TrackTile(track: t, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => NowPlayingScreen(track: t))))).toList()),
-                          ListView(padding: const EdgeInsets.all(16), children: mockPlaylists.map((pl) => ListTile(leading: Text(pl.coverEmoji, style: const TextStyle(fontSize: 28)), title: Text(pl.name, style: const TextStyle(color: MusicColors.text, fontWeight: FontWeight.w600)), subtitle: Text('${pl.trackCount} أغنية', style: const TextStyle(color: MusicColors.text2)), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PlaylistScreen(playlist: pl)))).toList())),
-                          GridView.builder(padding: const EdgeInsets.all(16), gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 0.9), itemCount: mockAlbums.length, itemBuilder: (_, i) => AlbumCard(album: mockAlbums[i], onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AlbumScreen(album: mockAlbums[i]))))),
-                          ListView(padding: const EdgeInsets.all(16), children: mockArtists.map((a) => ArtistCard(artist: a, onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ArtistScreen(artist: a))))).toList()),
+                          ListView(
+                              padding: const EdgeInsets.all(16),
+                              children: mockTracks
+                                  .take(5)
+                                  .map((t) => TrackTile(
+                                      track: t,
+                                      onTap: () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                              builder: (_) =>
+                                                  NowPlayingScreen(track: t)))))
+                                  .toList()),
+                          ListView(
+                            padding: const EdgeInsets.all(16),
+                            children: mockPlaylists
+                                .map((pl) => ListTile(
+                                      leading: Text(pl.coverEmoji,
+                                          style: const TextStyle(fontSize: 28)),
+                                      title: Text(pl.name,
+                                          style: const TextStyle(
+                                              color: MusicColors.text,
+                                              fontWeight: FontWeight.w600)),
+                                      subtitle: Text('${pl.trackCount} أغنية',
+                                          style: const TextStyle(
+                                              color: MusicColors.text2)),
+                                      onTap: () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                              builder: (_) => PlaylistScreen(
+                                                  playlist: pl))),
+                                    ))
+                                .toList(),
+                          ),
+                          GridView.builder(
+                              padding: const EdgeInsets.all(16),
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 2,
+                                      crossAxisSpacing: 10,
+                                      mainAxisSpacing: 10,
+                                      childAspectRatio: 0.9),
+                              itemCount: mockAlbums.length,
+                              itemBuilder: (_, i) => AlbumCard(
+                                  album: mockAlbums[i],
+                                  onTap: () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (_) => AlbumScreen(
+                                              album: mockAlbums[i]))))),
+                          ListView(
+                              padding: const EdgeInsets.all(16),
+                              children: mockArtists
+                                  .map((a) => ArtistCard(
+                                      artist: a,
+                                      onTap: () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                              builder: (_) =>
+                                                  ArtistScreen(artist: a)))))
+                                  .toList()),
                         ],
                       ),
                     ),
@@ -81,10 +192,22 @@ class LibraryScreen extends StatelessWidget {
     );
   }
 
-  Widget _quickBtn(BuildContext context, String title, IconData icon, Color color, VoidCallback onTap) {
+  Widget _quickBtn(BuildContext context, String title, IconData icon,
+      Color color, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10), decoration: BoxDecoration(color: MusicColors.surface, borderRadius: BorderRadius.circular(14)), child: Row(children: [Icon(icon, color: color, size: 18), const SizedBox(width: 8), Text(title, style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 13))])),
+      child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+              color: MusicColors.surface,
+              borderRadius: BorderRadius.circular(14)),
+          child: Row(children: [
+            Icon(icon, color: color, size: 18),
+            const SizedBox(width: 8),
+            Text(title,
+                style: TextStyle(
+                    color: color, fontWeight: FontWeight.w600, fontSize: 13))
+          ])),
     );
   }
 }

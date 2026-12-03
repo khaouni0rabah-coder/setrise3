@@ -271,7 +271,7 @@ class AuroraTheme {
         type: BottomNavigationBarType.fixed,
         elevation: 0,
       ),
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: isDark
             ? AuroraColors.surfaceTone(tokens.surface, AuroraEffects.tone3)
             : tokens.surface,

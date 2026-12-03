@@ -9,7 +9,6 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 
 class SetTextStyles {
@@ -17,23 +16,23 @@ class SetTextStyles {
 
   static final TextStyle labelLarge = AuroraTextStyles.bodyLarge.copyWith(
     fontWeight: FontWeight.w700,
-    color: AuroraColors.dark.textPrimary,
+    color: Color(0xFFFFFFFF),
   );
   static final TextStyle labelSmall = AuroraTextStyles.caption.copyWith(
     fontSize: 11,
-    color: AuroraColors.dark.textSecondary,
+    color: Color(0xFFAAB2C5),
   );
   static final TextStyle body2 = AuroraTextStyles.bodyMedium.copyWith(
-    color: AuroraColors.dark.textPrimary.withOpacity(0.70),
+    color: Color(0xFFFFFFFF).withOpacity(0.70),
   );
   static final TextStyle postTitle = AuroraTextStyles.bodyMedium.copyWith(
     fontSize: 15,
     fontWeight: FontWeight.w700,
-    color: AuroraColors.dark.textPrimary,
+    color: Color(0xFFFFFFFF),
   );
   static final TextStyle h5 = AuroraTextStyles.titleLarge.copyWith(
     fontSize: 18,
     fontWeight: FontWeight.w700,
-    color: AuroraColors.dark.textPrimary,
+    color: Color(0xFFFFFFFF),
   );
 }

@@ -58,7 +58,7 @@ class _Btn extends StatelessWidget {
     child: Container(
       width: size, height: size,
       decoration: BoxDecoration(
-        color: AuroraColors.dark.background,
+        color: Color(0xFF0B0F14),
         shape: BoxShape.circle,
         border: Border.all(color: color.withOpacity(0.5), width: 2),
         boxShadow: [BoxShadow(

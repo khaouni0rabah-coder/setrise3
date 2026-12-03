@@ -158,7 +158,7 @@ class _DatingAppBar extends StatelessWidget {
       child: Row(children: [
         ShaderMask(
           shaderCallback: (b) => const LinearGradient(
-            colors: [AuroraColors.dark.error, AuroraColors.dark.like]).createShader(b),
+            colors: [Color(0xFFEB4D4B), Color(0xFFFF4D6D)]).createShader(b),
           child: const Text('Discover', style: TextStyle(
             color: Colors.white, fontSize: 26,
             fontWeight: FontWeight.w900, fontFamily: 'Inter'))),
@@ -204,12 +204,12 @@ class _FilterSheetState extends State<_FilterSheet> {
   double _ageTo   = 35;
   bool   _sortInterests = false;
 
-  static const _accent = AuroraColors.dark.error;
+  static const _accent = Color(0xFFEB4D4B);
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(color: AuroraColors.dark.surface,
+      decoration: const BoxDecoration(color: Color(0xFF131922),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       padding: EdgeInsets.fromLTRB(20, 16, 20,
         20 + MediaQuery.of(context).padding.bottom),

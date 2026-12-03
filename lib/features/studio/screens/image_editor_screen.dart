@@ -38,22 +38,11 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen> {
             },
           ),
           configs: ProImageEditorConfigs(
-            theme: ProImageEditorTheme(
-              backdropColor: StudioColors.canvas,
-              bottomBarColor: StudioColors.surface,
-              bottomBarActiveColor: StudioColors.accent,
-              bottomBarInactiveColor: StudioColors.textTertiary,
-              titleTextStyle: const TextStyle(
-                color: StudioColors.textPrimary,
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-              ),
-              textStyle: const TextStyle(color: StudioColors.textPrimary),
-            ),
-            cropRotateEditorConfigs: const CropRotateEditorConfigs(
+            theme: ThemeData.dark().copyWith(scaffoldBackgroundColor: StudioColors.canvas),
+            cropRotateEditor: const CropRotateEditorConfigs(
               enabled: true,
-              canFlip: true,
-              canRotate: true,
+              showFlipButton: true,
+              showRotateButton: true,
               aspectRatios: [
                 AspectRatioItem(text: 'Free', value: null),
                 AspectRatioItem(text: '9:16', value: 9 / 16),
@@ -63,26 +52,26 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen> {
                 AspectRatioItem(text: '16:9', value: 16 / 9),
               ],
             ),
-            filterEditorConfigs: FilterEditorConfigs(
+            filterEditor: FilterEditorConfigs(
               enabled: true,
-              filters: presetFiltersList,
+              filterList: presetFiltersList,
             ),
-            stickerEditorConfigs: StickerEditorConfigs(
+            stickerEditor: StickerEditorConfigs(
               enabled: true,
               initWidth: 100,
-              builder: _buildStickerSheet,
+              builder: (setLayer, scrollController) => _buildStickerSheet(context, setLayer, scrollController),
             ),
-            textEditorConfigs:
+            textEditor:
                 const TextEditorConfigs(enabled: true, initFontSize: 32),
-            paintEditorConfigs:
-                const PaintEditorConfigs(enabled: true, showSelectColor: true),
+            paintEditor:
+                const PaintEditorConfigs(enabled: true, enableModeFreeStyle: true),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildStickerSheet(BuildContext context) {
+  Widget _buildStickerSheet(BuildContext context, Function(WidgetLayer) setLayer, ScrollController scrollController) {
     final emojis = [
       '😀', '😂', '😍', '🥰', '😎', '🤩', '🔥', '💯',
       '👍', '👏', '🙌', '🎉', '❤️', '💔', '✨', '⭐'
@@ -99,7 +88,7 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen> {
         ),
         itemCount: emojis.length,
         itemBuilder: (_, i) => GestureDetector(
-          onTap: () => Navigator.pop(context, emojis[i]),
+          onTap: () => setLayer(WidgetLayer(widget: Text(emojis[i], style: const TextStyle(fontSize: 32)))),
           child: Center(
             child: Text(emojis[i], style: const TextStyle(fontSize: 28)),
           ),

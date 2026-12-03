@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../ai/whisper_transcription_service.dart';
 import '../commands/editing_commands.dart';
 import '../entities/layer.dart';
+import '../entities/media_source.dart';
 import '../entities/track.dart';
 import '../state/studio_session.dart';
 import '../theme/studio_colors.dart';
@@ -313,13 +314,13 @@ class _AutoCaptionsScreenState extends ConsumerState<AutoCaptionsScreen> {
           .firstWhere(
             (l) {
               final source = l.source;
-              return source.mapOrNull(file: (s) => s.path) != null;
+              return ((source) is MediaSourceFile ? (source as MediaSourceFile).path : null) != null;
             },
             orElse: () =>
                 throw StateError('No video layer with a local file'),
           );
       final videoPath =
-          videoLayer.source.mapOrNull(file: (s) => s.path)!;
+          ((videoLayer.source) is MediaSourceFile ? (videoLayer.source as MediaSourceFile).path : null)!;
 
       final segments = await _whisper.transcribeVideo(
         videoPath,

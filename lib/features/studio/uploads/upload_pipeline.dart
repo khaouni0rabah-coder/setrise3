@@ -73,7 +73,6 @@ class UploadPipeline {
       baseDirectory: BaseDirectory.root,
       updates: Updates.statusAndProgress,
       retries: job.settings.maxRetries,
-      allowCellular: job.settings.allowCellular,
     );
 
     _activeTasks[job.id] = task;

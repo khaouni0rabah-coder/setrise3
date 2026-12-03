@@ -18,7 +18,7 @@ enum ExportQuality {
 }
 
 @freezed
-class ExportSettings with _$ExportSettings {
+abstract class ExportSettings with _$ExportSettings {
   const factory ExportSettings({
     @Default(ExportFormat.mp4H264) ExportFormat format,
     @Default(ExportQuality.high) ExportQuality quality,

@@ -24,8 +24,9 @@ class CameraScreen extends ConsumerWidget {
                 onMediaTap: (media) {
                   context.push('/editor');
                 },
-                sensorConfig: const SensorConfig(sensor: Sensor.back),
-                initialCaptureMode: CaptureMode.video,
+                sensorConfig: SensorConfig.single(
+                  sensor: Sensor.position(SensorPosition.back),
+                ),
               ),
             ),
             Positioned(

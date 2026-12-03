@@ -13,12 +13,12 @@
 ///    where every cut lands on the beat.
 library;
 
-import 'dart:io';
-import 'dart:isolate';
 
 import 'package:audio_analyzer/audio_analyzer.dart';
+import 'package:flutter/foundation.dart';
 
 import '../entities/layer.dart';
+import '../entities/media_source.dart';
 import '../entities/project.dart';
 import '../utils/typedefs.dart';
 
@@ -52,7 +52,10 @@ class SmartCutService {
     VideoLayer videoLayer,
   ) async {
     final source = videoLayer.source; // ✅ FIX: direct access
-    final path = source.mapOrNull(file: (s) => s.path);
+    final path = switch (source) {
+      MediaSourceFile(:final path) => path,
+      _ => null,
+    };
     if (path == null) return const [];
 
     final silences = await detectSilences(path);
@@ -69,25 +72,26 @@ class SmartCutService {
   /// envelope, find peaks above a moving average, count peaks per second.
   Future<int> detectBpm(String audioPath) async {
     final amplitudes =
-        await AudioAnalyzer.extractAmplitudes(audioPath, 1000);
+        await AudioAnalyzer().getAmplitudes(audioPath, samplesPerSecond: 1000);
     if (amplitudes.length < 10) return 120; // default fallback
 
     // Compute moving average.
     const windowSize = 10;
-    final movingAvg = List<double>.filled(amplitudes.length, 0);
-    for (var i = 0; i < amplitudes.length; i++) {
-      final start = (i - windowSize).clamp(0, amplitudes.length - 1);
-      final end = (i + windowSize).clamp(0, amplitudes.length - 1);
-      final slice = amplitudes.sublist(start, end + 1);
+    final values = amplitudes.map((value) => value.toDouble()).toList();
+    final movingAvg = List<double>.filled(values.length, 0);
+    for (var i = 0; i < values.length; i++) {
+      final start = (i - windowSize).clamp(0, values.length - 1);
+      final end = (i + windowSize).clamp(0, values.length - 1);
+      final slice = values.sublist(start, end + 1);
       movingAvg[i] = slice.reduce((a, b) => a + b) / slice.length;
     }
 
     // Find peaks: amplitudes that exceed 1.5x the moving average.
     final peaks = <int>[];
-    for (var i = 1; i < amplitudes.length - 1; i++) {
-      if (amplitudes[i] > movingAvg[i] * 1.5 &&
-          amplitudes[i] > amplitudes[i - 1] &&
-          amplitudes[i] > amplitudes[i + 1]) {
+    for (var i = 1; i < values.length - 1; i++) {
+      if (values[i] > movingAvg[i] * 1.5 &&
+          values[i] > values[i - 1] &&
+          values[i] > values[i + 1]) {
         peaks.add(i);
       }
     }
@@ -135,7 +139,7 @@ Future<List<(Microseconds, Microseconds)>> _detectSilencesWorker(
   ({String path, double threshold, int minSilenceMs}) args,
 ) async {
   final amplitudes =
-      await AudioAnalyzer.extractAmplitudes(args.path, 1000);
+      await AudioAnalyzer().getAmplitudes(args.path, samplesPerSecond: 1000);
   final silences = <(Microseconds, Microseconds)>[];
   var silenceStart = -1;
 

@@ -8,7 +8,7 @@
 /// #FF2D55 used with WHITE text. Aurora's accent is silver #E4E6EB —
 /// silver with white text FAILS contrast. Every site that used
 /// `StudioColors.accent` as a background with a white foreground was
-/// changed to use `AuroraColors.dark.onPrimary` (#14161B) as the
+/// changed to use `Color(0xFF14161B)` (#14161B) as the
 /// foreground instead (see lib/features/studio/widgets/studio_button.dart).
 /// Where `accent` is text/icon on a dark background, silver is fine.
 library;
@@ -21,86 +21,86 @@ class StudioColors {
   StudioColors._();
 
   /// Aurora background #0B0F14 (was #000000).
-  static const Color canvas = AuroraColors.dark.background;
+  static const Color canvas = Color(0xFF0B0F14);
 
   /// Aurora surface #131922 (was #0A0A0B).
-  static const Color surface = AuroraColors.dark.surface;
+  static const Color surface = Color(0xFF131922);
 
   /// Aurora surfaceVariant #1A2230 (was #161618).
-  static const Color surfaceRaised = AuroraColors.dark.surfaceVariant;
+  static const Color surfaceRaised = Color(0xFF1A2230);
 
   /// Aurora divider #2A3443 (was #2A2A2E).
-  static const Color separator = AuroraColors.dark.divider;
+  static const Color separator = Color(0xFF2A3443);
 
   /// Aurora textPrimary #FFFFFF (was #FAFAFA).
-  static const Color textPrimary = AuroraColors.dark.textPrimary;
+  static const Color textPrimary = Color(0xFFFFFFFF);
 
   /// Aurora textSecondary #AAB2C5 (was #B0B0B5).
-  static const Color textSecondary = AuroraColors.dark.textSecondary;
+  static const Color textSecondary = Color(0xFFAAB2C5);
 
   /// Aurora textDisabled #565D6B (was #6E6E73).
-  static const Color textTertiary = AuroraColors.dark.textDisabled;
+  static const Color textTertiary = Color(0xFF565D6B);
 
   /// Aurora primary — broken white/silver #E4E6EB (was pink #FF2D55).
   /// The purple originally used for primary was removed from Aurora.
   /// See the contrast warning at the top of this file before using this
   /// as a background: pair it with [onAccent] (#14161B), never white.
-  static const Color accent = AuroraColors.dark.primary;
+  static const Color accent = Color(0xFFE4E6EB);
 
   /// Foreground to use on top of [accent] (silver): near-black #14161B.
   /// Aurora onPrimary in Dark mode.
-  static const Color onAccent = AuroraColors.dark.onPrimary;
+  static const Color onAccent = Color(0xFF14161B);
 
   /// Aurora secondary #4CC9F0 (was purple #A855F7).
-  static const Color accentSecondary = AuroraColors.dark.secondary;
+  static const Color accentSecondary = Color(0xFF4CC9F0);
 
   /// Aurora success #2ECC71 (was #34C759).
-  static const Color accentTertiary = AuroraColors.dark.success;
+  static const Color accentTertiary = Color(0xFF2ECC71);
 
   /// Aurora warning #F4B400 (was #FF9500).
-  static const Color warning = AuroraColors.dark.warning;
+  static const Color warning = Color(0xFFF4B400);
 
   /// Aurora error #EB4D4B (was #FF453A).
-  static const Color error = AuroraColors.dark.error;
+  static const Color error = Color(0xFFEB4D4B);
 
   /// Aurora like #FF4D6D — heart ONLY, never reuse elsewhere.
-  static const Color like = AuroraColors.dark.like;
+  static const Color like = Color(0xFFFF4D6D);
 
   /// Aurora info == secondary #4CC9F0.
-  static const Color info = AuroraColors.dark.info;
+  static const Color info = Color(0xFF4CC9F0);
 
   /// Aurora success #2ECC71.
-  static const Color success = AuroraColors.dark.success;
+  static const Color success = Color(0xFF2ECC71);
 
   // ─── Timeline track colors ──────────────────────────────────────────
   // Timeline track colors — mapped to the nearest Aurora token
   // (purple sticker -> secondary: purple is removed by Aurora).
   // They still identify track types in the editor timeline.
-  static const Color trackVideo = AuroraColors.dark.secondary;
-  static const Color trackAudio = AuroraColors.dark.success;
-  static const Color trackText = AuroraColors.dark.warning;
-  static const Color trackSticker = AuroraColors.dark.secondary;
-  static const Color trackEffect = AuroraColors.dark.like;
-  static const Color trackImage = AuroraColors.dark.secondary;
+  static const Color trackVideo = Color(0xFF4CC9F0);
+  static const Color trackAudio = Color(0xFF2ECC71);
+  static const Color trackText = Color(0xFFF4B400);
+  static const Color trackSticker = Color(0xFF4CC9F0);
+  static const Color trackEffect = Color(0xFFFF4D6D);
+  static const Color trackImage = Color(0xFF4CC9F0);
 
   /// Unviewed story ring gradient: primary -> secondary, 135 degrees
   /// (spec section 9.1). Was pink -> purple -> blue.
   static const List<Color> accentGradient = [
-    AuroraColors.dark.primary,
-    AuroraColors.dark.secondary,
+    Color(0xFFE4E6EB),
+    Color(0xFF4CC9F0),
   ];
 
   /// Story ring gradient (unviewed): primary -> secondary.
   static const List<Color> storyGradient = [
-    AuroraColors.dark.primary,
-    AuroraColors.dark.secondary,
+    Color(0xFFE4E6EB),
+    Color(0xFF4CC9F0),
   ];
 
   /// Live story ring gradient: success -> info, 135 degrees
   /// (spec section 9.1).
   static const List<Color> liveStoryGradient = [
-    AuroraColors.dark.success,
-    AuroraColors.dark.secondary,
+    Color(0xFF2ECC71),
+    Color(0xFF4CC9F0),
   ];
 
   /// Tonal elevation helper (spec section 7.2) — delegates to Aurora.

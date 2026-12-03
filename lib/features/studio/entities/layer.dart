@@ -1,7 +1,6 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:setrise/core/theme/aurora.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../utils/typedefs.dart';
@@ -116,8 +115,7 @@ sealed class StudioLayer with _$StudioLayer {
         audio: (l) => l.duration,
       );
 
-  Microseconds get endMicroseconds =>
-      startMicroseconds + durationMicroseconds;
+  Microseconds get endMicroseconds => startMicroseconds + durationMicroseconds;
 
   bool isActiveAt(Microseconds t) =>
       t >= startMicroseconds && t < endMicroseconds;
@@ -172,11 +170,11 @@ class TextAlignConverter implements JsonConverter<TextAlign, String> {
 }
 
 @freezed
-class StudioTextPreset with _$StudioTextPreset {
+abstract class StudioTextPreset with _$StudioTextPreset {
   const factory StudioTextPreset({
     @Default(48) double fontSize,
-    @ColorConverter() @Default(AuroraColors.dark.textPrimary) Color color,
-    @ColorConverter() @Default(AuroraColors.dark.background) Color strokeColor,
+    @ColorConverter() @Default(Color(0xFFFFFFFF)) Color color,
+    @ColorConverter() @Default(Color(0xFF0B0F14)) Color strokeColor,
     @Default(2.0) double strokeWidth,
     @ColorConverter() @Default(null) Color? backgroundColor,
     @TextAlignConverter() @Default(TextAlign.center) TextAlign align,
@@ -196,8 +194,8 @@ class StudioTextPreset with _$StudioTextPreset {
 
   static const StudioTextPreset tiktokCaption = StudioTextPreset(
     fontSize: 42,
-    color: AuroraColors.dark.textPrimary,
-    strokeColor: AuroraColors.dark.background,
+    color: Color(0xFFFFFFFF),
+    strokeColor: Color(0xFF0B0F14),
     strokeWidth: 3,
     fontWeight: FontWeight.w800,
     animation: TextAnimationKind.popIn,
@@ -205,8 +203,8 @@ class StudioTextPreset with _$StudioTextPreset {
 
   static const StudioTextPreset reelsSubtitle = StudioTextPreset(
     fontSize: 36,
-    color: AuroraColors.dark.warning,
-    strokeColor: AuroraColors.dark.background,
+    color: Color(0xFFF4B400),
+    strokeColor: Color(0xFF0B0F14),
     strokeWidth: 1.5,
     fontWeight: FontWeight.w700,
     animation: TextAnimationKind.fadeIn,

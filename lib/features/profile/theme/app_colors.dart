@@ -6,28 +6,27 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
 
 class ProfileColors {
   ProfileColors._();
-  static const Color background = AuroraColors.dark.background;
-  static const Color surface = AuroraColors.dark.surface;
-  static const Color textPrimary = AuroraColors.dark.textPrimary;
-  static const Color textSecondary = AuroraColors.dark.textSecondary;
-  static const Color textHint = AuroraColors.dark.textDisabled;
-  static const Color border = AuroraColors.dark.divider;
+  static const Color background = Color(0xFF0B0F14);
+  static const Color surface = Color(0xFF131922);
+  static const Color textPrimary = Color(0xFFFFFFFF);
+  static const Color textSecondary = Color(0xFFAAB2C5);
+  static const Color textHint = Color(0xFF565D6B);
+  static const Color border = Color(0xFF2A3443);
 
   /// Aurora secondary #4CC9F0 (was purple #6C63FF).
-  static const Color accent = AuroraColors.dark.secondary;
+  static const Color accent = Color(0xFF4CC9F0);
 
   /// Aurora error #EB4D4B (was red #FF3B30).
-  static const Color live = AuroraColors.dark.error;
+  static const Color live = Color(0xFFEB4D4B);
 
   /// Aurora warning #F4B400 (was orange #FF9500).
-  static const Color shop = AuroraColors.dark.warning;
+  static const Color shop = Color(0xFFF4B400);
 
-  static const Color music = AuroraColors.dark.success;
+  static const Color music = Color(0xFF2ECC71);
 
   /// Aurora secondary #4CC9F0 (was blue #007AFF).
-  static const Color news = AuroraColors.dark.secondary;
+  static const Color news = Color(0xFF4CC9F0);
 }

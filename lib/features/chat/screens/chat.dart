@@ -35,7 +35,8 @@ class _ChatScreenState extends State<ChatScreen> {
     _msgs = _mockMessages();
     _scroll.addListener(() {
       if (_scroll.hasClients) {
-        setState(() => _showScrollBtn = _scroll.position.pixels < _scroll.position.maxScrollExtent - 400);
+        setState(() => _showScrollBtn =
+            _scroll.position.pixels < _scroll.position.maxScrollExtent - 400);
       }
     });
   }
@@ -139,10 +140,13 @@ class _ChatScreenState extends State<ChatScreen> {
     List<Reaction> updated;
     if (emojiIdx != -1) {
       final r = existing[emojiIdx];
-      updated = r.mine
-          ? List.from(existing)..removeAt(emojiIdx)
-          : List.from(existing)
-            ..[emojiIdx] = Reaction(emoji: emoji, count: r.count + 1, mine: true);
+      updated = List<Reaction>.from(existing);
+      if (r.mine) {
+        updated.removeAt(emojiIdx);
+      } else {
+        updated[emojiIdx] =
+            Reaction(emoji: emoji, count: r.count + 1, mine: true);
+      }
     } else {
       updated = [...existing, Reaction(emoji: emoji, count: 1, mine: true)];
     }
@@ -194,7 +198,8 @@ class _ChatScreenState extends State<ChatScreen> {
                     onPressed: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => CallScreen(user: widget.conversation.user, isVideo: false),
+                        builder: (_) => CallScreen(
+                            user: widget.conversation.user, isVideo: false),
                       ),
                     ),
                   ),
@@ -203,7 +208,8 @@ class _ChatScreenState extends State<ChatScreen> {
                     onPressed: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => CallScreen(user: widget.conversation.user, isVideo: true),
+                        builder: (_) => CallScreen(
+                            user: widget.conversation.user, isVideo: true),
                       ),
                     ),
                   ),
@@ -226,7 +232,11 @@ class _ChatScreenState extends State<ChatScreen> {
                         message: m,
                         onReact: (e) => _react(m, e),
                         onReply: () => setState(() => _replyTo = m),
-                        onDelete: () => _delete(m),
+                        onCopy: () {},
+                        onDeleteForAll: () => _delete(m),
+                        onDeleteForMe: () => _delete(m),
+                        onEdit: () {},
+                        onPin: () {},
                       ),
                       onReact: _react,
                     ),
@@ -244,7 +254,8 @@ class _ChatScreenState extends State<ChatScreen> {
                             color: ChatColors.surface,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.keyboard_arrow_down, color: ChatColors.accent),
+                          child: const Icon(Icons.keyboard_arrow_down,
+                              color: ChatColors.accent),
                         ),
                       ),
                     ),

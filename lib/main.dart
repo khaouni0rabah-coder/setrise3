@@ -20,7 +20,7 @@ Future<void> main() async {
     overlays: SystemUiOverlay.values,
   );
   SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
+    SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
       // Aurora background #0B0F14 (was Colors.black).

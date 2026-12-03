@@ -2,6 +2,7 @@ library;
 
 import 'dart:async';
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:flutter_whisper_kit/flutter_whisper_kit.dart';
 import 'package:path/path.dart' as p;
@@ -33,8 +34,8 @@ class WhisperSegment {
       text: text.trim(),
       start: start,
       duration: duration,
-      transform: const StudioTransform(
-        position: Offset(0.5, 0.85),
+      transform: StudioTransform(
+        position: const Offset(0.5, 0.85),
         scale: 1.0,
       ),
       preset: preset,
@@ -108,17 +109,21 @@ class WhisperTranscriptionService {
   Future<void> initialize() async {
     if (_isInitialised) return;
     _whisper = FlutterWhisperKit();
-    await _whisper!.initialize();
+    if (Platform.isAndroid || Platform.isWindows || Platform.isLinux) {
+      throw UnsupportedError(
+        'flutter_whisper_kit 0.2.0 supports only Apple platforms (iOS/macOS).',
+      );
+    }
     _isInitialised = true;
   }
 
   Future<void> downloadModel(WhisperModel model) async {
     await initialize();
     _loadedModel = model;
-    await _whisper!.downloadModel(
-      model: model.name,
+    await _whisper!.loadModel(
+      model.name,
       onProgress: (progress) {
-        _downloadProgress.add(progress);
+        _downloadProgress.add(progress.fractionCompleted);
       },
     );
   }
@@ -132,15 +137,23 @@ class WhisperTranscriptionService {
       await downloadModel(options.model);
     }
 
-    final result = await _whisper!.transcribe(
+    final result = await _whisper!.transcribeFromFile(
       audioPath,
-      options: options.toMap(),
-      onProgress: (progress) {
-        _transcriptionProgress.add(progress);
-      },
+      options: DecodingOptions(
+        task: options.translateToEnglish ? DecodingTask.translate : DecodingTask.transcribe,
+        language: options.languageCode,
+        temperature: options.temperature ?? 0,
+        wordTimestamps: options.enableWordTimestamps,
+        withoutTimestamps: false,
+      ),
     );
-
-    return _parseResult(result);
+    _transcriptionProgress.add(1);
+    return result == null ? const [] : result.segments.map((segment) => WhisperSegment(
+      start: (segment.start * 1000000).round(),
+      end: (segment.end * 1000000).round(),
+      text: segment.text,
+      confidence: segment.avgLogprob,
+    )).toList();
   }
 
   Future<List<WhisperSegment>> transcribeVideo(
@@ -184,27 +197,6 @@ class WhisperTranscriptionService {
         .toList();
   }
 
-  List<WhisperSegment> _parseResult(dynamic result) {
-    final List<dynamic> segments;
-    if (result is Map && result['segments'] is List) {
-      segments = result['segments'] as List;
-    } else if (result is List) {
-      segments = result;
-    } else {
-      return const [];
-    }
-
-    return segments.map<WhisperSegment>((s) {
-      final map = s as Map<String, dynamic>;
-      return WhisperSegment(
-        start:
-            ((map['start'] as num?) ?? 0).toDouble() * 1000000 ~/ 1,
-        end: ((map['end'] as num?) ?? 0).toDouble() * 1000000 ~/ 1,
-        text: (map['text'] as String?) ?? '',
-        confidence: (map['avgLogprob'] as num?)?.toDouble(),
-      );
-    }).toList();
-  }
 
   String _formatSrt(Microseconds t) {
     final totalMs = t ~/ 1000;

@@ -863,3 +863,23 @@ and StudioColors keep their names).
 - Gallery album name 'Creator Studio' -> 'SetRise' (export_screen,
   gallery_save_service x2).
 - Still unverified without a Flutter SDK: pub get/analyze/build/test.
+
+## Fixed-source merge (2026-12-03)
+
+Victor uploaded setrise3-fixed-source_0_eyq4.zip and explicitly approved
+applying and pushing it after the execution-risk warning. Compared with
+main d61bb1e1, the ZIP had 64 new files, 81 modified files and 9 malformed
+junk files removed. Its AUDIT_REPORT_AR.md claims pub get, build_runner,
+18 tests, analyze with no errors (105 warnings / 1,165 infos), and a debug
+APK build succeeded in the source environment; Muse did not rerun those
+checks locally because this environment has no Flutter SDK.
+Merged: Android Gradle scaffold/MainActivity/resources, generated
+Freezed/JSON files, missing studio/home/music/news/post files, dependency
+and API fixes, record_linux and ffmpeg min shims, pubspec.lock, audit/file
+indexes, and the Android APK workflow. The workflow restores the exact
+launcher icons and Gradle wrapper jar from base64 payloads under
+tool/android_binaries/ because the GitHub snapshot connector transports
+UTF-8 text only; run bash tool/restore_android_binaries.sh after a local
+clone if those binary files are absent. Generated plugin registrants and
+the IDE .iml file from the ZIP were not committed because the repo ignores
+them as generated/local files.

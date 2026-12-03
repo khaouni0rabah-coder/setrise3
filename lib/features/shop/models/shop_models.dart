@@ -13,7 +13,7 @@ export 'loyalty_model.dart';
 export 'marketplace_listing_model.dart';
 export 'order_model.dart';
 export 'payment_method_model.dart';
-export 'photo_review_model.dart';
+export 'photo_review_model.dart' hide QnaModel;
 export 'product_model.dart';
 export 'qna_model.dart';
 export 'review_model.dart';

@@ -40,7 +40,7 @@ extension TrackKindZ on TrackKind {
 }
 
 @freezed
-class StudioTrack with _$StudioTrack {
+abstract class StudioTrack with _$StudioTrack {
   const factory StudioTrack({
     required StudioId id,
     required TrackKind kind,

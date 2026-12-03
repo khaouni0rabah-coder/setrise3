@@ -3,6 +3,7 @@ library;
 import 'dart:ui' as ui;
 
 import '../entities/layer.dart';
+import '../entities/media_source.dart';
 import '../entities/project.dart';
 import '../entities/transform.dart';
 import '../utils/typedefs.dart';
@@ -166,7 +167,7 @@ class CompositionEngine {
 
       if (layer is AudioLayer) {
         final source = layer.source;
-        final path = source.mapOrNull(file: (s) => s.path) ?? '';
+        final path = ((source) is MediaSourceFile ? (source as MediaSourceFile).path : null) ?? '';
         items.add(AudioMixItem(
           sourcePath: path,
           sourceTimeMicros: (t - layer.start) + layer.sourceStart,
@@ -177,7 +178,7 @@ class CompositionEngine {
         ));
       } else if (layer is VideoLayer) {
         final source = layer.source;
-        final path = source.mapOrNull(file: (s) => s.path) ?? '';
+        final path = ((source) is MediaSourceFile ? (source as MediaSourceFile).path : null) ?? '';
         items.add(AudioMixItem(
           sourcePath: path,
           sourceTimeMicros: (t - layer.start) + layer.sourceStart,
@@ -213,7 +214,7 @@ class CompositionEngine {
       video: (l) {
         final source = l.source;
         final (w, h) = source.dimensions;
-        final path = source.mapOrNull(file: (s) => s.path) ?? '';
+        final path = ((source) is MediaSourceFile ? (source as MediaSourceFile).path : null) ?? '';
         return VideoNode(
           transform: l.transform,
           opacity: l.transform.opacity,
@@ -227,7 +228,7 @@ class CompositionEngine {
       image: (l) {
         final source = l.source;
         final (w, h) = source.dimensions;
-        final path = source.mapOrNull(file: (s) => s.path) ?? '';
+        final path = ((source) is MediaSourceFile ? (source as MediaSourceFile).path : null) ?? '';
         return ImageNode(
           transform: l.transform,
           opacity: l.transform.opacity,

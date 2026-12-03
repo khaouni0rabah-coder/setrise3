@@ -9,8 +9,10 @@ import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit_config.dart';
 import 'package:ffmpeg_kit_flutter_new/ffmpeg_session.dart';
 import 'package:ffmpeg_kit_flutter_new/return_code.dart';
 import 'package:ffmpeg_kit_flutter_new/statistics.dart';
+import 'package:ffmpeg_kit_flutter_new/signal.dart';
 
 import '../../entities/layer.dart';
+import '../../entities/media_source.dart';
 import '../../entities/project.dart';
 import '../../export/export_settings.dart';
 import '../../render/render_pipeline.dart';
@@ -53,8 +55,8 @@ class FFmpegRenderAdapter implements RenderAdapter {
     final project = job.project;
     final settings = job.settings;
 
-    FFmpegKitConfig.ignoreSignal(15);
-    var currentSessionId = -1;
+    FFmpegKitConfig.ignoreSignal(Signal.sigInt);
+    int? currentSessionId;
 
     final cmd = _buildCommand(project, settings, outputPath);
     final session = await FFmpegKit.executeAsync(
@@ -76,7 +78,7 @@ class FFmpegRenderAdapter implements RenderAdapter {
     currentSessionId = await session.getSessionId();
 
     if (cancellationToken.isCancelled) {
-      await FFmpegKit.cancel(currentSessionId);
+      if (currentSessionId != null) await FFmpegKit.cancel(currentSessionId!);
       throw StateError('Render cancelled');
     }
 
@@ -106,15 +108,15 @@ class FFmpegRenderAdapter implements RenderAdapter {
 
     // ── Collect inputs ────────────────────────────────────────────────────
     for (final v in videoLayers) {
-      final path = v.source.mapOrNull(file: (s) => s.path);
+      final path = ((v.source) is MediaSourceFile ? (v.source as MediaSourceFile).path : null);
       if (path != null) inputs.add('-i "$path"');
     }
     for (final img in imageLayers) {
-      final path = img.source.mapOrNull(file: (s) => s.path);
+      final path = ((img.source) is MediaSourceFile ? (img.source as MediaSourceFile).path : null);
       if (path != null) inputs.add('-i "$path"');
     }
     for (final a in audioLayers) {
-      final path = a.source.mapOrNull(file: (s) => s.path);
+      final path = ((a.source) is MediaSourceFile ? (a.source as MediaSourceFile).path : null);
       if (path != null) inputs.add('-i "$path"');
     }
 

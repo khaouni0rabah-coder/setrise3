@@ -9,7 +9,6 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 
 class ProfileTextStyles {
@@ -18,29 +17,29 @@ class ProfileTextStyles {
   static final TextStyle h4 = AuroraTextStyles.displayLarge.copyWith(
     fontSize: 22,
     fontWeight: FontWeight.w900,
-    color: AuroraColors.dark.textPrimary,
+    color: Color(0xFFFFFFFF),
   );
   static final TextStyle h5 = AuroraTextStyles.titleLarge.copyWith(
     fontSize: 18,
     fontWeight: FontWeight.w700,
-    color: AuroraColors.dark.textPrimary,
+    color: Color(0xFFFFFFFF),
   );
   static final TextStyle labelLarge = AuroraTextStyles.bodyLarge.copyWith(
     fontWeight: FontWeight.w700,
-    color: AuroraColors.dark.textPrimary,
+    color: Color(0xFFFFFFFF),
   );
   static final TextStyle body2 = AuroraTextStyles.bodyMedium.copyWith(
-    color: AuroraColors.dark.textPrimary.withOpacity(0.70),
+    color: Color(0xFFFFFFFF).withOpacity(0.70),
   );
   static final TextStyle labelSmall = AuroraTextStyles.caption.copyWith(
     fontSize: 11,
-    color: AuroraColors.dark.textSecondary,
+    color: Color(0xFFAAB2C5),
   );
   static final TextStyle labelMedium = AuroraTextStyles.caption.copyWith(
     fontWeight: FontWeight.w600,
-    color: AuroraColors.dark.textPrimary,
+    color: Color(0xFFFFFFFF),
   );
   static final TextStyle body1 = AuroraTextStyles.bodyLarge.copyWith(
-    color: AuroraColors.dark.textPrimary,
+    color: Color(0xFFFFFFFF),
   );
 }

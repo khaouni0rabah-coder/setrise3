@@ -8,18 +8,18 @@ class GalleryScreen extends StatelessWidget {
 
   // ألوان وهمية لمحاكاة الصور
   final List<Color> _mockMedia = const [
-    AuroraColors.dark.surfaceVariant,
-    AuroraColors.dark.surfaceVariant,
-    AuroraColors.dark.surfaceVariant,
-    AuroraColors.dark.background,
-    AuroraColors.dark.surfaceVariant,
-    AuroraColors.dark.surfaceVariant,
-    AuroraColors.dark.surfaceVariant,
-    AuroraColors.dark.surfaceVariant,
-    AuroraColors.dark.background,
-    AuroraColors.dark.surfaceVariant,
-    AuroraColors.dark.surfaceVariant,
-    AuroraColors.dark.surfaceVariant,
+    Color(0xFF1A2230),
+    Color(0xFF1A2230),
+    Color(0xFF1A2230),
+    Color(0xFF0B0F14),
+    Color(0xFF1A2230),
+    Color(0xFF1A2230),
+    Color(0xFF1A2230),
+    Color(0xFF1A2230),
+    Color(0xFF0B0F14),
+    Color(0xFF1A2230),
+    Color(0xFF1A2230),
+    Color(0xFF1A2230),
   ];
 
   @override

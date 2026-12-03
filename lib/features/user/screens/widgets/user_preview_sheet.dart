@@ -16,7 +16,7 @@ void showUserPreviewSheet(
   int postsCount = 0,
   bool isVerified = false,
   bool isFollowing = false,
-  Color accent = AuroraColors.dark.secondary,
+  Color accent = const Color(0xFF4CC9F0),
   VoidCallback? onViewProfile,
 }) {
   showModalBottomSheet(
@@ -50,11 +50,18 @@ class _UserPreviewSheet extends StatefulWidget {
   final VoidCallback? onViewProfile;
 
   const _UserPreviewSheet({
-    required this.userId, required this.userName, required this.username,
-    this.avatarUrl, required this.bio, required this.followers,
-    required this.following, required this.postsCount,
-    required this.isVerified, required this.isFollowing,
-    required this.accent, this.onViewProfile,
+    required this.userId,
+    required this.userName,
+    required this.username,
+    this.avatarUrl,
+    required this.bio,
+    required this.followers,
+    required this.following,
+    required this.postsCount,
+    required this.isVerified,
+    required this.isFollowing,
+    required this.accent,
+    this.onViewProfile,
   });
 
   @override
@@ -72,7 +79,7 @@ class _UserPreviewSheetState extends State<_UserPreviewSheet> {
 
   String _fmt(int n) {
     if (n >= 1000000) return '${(n / 1000000).toStringAsFixed(1)}M';
-    if (n >= 1000)    return '${(n / 1000).toStringAsFixed(1)}K';
+    if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}K';
     return '$n';
   }
 
@@ -80,51 +87,80 @@ class _UserPreviewSheetState extends State<_UserPreviewSheet> {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        color: AuroraColors.dark.surface,
+        color: Color(0xFF131922),
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      padding: EdgeInsets.fromLTRB(20, 14, 20, 20 + MediaQuery.of(context).padding.bottom),
+      padding: EdgeInsets.fromLTRB(
+          20, 14, 20, 20 + MediaQuery.of(context).padding.bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(width: 40, height: 4, margin: const EdgeInsets.only(bottom: 20),
-            decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+          Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 20),
+              decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(2))),
 
           // Header
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             // Avatar
             Container(
-              width: 64, height: 64,
-              decoration: BoxDecoration(shape: BoxShape.circle,
-                border: Border.all(color: widget.accent.withOpacity(0.5), width: 2),
-                color: Colors.white10),
-              child: ClipOval(child: widget.avatarUrl != null
-                ? Image.network(widget.avatarUrl!, fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _placeholder())
-                : _placeholder()),
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                      color: widget.accent.withOpacity(0.5), width: 2),
+                  color: Colors.white10),
+              child: ClipOval(
+                  child: widget.avatarUrl != null
+                      ? Image.network(widget.avatarUrl!,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => _placeholder())
+                      : _placeholder()),
             ),
             const SizedBox(width: 14),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Flexible(child: Text(widget.userName,
-                  style: const TextStyle(color: Colors.white, fontSize: 17,
-                    fontWeight: FontWeight.w800, fontFamily: 'Inter'),
-                  overflow: TextOverflow.ellipsis)),
-                if (widget.isVerified) ...[
-                  const SizedBox(width: 4),
-                  Icon(Icons.verified_rounded, color: widget.accent, size: 16),
-                ],
-              ]),
-              Text(widget.username, style: const TextStyle(color: Colors.white54, fontSize: 13, fontFamily: 'Inter')),
-              if (widget.bio.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Text(widget.bio, maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white70, fontSize: 13, fontFamily: 'Inter')),
-              ],
-            ])),
+            Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                  Row(children: [
+                    Flexible(
+                        child: Text(widget.userName,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w800,
+                                fontFamily: 'Inter'),
+                            overflow: TextOverflow.ellipsis)),
+                    if (widget.isVerified) ...[
+                      const SizedBox(width: 4),
+                      Icon(Icons.verified_rounded,
+                          color: widget.accent, size: 16),
+                    ],
+                  ]),
+                  Text(widget.username,
+                      style: const TextStyle(
+                          color: Colors.white54,
+                          fontSize: 13,
+                          fontFamily: 'Inter')),
+                  if (widget.bio.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(widget.bio,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 13,
+                            fontFamily: 'Inter')),
+                  ],
+                ])),
             IconButton(
               onPressed: () => _showMore(),
-              icon: const Icon(Icons.more_horiz_rounded, color: Colors.white54, size: 22),
+              icon: const Icon(Icons.more_horiz_rounded,
+                  color: Colors.white54, size: 22),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
             ),
@@ -134,35 +170,73 @@ class _UserPreviewSheetState extends State<_UserPreviewSheet> {
 
           // Stats
           Row(children: [
-            _Stat(label: 'Posts',     value: _fmt(widget.postsCount), accent: widget.accent),
-            Container(width: 1, height: 32, color: Colors.white12, margin: const EdgeInsets.symmetric(horizontal: 4)),
-            _Stat(label: 'Followers', value: _fmt(widget.followers),  accent: widget.accent),
-            Container(width: 1, height: 32, color: Colors.white12, margin: const EdgeInsets.symmetric(horizontal: 4)),
-            _Stat(label: 'Following', value: _fmt(widget.following),  accent: widget.accent),
+            _Stat(
+                label: 'Posts',
+                value: _fmt(widget.postsCount),
+                accent: widget.accent),
+            Container(
+                width: 1,
+                height: 32,
+                color: Colors.white12,
+                margin: const EdgeInsets.symmetric(horizontal: 4)),
+            _Stat(
+                label: 'Followers',
+                value: _fmt(widget.followers),
+                accent: widget.accent),
+            Container(
+                width: 1,
+                height: 32,
+                color: Colors.white12,
+                margin: const EdgeInsets.symmetric(horizontal: 4)),
+            _Stat(
+                label: 'Following',
+                value: _fmt(widget.following),
+                accent: widget.accent),
           ]),
 
           const SizedBox(height: 20),
 
           // Buttons
           Row(children: [
-            Expanded(flex: 2, child: _Btn(
-              label: _isFollowing ? 'Following' : 'Follow',
-              icon: _isFollowing ? Icons.check_rounded : Icons.person_add_rounded,
-              filled: !_isFollowing, accent: widget.accent,
-              onTap: () { HapticFeedback.selectionClick(); setState(() => _isFollowing = !_isFollowing); },
-            )),
+            Expanded(
+                flex: 2,
+                child: _Btn(
+                  label: _isFollowing ? 'Following' : 'Follow',
+                  icon: _isFollowing
+                      ? Icons.check_rounded
+                      : Icons.person_add_rounded,
+                  filled: !_isFollowing,
+                  accent: widget.accent,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _isFollowing = !_isFollowing);
+                  },
+                )),
             const SizedBox(width: 10),
-            Expanded(flex: 2, child: _Btn(
-              label: 'Message', icon: Icons.chat_bubble_outline_rounded,
-              filled: false, accent: widget.accent,
-              onTap: () { Navigator.pop(context); },
-            )),
+            Expanded(
+                flex: 2,
+                child: _Btn(
+                  label: 'Message',
+                  icon: Icons.chat_bubble_outline_rounded,
+                  filled: false,
+                  accent: widget.accent,
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                )),
             const SizedBox(width: 10),
-            Expanded(flex: 3, child: _Btn(
-              label: 'View Profile', icon: Icons.person_outline_rounded,
-              filled: false, accent: widget.accent,
-              onTap: () { Navigator.pop(context); widget.onViewProfile?.call(); },
-            )),
+            Expanded(
+                flex: 3,
+                child: _Btn(
+                  label: 'View Profile',
+                  icon: Icons.person_outline_rounded,
+                  filled: false,
+                  accent: widget.accent,
+                  onTap: () {
+                    Navigator.pop(context);
+                    widget.onViewProfile?.call();
+                  },
+                )),
           ]),
         ],
       ),
@@ -175,32 +249,60 @@ class _UserPreviewSheetState extends State<_UserPreviewSheet> {
       backgroundColor: Colors.transparent,
       builder: (_) => Container(
         decoration: const BoxDecoration(
-          color: AuroraColors.dark.surface,
+          color: Color(0xFF131922),
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
-        padding: EdgeInsets.fromLTRB(0, 14, 0, 16 + MediaQuery.of(context).padding.bottom),
+        padding: EdgeInsets.fromLTRB(
+            0, 14, 0, 16 + MediaQuery.of(context).padding.bottom),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(width: 40, height: 4, margin: const EdgeInsets.only(bottom: 16),
-            decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
-          ListTile(leading: const Icon(Icons.visibility_off_rounded, color: Colors.white70),
-            title: const Text('Hide content', style: TextStyle(color: Colors.white70, fontFamily: 'Inter')),
-            onTap: () { Navigator.pop(context); Navigator.pop(context); }),
-          ListTile(leading: const Icon(Icons.flag_outlined, color: Colors.orangeAccent),
-            title: const Text('Report', style: TextStyle(color: Colors.orangeAccent, fontFamily: 'Inter')),
-            onTap: () { Navigator.pop(context); Navigator.pop(context); }),
-          ListTile(leading: const Icon(Icons.block_rounded, color: Colors.redAccent),
-            title: const Text('Block', style: TextStyle(color: Colors.redAccent, fontFamily: 'Inter')),
-            onTap: () { Navigator.pop(context); Navigator.pop(context); }),
-          ListTile(leading: const Icon(Icons.close_rounded, color: Colors.white70),
-            title: const Text('Cancel', style: TextStyle(color: Colors.white70, fontFamily: 'Inter')),
-            onTap: () => Navigator.pop(context)),
+          Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 16),
+              decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(2))),
+          ListTile(
+              leading: const Icon(Icons.visibility_off_rounded,
+                  color: Colors.white70),
+              title: const Text('Hide content',
+                  style: TextStyle(color: Colors.white70, fontFamily: 'Inter')),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.pop(context);
+              }),
+          ListTile(
+              leading:
+                  const Icon(Icons.flag_outlined, color: Colors.orangeAccent),
+              title: const Text('Report',
+                  style: TextStyle(
+                      color: Colors.orangeAccent, fontFamily: 'Inter')),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.pop(context);
+              }),
+          ListTile(
+              leading: const Icon(Icons.block_rounded, color: Colors.redAccent),
+              title: const Text('Block',
+                  style:
+                      TextStyle(color: Colors.redAccent, fontFamily: 'Inter')),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.pop(context);
+              }),
+          ListTile(
+              leading: const Icon(Icons.close_rounded, color: Colors.white70),
+              title: const Text('Cancel',
+                  style: TextStyle(color: Colors.white70, fontFamily: 'Inter')),
+              onTap: () => Navigator.pop(context)),
         ]),
       ),
     );
   }
 
   Widget _placeholder() => Center(
-    child: Icon(Icons.person_rounded, color: widget.accent.withOpacity(0.6), size: 30));
+      child: Icon(Icons.person_rounded,
+          color: widget.accent.withOpacity(0.6), size: 30));
 }
 
 class _Stat extends StatelessWidget {
@@ -209,11 +311,19 @@ class _Stat extends StatelessWidget {
   const _Stat({required this.label, required this.value, required this.accent});
 
   @override
-  Widget build(BuildContext context) => Expanded(child: Column(children: [
-    Text(value, style: TextStyle(color: accent, fontSize: 18, fontWeight: FontWeight.w900, fontFamily: 'Inter')),
-    const SizedBox(height: 2),
-    Text(label, style: const TextStyle(color: Colors.white38, fontSize: 11, fontFamily: 'Inter')),
-  ]));
+  Widget build(BuildContext context) => Expanded(
+          child: Column(children: [
+        Text(value,
+            style: TextStyle(
+                color: accent,
+                fontSize: 18,
+                fontWeight: FontWeight.w900,
+                fontFamily: 'Inter')),
+        const SizedBox(height: 2),
+        Text(label,
+            style: const TextStyle(
+                color: Colors.white38, fontSize: 11, fontFamily: 'Inter')),
+      ]));
 }
 
 class _Btn extends StatelessWidget {
@@ -222,25 +332,34 @@ class _Btn extends StatelessWidget {
   final bool filled;
   final Color accent;
   final VoidCallback onTap;
-  const _Btn({required this.label, required this.icon, required this.filled, required this.accent, required this.onTap});
+  const _Btn(
+      {required this.label,
+      required this.icon,
+      required this.filled,
+      required this.accent,
+      required this.onTap});
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-    onTap: onTap,
-    child: AnimatedContainer(
-      duration: const Duration(milliseconds: 160),
-      padding: const EdgeInsets.symmetric(vertical: 11),
-      decoration: BoxDecoration(
-        color: filled ? accent : Colors.white10,
-        borderRadius: BorderRadius.circular(14),
-        border: filled ? null : Border.all(color: Colors.white24),
-      ),
-      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(icon, color: filled ? Colors.white : Colors.white70, size: 15),
-        const SizedBox(width: 5),
-        Text(label, style: TextStyle(color: filled ? Colors.white : Colors.white70,
-          fontSize: 12, fontWeight: FontWeight.w700, fontFamily: 'Inter')),
-      ]),
-    ),
-  );
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.symmetric(vertical: 11),
+          decoration: BoxDecoration(
+            color: filled ? accent : Colors.white10,
+            borderRadius: BorderRadius.circular(14),
+            border: filled ? null : Border.all(color: Colors.white24),
+          ),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(icon, color: filled ? Colors.white : Colors.white70, size: 15),
+            const SizedBox(width: 5),
+            Text(label,
+                style: TextStyle(
+                    color: filled ? Colors.white : Colors.white70,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    fontFamily: 'Inter')),
+          ]),
+        ),
+      );
 }

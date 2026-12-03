@@ -96,7 +96,8 @@ class _ShareSheetWidgetState extends State<_ShareSheetWidget>
   }
 
   void _copyLink() {
-    final link = widget.data.link ?? 'https://setrise.app/item/${widget.data.id}';
+    final link =
+        widget.data.link ?? 'https://setrise.app/item/${widget.data.id}';
     Clipboard.setData(ClipboardData(text: link));
     HapticFeedback.selectionClick();
     if (widget.data.onCopyLink != null) {
@@ -111,8 +112,9 @@ class _ShareSheetWidgetState extends State<_ShareSheetWidget>
       content: Row(children: [
         const Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
         const SizedBox(width: 10),
-        Expanded(child: Text(msg,
-            style: const TextStyle(fontWeight: FontWeight.w600))),
+        Expanded(
+            child:
+                Text(msg, style: const TextStyle(fontWeight: FontWeight.w600))),
       ]),
       backgroundColor: SharColors.surface,
       behavior: SnackBarBehavior.floating,
@@ -190,7 +192,8 @@ class _ShareSheetWidgetState extends State<_ShareSheetWidget>
               ),
             ),
             // مؤشر المشاركة (يظهر فوق الكل)
-            if (_isSharing || _isSuccess) _SharingOverlay(isSuccess: _isSuccess, scale: _scale),
+            if (_isSharing || _isSuccess)
+              _SharingOverlay(isSuccess: _isSuccess, scale: _scale),
           ]),
         );
       },
@@ -320,9 +323,7 @@ class _PreviewCard extends StatelessWidget {
               child: Text(
                 data.title.isNotEmpty ? data.title[0].toUpperCase() : '?',
                 style: TextStyle(
-                    color: accent,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 16),
+                    color: accent, fontWeight: FontWeight.w900, fontSize: 16),
               ),
             ),
             const SizedBox(width: 12),
@@ -341,9 +342,7 @@ class _PreviewCard extends StatelessWidget {
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 13,
-                            height: 1.5)),
+                            color: Colors.white70, fontSize: 13, height: 1.5)),
                   ],
                 ],
               ),
@@ -477,7 +476,8 @@ class _QuickUsersRow extends StatelessWidget {
                   onTap: () => onUserTap(user),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
                       color: isSelected
                           ? accent.withOpacity(0.15)
@@ -492,8 +492,8 @@ class _QuickUsersRow extends StatelessWidget {
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       CircleAvatar(
                         radius: 14,
-                        backgroundColor:
-                            user.color?.withOpacity(0.3) ?? accent.withOpacity(0.2),
+                        backgroundColor: user.color?.withOpacity(0.3) ??
+                            accent.withOpacity(0.2),
                         child: Text(
                           user.name[0].toUpperCase(),
                           style: TextStyle(
@@ -511,8 +511,8 @@ class _QuickUsersRow extends StatelessWidget {
                       if (isSelected)
                         Padding(
                           padding: const EdgeInsets.only(left: 4),
-                          child: Icon(Icons.send_rounded,
-                              size: 14, color: accent),
+                          child:
+                              Icon(Icons.send_rounded, size: 14, color: accent),
                         ),
                     ]),
                   ),
@@ -540,7 +540,8 @@ class _OptionsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final defaultOptions = <_OptionData>[
-      _OptionData(Icons.send_rounded, 'Send via Chat', 'Share directly to a friend',
+      _OptionData(
+          Icons.send_rounded, 'Send via Chat', 'Share directly to a friend',
           () {
         Navigator.pop(context);
         // يمكن فتح نافذة اختيار محادثة
@@ -549,20 +550,20 @@ class _OptionsList extends StatelessWidget {
           'Add to your saved items', () {
         Navigator.pop(context);
       }),
-      _OptionData(Icons.schedule_rounded, 'Schedule Post',
-          'Choose date and time', () {
+      _OptionData(
+          Icons.schedule_rounded, 'Schedule Post', 'Choose date and time', () {
         Navigator.pop(context);
       }),
       _OptionData(Icons.ios_share_rounded, 'More External Options',
           'WhatsApp, Twitter, etc.', onShareExternally),
-      _OptionData(Icons.copy_rounded, 'Copy Link', widget.data.link ?? '',
-          onCopyLink),
+      _OptionData(Icons.copy_rounded, 'Copy Link', '', onCopyLink),
     ];
 
     final allOptions = [
       ...defaultOptions,
       if (customOptions != null)
-        ...customOptions!.map((opt) => _OptionData(opt.icon, opt.label, '', opt.onTap, color: opt.color)),
+        ...customOptions!.map((opt) =>
+            _OptionData(opt.icon, opt.label, '', opt.onTap, color: opt.color)),
     ];
 
     return Column(
@@ -644,8 +645,7 @@ class _OptionTile extends StatelessWidget {
                   if (sub.isNotEmpty)
                     Text(sub,
                         style: const TextStyle(
-                            color: Colors.white38,
-                            fontSize: 11)),
+                            color: Colors.white38, fontSize: 11)),
                 ],
               ),
             ),
@@ -695,7 +695,8 @@ class _SharingOverlay extends StatelessWidget {
             child: isSuccess
                 ? ScaleTransition(
                     scale: scale,
-                    child: const Column(mainAxisSize: MainAxisSize.min, children: [
+                    child:
+                        const Column(mainAxisSize: MainAxisSize.min, children: [
                       Icon(Icons.check_circle_rounded,
                           color: SharColors.success, size: 64),
                       SizedBox(height: 12),
@@ -707,12 +708,11 @@ class _SharingOverlay extends StatelessWidget {
                     ]),
                   )
                 : const Column(mainAxisSize: MainAxisSize.min, children: [
-                    CircularProgressIndicator(color: Colors.white, strokeWidth: 3),
+                    CircularProgressIndicator(
+                        color: Colors.white, strokeWidth: 3),
                     SizedBox(height: 16),
                     Text('Sharing...',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 14)),
+                        style: TextStyle(color: Colors.white, fontSize: 14)),
                   ]),
           ),
         ),
