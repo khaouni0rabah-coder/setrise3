@@ -1,4 +1,4 @@
-/// Aurora UI v4.0 — Story Card (spec section 9.1).
+here/// Aurora UI v4.0 — Story Card (spec section 9.1).
 ///
 /// 104 x 150 (~9:16), radius 22px squircle, 3px gradient ring.
 /// Unviewed: primary -> secondary gradient at 135 degrees + a solid 4px
@@ -29,6 +29,7 @@ class AuroraStoryCard extends StatefulWidget {
     super.key,
     this.image,
     this.imageUrl,
+    this.placeholder,
     required this.name,
     this.isViewed = false,
     this.isLive = false,
@@ -37,14 +38,16 @@ class AuroraStoryCard extends StatefulWidget {
     this.contentColor,
     this.width = 104,
     this.height = 150,
-  }) : assert(image != null || imageUrl != null || isOwn,
-            'AuroraStoryCard needs an image, an imageUrl, or isOwn');
+  });
 
   /// Photo for the card. Takes precedence over [imageUrl].
   final ImageProvider? image;
 
   /// Convenience: network URL for the photo (used when [image] is null).
   final String? imageUrl;
+
+  /// Optional content shown when no image provider is available.
+  final Widget? placeholder;
 
   /// Name shown in the bottom pill.
   final String name;
@@ -125,12 +128,12 @@ class _AuroraStoryCardState extends State<AuroraStoryCard>
             colors: [colors.success, colors.info],
           )
         : widget.isViewed
-            ? null
-            : LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [colors.primary, colors.secondary],
-              );
+        ? null
+        : LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [colors.primary, colors.secondary],
+          );
 
     return GestureDetector(
       onTap: widget.onTap,
@@ -150,8 +153,9 @@ class _AuroraStoryCardState extends State<AuroraStoryCard>
               child: Padding(
                 padding: const EdgeInsets.all(3),
                 child: Material(
-                  shape:
-                      AuroraRadius.squircleBorder(AuroraRadius.radiusCard - 3),
+                  shape: AuroraRadius.squircleBorder(
+                    AuroraRadius.radiusCard - 3,
+                  ),
                   clipBehavior: Clip.antiAlias,
                   color: colors.surfaceVariant,
                   child: Stack(
@@ -167,17 +171,19 @@ class _AuroraStoryCardState extends State<AuroraStoryCard>
                           // 200ms linear, no movement (section 3.1).
                           frameBuilder:
                               (context, child, frame, wasSynchronouslyLoaded) {
-                            if (wasSynchronouslyLoaded) return child;
-                            return AnimatedOpacity(
-                              opacity: frame == null ? 0 : 1,
-                              duration: AuroraMotion.imageCrossfade,
-                              curve: Curves.linear,
-                              child: child,
-                            );
-                          },
+                                if (wasSynchronouslyLoaded) return child;
+                                return AnimatedOpacity(
+                                  opacity: frame == null ? 0 : 1,
+                                  duration: AuroraMotion.imageCrossfade,
+                                  curve: Curves.linear,
+                                  child: child,
+                                );
+                              },
                           errorBuilder: (context, error, stackTrace) =>
                               const AuroraBrokenImage(),
                         )
+                      else if (widget.placeholder != null)
+                        widget.placeholder!
                       else
                         const AuroraBrokenImage(),
                       // Bottom gradient over the image.
@@ -197,7 +203,8 @@ class _AuroraStoryCardState extends State<AuroraStoryCard>
                         bottom: 8,
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(
-                              AuroraRadius.radiusPill),
+                            AuroraRadius.radiusPill,
+                          ),
                           child: BackdropFilter(
                             // Small pills: 6px blur,
                             // rgba(background, 0.55) (section 6.6).
@@ -207,9 +214,12 @@ class _AuroraStoryCardState extends State<AuroraStoryCard>
                             ),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 9, vertical: 5),
+                                horizontal: 9,
+                                vertical: 5,
+                              ),
                               color: colors.background.withOpacity(
-                                  AuroraGlass.pillFillOpacity),
+                                AuroraGlass.pillFillOpacity,
+                              ),
                               child: Text(
                                 widget.name,
                                 style: AuroraTextStyles.overline.copyWith(
