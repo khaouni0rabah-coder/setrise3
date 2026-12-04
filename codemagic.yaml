@@ -24,6 +24,9 @@ workflows:
           printf 'flutter.sdk=%s\n' "$FLUTTER_SDK" > "$CM_BUILD_DIR/android/local.properties"
           echo "Using Flutter SDK at: $FLUTTER_SDK"
 
+      - name: Restore Android icons
+        script: bash tool/restore_android_binaries.sh
+
       - name: Resolve Flutter dependencies
         script: flutter pub get
 
