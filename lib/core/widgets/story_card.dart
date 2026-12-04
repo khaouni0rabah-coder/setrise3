@@ -1,4 +1,4 @@
-here/// Aurora UI v4.0 — Story Card (spec section 9.1).
+/// Aurora UI v4.0 — Story Card (spec section 9.1).
 ///
 /// 104 x 150 (~9:16), radius 22px squircle, 3px gradient ring.
 /// Unviewed: primary -> secondary gradient at 135 degrees + a solid 4px
