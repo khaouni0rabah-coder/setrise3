@@ -169,7 +169,7 @@ class _PostCardState extends State<PostCard>
         .onUpdate(widget.post.copyWith(isFollowing: !widget.post.isFollowing));
   }
 
-  // ── فتح التعليقات (مربوط بـ comment/) ──
+  // ── فتح التعليقات ──
   void _openComments() {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -183,7 +183,7 @@ class _PostCardState extends State<PostCard>
     );
   }
 
-  // ── فتح المشاركة (مربوط بـ shar/) ──
+  // ── فتح المشاركة ──
   void _sharePost() {
     ShareSheet.show(
       context,
@@ -197,7 +197,7 @@ class _PostCardState extends State<PostCard>
     );
   }
 
-  // ── فتح بطاقة المستخدم (مربوط بـ user/) ──
+  // ── فتح بطاقة المستخدم ──
   void _openUserPreview() {
     showUserPreviewSheet(
       context,
@@ -215,7 +215,7 @@ class _PostCardState extends State<PostCard>
     );
   }
 
-  // ── فتح الـ Info Sheet المطور ──
+  // ── فتح الـ Info Sheet ──
   void _showInfoSheet() {
     showModalBottomSheet(
       context: context,
@@ -243,6 +243,25 @@ class _PostCardState extends State<PostCard>
         accent: _accent,
       ),
     );
+  }
+
+  // ── Boost: مؤقتاً SnackBar (قابل للاستبدال بشاشة Boost الحقيقية لاحقاً) ──
+  void _onBoostTapped() {
+    HapticFeedback.selectionClick();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: const Text('Boost قريباً 🚀'),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 2),
+          backgroundColor: _accent.withOpacity(0.95),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+        ),
+      );
   }
 
   @override
@@ -386,6 +405,7 @@ class _PostCardState extends State<PostCard>
                   onComment: _openComments,
                   onShare: _sharePost,
                   onInfo: _showInfoSheet,
+                  onBoost: _onBoostTapped,
                 ),
               ),
               Positioned(
@@ -464,7 +484,7 @@ class _DynamicBackground extends StatelessWidget {
 }
 
 // ═══════════════════════════════════════════════
-// ACTION BAR (يمين الشاشة)
+// ACTION BAR
 // ═══════════════════════════════════════════════
 class _ActionBar extends StatelessWidget {
   final PostModel post;
@@ -473,6 +493,7 @@ class _ActionBar extends StatelessWidget {
   final VoidCallback onComment;
   final VoidCallback onShare;
   final VoidCallback onInfo;
+  final VoidCallback onBoost;
 
   const _ActionBar({
     required this.post,
@@ -481,6 +502,7 @@ class _ActionBar extends StatelessWidget {
     required this.onComment,
     required this.onShare,
     required this.onInfo,
+    required this.onBoost,
   });
 
   @override
@@ -510,7 +532,7 @@ class _ActionBar extends StatelessWidget {
           label: 'Boost',
           color: SetColors.neonGreen,
           glow: Colors.transparent,
-          onTap: () {},
+          onTap: onBoost, // ✅ مربوطة الآن
         ),
         const SizedBox(height: 6),
         _ActionBtn(
@@ -630,7 +652,7 @@ class _MusicDiskState extends State<_MusicDisk>
 }
 
 // ═══════════════════════════════════════════════
-// BOTTOM INFO (اسم + وصف + متابعة)
+// BOTTOM INFO
 // ═══════════════════════════════════════════════
 class _BottomInfo extends StatelessWidget {
   final PostModel post;
@@ -722,7 +744,7 @@ class _BottomInfo extends StatelessWidget {
 }
 
 // ═══════════════════════════════════════════════
-// INFO SHEET (الورقة الاحترافية المطوّرة)
+// INFO SHEET
 // ═══════════════════════════════════════════════
 class _InfoSheet extends StatelessWidget {
   final PostModel post;
@@ -760,7 +782,7 @@ class _InfoSheet extends StatelessWidget {
             filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
             child: Container(
               decoration: BoxDecoration(
-                color: Color(0xFF0B0F14).withOpacity(0.88),
+                color: const Color(0xFF0B0F14).withOpacity(0.88),
                 borderRadius:
                     const BorderRadius.vertical(top: Radius.circular(28)),
                 border: Border(
@@ -771,7 +793,6 @@ class _InfoSheet extends StatelessWidget {
                 controller: scrollController,
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
                 children: [
-                  // مقبض
                   Center(
                     child: Container(
                       width: 42,
@@ -783,8 +804,6 @@ class _InfoSheet extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
-
-                  // صورة + اسم + متابعة (الضغط يفتح User Preview)
                   Row(
                     children: [
                       GestureDetector(
@@ -857,9 +876,7 @@ class _InfoSheet extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 16),
-
-                  // Bio
-                  _SectionTitle(title: 'Bio'),
+                  const _SectionTitle(title: 'Bio'),
                   const SizedBox(height: 8),
                   _DarkCard(
                     child: Text(fullBio,
@@ -867,9 +884,7 @@ class _InfoSheet extends StatelessWidget {
                             color: Colors.white70, height: 1.55, fontSize: 13)),
                   ),
                   const SizedBox(height: 14),
-
-                  // Content Details
-                  _SectionTitle(title: 'Content Details'),
+                  const _SectionTitle(title: 'Content Details'),
                   const SizedBox(height: 8),
                   _DarkCard(
                     child: Column(
@@ -898,9 +913,7 @@ class _InfoSheet extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
-
-                  // Post Description
-                  _SectionTitle(title: 'Post Description'),
+                  const _SectionTitle(title: 'Post Description'),
                   const SizedBox(height: 8),
                   _DarkCard(
                     child: Text(post.title,
@@ -908,10 +921,8 @@ class _InfoSheet extends StatelessWidget {
                             color: Colors.white70, height: 1.55, fontSize: 13)),
                   ),
                   const SizedBox(height: 14),
-
-                  // Hashtags
                   if (post.hashtags != null) ...[
-                    _SectionTitle(title: 'Hashtags'),
+                    const _SectionTitle(title: 'Hashtags'),
                     const SizedBox(height: 8),
                     _DarkCard(
                       child: Text(post.hashtags!,
@@ -922,9 +933,7 @@ class _InfoSheet extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                   ],
-
-                  // Quick Stats
-                  _SectionTitle(title: 'Quick Stats'),
+                  const _SectionTitle(title: 'Quick Stats'),
                   const SizedBox(height: 8),
                   _DarkCard(
                     child: Row(
@@ -942,8 +951,6 @@ class _InfoSheet extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 20),
-
-                  // ── أزرار الإجراءات السريعة ──
                   Row(
                     children: [
                       Expanded(
@@ -975,11 +982,8 @@ class _InfoSheet extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 14),
-
-                  // زر Report (بأسلوب خفيف)
                   GestureDetector(
                     onTap: () {
-                      // يمكن استبداله بفتح شيت البلاغ
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Report submitted')),
                       );
@@ -1009,7 +1013,6 @@ class _InfoSheet extends StatelessWidget {
   }
 }
 
-// زر صغير داخل Info Sheet
 class _ActionSheetBtn extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -1048,7 +1051,7 @@ class _ActionSheetBtn extends StatelessWidget {
 }
 
 // ═══════════════════════════════════════════════
-// MESSAGE SHEET (رسالة سريعة)
+// MESSAGE SHEET
 // ═══════════════════════════════════════════════
 class _MessageSheet extends StatefulWidget {
   final PostModel post;
@@ -1088,7 +1091,7 @@ class _MessageSheetState extends State<_MessageSheet> {
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
             child: Container(
-              color: Color(0xFF0B0F14).withOpacity(0.9),
+              color: const Color(0xFF0B0F14).withOpacity(0.9),
               child: ListView(
                 controller: controller,
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
@@ -1106,11 +1109,10 @@ class _MessageSheetState extends State<_MessageSheet> {
                   const SizedBox(height: 14),
                   Row(
                     children: [
-                      CircleAvatar(
+                      const CircleAvatar(
                         radius: 20,
                         backgroundColor: Colors.white10,
-                        child: const Icon(Icons.person_rounded,
-                            color: Colors.white),
+                        child: Icon(Icons.person_rounded, color: Colors.white),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -1258,7 +1260,7 @@ class _MiniStat extends StatelessWidget {
 }
 
 // ═══════════════════════════════════════════════
-// STAR BURST (تأثير القلب النجمي)
+// STAR BURST
 // ═══════════════════════════════════════════════
 class _StarBurst extends StatelessWidget {
   final Color color;
@@ -1316,7 +1318,7 @@ class _StarBurstPainter extends CustomPainter {
 }
 
 // ═══════════════════════════════════════════════
-// NOISE PAINTER (تأثير الضوضاء)
+// NOISE PAINTER
 // ═══════════════════════════════════════════════
 class _NoisePainter extends CustomPainter {
   @override
