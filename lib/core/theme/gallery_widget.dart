@@ -91,8 +91,10 @@ class _AuroraGalleryState extends State<AuroraGallery> {
   late final PageController _controller;
   bool _ownsController = true;
   int _index = 0;
-  final TransformationController _zoomController =
-      TransformationController();
+  double? _firstImageAspectRatio;
+  ImageStream? _firstImageStream;
+  ImageStreamListener? _firstImageListener;
+  final TransformationController _zoomController = TransformationController();
 
   double get _maxHeight {
     if (widget.maxHeight != null) return widget.maxHeight!;
@@ -101,18 +103,73 @@ class _AuroraGalleryState extends State<AuroraGallery> {
   }
 
   bool get _useCounterPill =>
-      widget.context == AuroraGalleryContext.chat ||
-      widget.images.length > 6;
+      widget.context == AuroraGalleryContext.chat || widget.images.length > 6;
 
   @override
   void initState() {
     super.initState();
     _ownsController = widget.controller == null;
     _controller = widget.controller ?? PageController();
+    _listenToFirstImage();
+  }
+
+  @override
+  void didUpdateWidget(covariant AuroraGallery oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.images.isEmpty ||
+        widget.images.isEmpty ||
+        oldWidget.images.first != widget.images.first) {
+      _removeFirstImageListener();
+      _firstImageAspectRatio = null;
+      _listenToFirstImage();
+    }
+  }
+
+  void _listenToFirstImage() {
+    if (widget.images.isEmpty || widget.aspectRatio != null) return;
+    final stream = widget.images.first.resolve(ImageConfiguration.empty);
+    final listener = ImageStreamListener((info, synchronousCall) {
+      final image = info.image;
+      if (image.height == 0) return;
+      final ratio = image.width / image.height;
+      if (mounted && _firstImageAspectRatio != ratio) {
+        setState(() => _firstImageAspectRatio = ratio);
+      }
+    });
+    _firstImageStream = stream;
+    _firstImageListener = listener;
+    stream.addListener(listener);
+  }
+
+  void _removeFirstImageListener() {
+    final stream = _firstImageStream;
+    final listener = _firstImageListener;
+    if (stream != null && listener != null) {
+      stream.removeListener(listener);
+    }
+    _firstImageStream = null;
+    _firstImageListener = null;
+  }
+
+  void _toggleDoubleTapZoom(Size size) {
+    if (_zoomController.value.getMaxScaleOnAxis() > 1.01) {
+      _zoomController.value = Matrix4.identity();
+      return;
+    }
+    const scale = 2.0;
+    _zoomController.value = Matrix4.identity()
+      ..translateByDouble(
+        size.width * (1 - scale) / 2,
+        size.height * (1 - scale) / 2,
+        0,
+        1,
+      )
+      ..scaleByDouble(scale, scale, 1, 1);
   }
 
   @override
   void dispose() {
+    _removeFirstImageListener();
     if (_ownsController) _controller.dispose();
     _zoomController.dispose();
     super.dispose();
@@ -130,63 +187,71 @@ class _AuroraGalleryState extends State<AuroraGallery> {
     final gallery = ConstrainedBox(
       constraints: BoxConstraints(maxHeight: _maxHeight),
       child: AspectRatio(
-        aspectRatio: widget.aspectRatio ?? 1,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            PageView.builder(
-              controller: _controller,
-              physics: widget.physics ?? const AuroraBouncingScrollPhysics(),
-              onPageChanged: _onPageChanged,
-              itemCount: widget.images.length,
-              itemBuilder: (context, index) {
-                return InteractiveViewer(
-                  transformationController:
-                      index == _index ? _zoomController : null,
-                  minScale: 1,
-                  maxScale: 4,
-                  panEnabled: index == _index,
-                  scaleEnabled: index == _index,
-                  child: Image(
-                    image: widget.images[index],
-                    fit: BoxFit.cover,
-                    // Image placeholder -> loaded crossfade: 200ms linear.
-                    frameBuilder:
-                        (context, child, frame, wasSynchronouslyLoaded) {
-                      if (wasSynchronouslyLoaded) return child;
-                      return AnimatedOpacity(
-                        opacity: frame == null ? 0 : 1,
-                        duration: AuroraMotion.imageCrossfade,
-                        curve: Curves.linear,
-                        child: child,
-                      );
-                    },
-                    errorBuilder: (context, error, stackTrace) =>
-                        _brokenImage(context),
-                  ),
-                );
-              },
-            ),
-            if (widget.showIndicator && widget.images.length > 1)
-              _useCounterPill
-                  ? Positioned(
-                      top: 8,
-                      right: 8,
-                      child: _CounterPill(
-                        current: _index + 1,
-                        total: widget.images.length,
-                      ),
-                    )
-                  : Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 8,
-                      child: _DotRow(
-                        count: widget.images.length,
-                        current: _index,
+        aspectRatio: widget.aspectRatio ?? _firstImageAspectRatio ?? 1,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Stack(
+            fit: StackFit.expand,
+            children: [
+              PageView.builder(
+                controller: _controller,
+                physics: widget.physics ?? const AuroraBouncingScrollPhysics(),
+                onPageChanged: _onPageChanged,
+                itemCount: widget.images.length,
+                itemBuilder: (context, index) {
+                  return GestureDetector(
+                    onDoubleTap: () => _toggleDoubleTapZoom(
+                      Size(constraints.maxWidth, constraints.maxHeight),
+                    ),
+                    child: InteractiveViewer(
+                      transformationController: index == _index
+                          ? _zoomController
+                          : null,
+                      minScale: 1,
+                      maxScale: 4,
+                      panEnabled: index == _index,
+                      scaleEnabled: index == _index,
+                      child: Image(
+                        image: widget.images[index],
+                        fit: BoxFit.cover,
+                        // Image placeholder -> loaded crossfade: 200ms linear.
+                        frameBuilder:
+                            (context, child, frame, wasSynchronouslyLoaded) {
+                              if (wasSynchronouslyLoaded) return child;
+                              return AnimatedOpacity(
+                                opacity: frame == null ? 0 : 1,
+                                duration: AuroraMotion.imageCrossfade,
+                                curve: Curves.linear,
+                                child: child,
+                              );
+                            },
+                        errorBuilder: (context, error, stackTrace) =>
+                            _brokenImage(context),
                       ),
                     ),
-          ],
+                  );
+                },
+              ),
+              if (widget.showIndicator && widget.images.length > 1)
+                _useCounterPill
+                    ? Positioned(
+                        top: 8,
+                        right: 8,
+                        child: _CounterPill(
+                          current: _index + 1,
+                          total: widget.images.length,
+                        ),
+                      )
+                    : Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 8,
+                        child: _DotRow(
+                          count: widget.images.length,
+                          current: _index,
+                        ),
+                      ),
+            ],
+          ),
         ),
       ),
     );
@@ -299,12 +364,10 @@ class _CounterPill extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
           decoration: BoxDecoration(
-            color: Theme.of(context)
-                .colorScheme
-                .surface
-                .withOpacity(AuroraGlass.pillFillOpacity),
-            borderRadius:
-                BorderRadius.circular(AuroraRadius.radiusPill),
+            color: Theme.of(
+              context,
+            ).colorScheme.surface.withOpacity(AuroraGlass.pillFillOpacity),
+            borderRadius: BorderRadius.circular(AuroraRadius.radiusPill),
           ),
           child: Text(
             '$current / $total',
