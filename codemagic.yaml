@@ -32,4 +32,16 @@ workflows:
         script: flutter pub get
 
       - name: Generate Freezed, JSON, and Drift code
-        script: d
+        script: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Analyze Dart sources
+        script: flutter analyze --no-pub --no-fatal-warnings --no-fatal-infos
+
+      - name: Run Flutter tests
+        script: flutter test --no-pub
+
+      - name: Build installable Android APK
+        script: flutter build apk --release --no-pub
+
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
