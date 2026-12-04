@@ -1,107 +1,180 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
+import 'dart:ui' as ui;
+import 'package:setrise/core/theme/aurora.dart';
 
 class BottomNav extends StatelessWidget {
   final Function(int) onTap;
   final bool showAlertBadge;
+  final int selectedIndex;
 
-  const BottomNav({super.key, required this.onTap, this.showAlertBadge = false});
+  const BottomNav({
+    super.key,
+    required this.onTap,
+    this.showAlertBadge = false,
+    this.selectedIndex = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.black,
-        border: Border(top: BorderSide(color: Colors.white.withOpacity(0.07))),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              // 0: Home (SetRize)
-              _navItem(0, Icons.home_rounded, 'Home'),
-              // 1: Chat (الرسائل)
-              _navItem(1, Icons.chat_bubble_rounded, 'Chat'),
-              // 2: Create (+)
-              _createButton(),
-              // 3: Alerts
-              _navItem(3, Icons.notifications_rounded, 'Alerts', showBadge: showAlertBadge),
-              // 4: Profile
-              _navItem(4, Icons.person_rounded, 'Profile'),
-            ],
+    final colors = AuroraColors.ofContext(context);
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: BackdropFilter(
+            filter: ui.ImageFilter.blur(
+              sigmaX: AuroraGlass.navBlur,
+              sigmaY: AuroraGlass.navBlur,
+            ),
+            child: Container(
+              decoration: BoxDecoration(
+                color: colors.surface.withOpacity(AuroraGlass.navFillOpacity),
+                border: Border(
+                  top: BorderSide(color: colors.divider.withOpacity(0.60)),
+                ),
+              ),
+              child: SizedBox(
+                height: 56,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _navItem(
+                      context,
+                      0,
+                      Icons.home_outlined,
+                      Icons.home,
+                      'Home',
+                    ),
+                    _navItem(
+                      context,
+                      1,
+                      Icons.chat_bubble_outline,
+                      Icons.chat_bubble,
+                      'Chat',
+                    ),
+                    _createButton(context),
+                    _navItem(
+                      context,
+                      3,
+                      Icons.notifications_none,
+                      Icons.notifications,
+                      'Alerts',
+                      showBadge: showAlertBadge,
+                    ),
+                    _navItem(
+                      context,
+                      4,
+                      Icons.person_outline,
+                      Icons.person,
+                      'Profile',
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _navItem(int index, IconData icon, String label, {bool showBadge = false}) {
-    return GestureDetector(
-      onTap: () => onTap(index),
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Stack(
-            clipBehavior: Clip.none,
+  Widget _navItem(
+    BuildContext context,
+    int index,
+    IconData inactive,
+    IconData active,
+    String label, {
+    bool showBadge = false,
+  }) {
+    final selected = selectedIndex == index;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        onTap: () => onTap(index),
+        child: SizedBox(
+          width: 56,
+          height: 56,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: AppColors.grey2, size: 26),
-              if (showBadge)
-                Positioned(
-                  right: -2,
-                  top: -2,
-                  child: Container(
-                    width: 12,
-                    height: 12,
-                    decoration: const BoxDecoration(
-                      color: Colors.red,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Center(
-                      child: Text(
-                        '3',
-                        style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Icon(
+                    selected ? active : inactive,
+                    color: selected
+                        ? AuroraColors.ofContext(context).primary
+                        : AuroraColors.ofContext(context).textSecondary,
+                    size: AuroraIcons.navSize,
+                  ),
+                  if (showBadge)
+                    Positioned(
+                      right: -2,
+                      top: -2,
+                      child: Container(
+                        width: 12,
+                        height: 12,
+                        decoration: BoxDecoration(
+                          color: AuroraColors.ofContext(context).error,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Center(
+                          child: Text(
+                            '3',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 8,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                style: TextStyle(
+                  color: selected
+                      ? AuroraColors.ofContext(context).primary
+                      : AuroraColors.ofContext(context).textSecondary,
+                  fontSize: 10,
                 ),
+              ),
             ],
           ),
-          const SizedBox(height: 2),
-          Text(label, style: TextStyle(color: AppColors.grey2, fontSize: 10)),
-        ]),
+        ),
       ),
     );
   }
 
-  Widget _createButton() {
-    return GestureDetector(
-      onTap: () => onTap(2),
-      child: Container(
-        width: 52,
-        height: 34,
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.white.withOpacity(0.3),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: const Center(
-          child: Text(
-            '+',
-            style: TextStyle(
-              color: AppColors.black,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              height: 1.1,
+  Widget _createButton(BuildContext context) {
+    final colors = AuroraColors.ofContext(context);
+    return Semantics(
+      button: true,
+      label: 'Create',
+      child: InkWell(
+        onTap: () => onTap(2),
+        child: SizedBox(
+          width: 56,
+          height: 56,
+          child: Center(
+            child: Container(
+              width: 52,
+              height: 40,
+              decoration: BoxDecoration(
+                color: colors.primary,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Center(
+                child: Icon(Icons.add, color: colors.onPrimary, size: 24),
+              ),
             ),
           ),
         ),
