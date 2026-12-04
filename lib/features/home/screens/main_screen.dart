@@ -26,18 +26,17 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
-  
-  int _contentTab = 0;               // 0: SetRize, 1: News, 2: Chat, 3: Profile
+  int _contentTab = 0; // 0: SetRize, 1: News, 2: Chat, 3: Profile
   bool _panelOpen = false;
   late AnimationController _panelCtrl;
   late Animation<double> _panelAnim;
-  
+
   bool _isProcessing = false;
   DateTime _lastInteractionTime = DateTime.now();
   static const Duration _normalDuration = Duration(milliseconds: 260);
-  
+
   Brightness _statusBarBrightness = Brightness.light;
-  
+
   static const _tabLabels = ['SetRize', 'News', 'Chat', 'Profile'];
 
   final List<GlobalKey<NavigatorState>> _navigatorKeys = List.generate(
@@ -49,14 +48,14 @@ class _MainScreenState extends State<MainScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    
-    _panelCtrl = AnimationController(
-      vsync: this,
-      duration: _normalDuration,
+
+    _panelCtrl = AnimationController(vsync: this, duration: _normalDuration);
+    _panelAnim = CurvedAnimation(
+      parent: _panelCtrl,
+      curve: Curves.easeOutCubic,
     );
-    _panelAnim = CurvedAnimation(parent: _panelCtrl, curve: Curves.easeOutCubic);
     _panelCtrl.addListener(() => setState(() {}));
-    
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _updateStatusBar();
     });
@@ -76,8 +75,10 @@ class _MainScreenState extends State<MainScreen>
       SystemChrome.setSystemUIOverlayStyle(
         SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
-          statusBarIconBrightness: _panelOpen ? Brightness.light : Brightness.dark,
-          systemNavigationBarColor: Colors.black,
+          statusBarIconBrightness: _panelOpen
+              ? Brightness.light
+              : Brightness.dark,
+          systemNavigationBarColor: AuroraColors.ofContext(context).background,
           systemNavigationBarIconBrightness: Brightness.light,
         ),
       );
@@ -124,9 +125,7 @@ class _MainScreenState extends State<MainScreen>
     return Navigator(
       key: _navigatorKeys[index],
       onGenerateRoute: (settings) {
-        return MaterialPageRoute(
-          builder: (context) => _getPageByIndex(index),
-        );
+        return MaterialPageRoute(builder: (context) => _getPageByIndex(index));
       },
     );
   }
@@ -140,11 +139,16 @@ class _MainScreenState extends State<MainScreen>
 
   Widget _getPageByIndex(int index) {
     switch (index) {
-      case 0: return const SetScreen();
-      case 1: return const RizeFeedScreen();
-      case 2: return const InboxScreen();
-      case 3: return const ProfileScreen();
-      default: return const SetScreen();
+      case 0:
+        return const SetScreen();
+      case 1:
+        return const RizeFeedScreen();
+      case 2:
+        return const InboxScreen();
+      case 3:
+        return const ProfileScreen();
+      default:
+        return const SetScreen();
     }
   }
 
@@ -160,7 +164,7 @@ class _MainScreenState extends State<MainScreen>
   void _onNavTap(int i) {
     _safeRun(() async {
       _closePanel();
-      
+
       // 0: Home (SetRize)
       if (i == 0) {
         if (_contentTab == 0) {
@@ -172,7 +176,7 @@ class _MainScreenState extends State<MainScreen>
         }
         return;
       }
-      
+
       // 1: Chat (الرسائل)
       if (i == 1) {
         _selectTab(2);
@@ -187,9 +191,10 @@ class _MainScreenState extends State<MainScreen>
 
       // 3: Alerts
       if (i == 3) {
-        Navigator.of(context, rootNavigator: true).push(
-          CupertinoPageRoute(builder: (_) => const AlertsScreen()),
-        );
+        Navigator.of(
+          context,
+          rootNavigator: true,
+        ).push(CupertinoPageRoute(builder: (_) => const AlertsScreen()));
         return;
       }
 
@@ -218,13 +223,15 @@ class _MainScreenState extends State<MainScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AuroraColors.ofContext(context).surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => FilterSheet(onApply: () {
-        setState(() {});
-      }),
+      builder: (_) => FilterSheet(
+        onApply: () {
+          setState(() {});
+        },
+      ),
     );
   }
 
@@ -233,27 +240,42 @@ class _MainScreenState extends State<MainScreen>
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: _panelOpen ? Brightness.light : Brightness.dark,
-        systemNavigationBarColor: Colors.black,
+        statusBarIconBrightness: _panelOpen
+            ? Brightness.light
+            : Brightness.dark,
+        systemNavigationBarColor: AuroraColors.ofContext(context).background,
         systemNavigationBarIconBrightness: Brightness.light,
       ),
       child: WillPopScope(
         onWillPop: () async {
-          if (_panelOpen) { _closePanel(); return false; }
+          if (_panelOpen) {
+            _closePanel();
+            return false;
+          }
           final currentNavigator = _navigatorKeys[_contentTab].currentState;
           if (currentNavigator != null && currentNavigator.canPop()) {
             currentNavigator.pop();
             return false;
           }
-          if (_contentTab != 0) { _selectTab(0); return false; }
+          if (_contentTab != 0) {
+            _selectTab(0);
+            return false;
+          }
           final shouldExit = await showDialog<bool>(
             context: context,
             builder: (ctx) => CupertinoAlertDialog(
               title: const Text('خروج'),
               content: const Text('هل تريد الخروج من التطبيق؟'),
               actions: [
-                CupertinoDialogAction(child: const Text('لا'), onPressed: () => Navigator.pop(ctx, false)),
-                CupertinoDialogAction(isDestructiveAction: true, child: const Text('نعم'), onPressed: () => Navigator.pop(ctx, true)),
+                CupertinoDialogAction(
+                  child: const Text('لا'),
+                  onPressed: () => Navigator.pop(ctx, false),
+                ),
+                CupertinoDialogAction(
+                  isDestructiveAction: true,
+                  child: const Text('نعم'),
+                  onPressed: () => Navigator.pop(ctx, true),
+                ),
               ],
             ),
           );
@@ -263,55 +285,67 @@ class _MainScreenState extends State<MainScreen>
           backgroundColor: AppColors.background,
           extendBodyBehindAppBar: true,
           extendBody: true,
-          body: Stack(children: [
-            _buildContent(),
-            if (_panelAnim.value > 0)
-              Positioned.fill(
-                child: GestureDetector(
-                  onTap: _closePanel,
-                  child: BackdropFilter(
-                    filter: ui.ImageFilter.blur(
-                      sigmaX: 12.0 * _panelAnim.value,
-                      sigmaY: 12.0 * _panelAnim.value,
-                    ),
-                    child: Container(
-                      color: Colors.black.withOpacity(0.4 * _panelAnim.value),
+          body: Stack(
+            children: [
+              _buildContent(),
+              if (_panelAnim.value > 0)
+                Positioned.fill(
+                  child: GestureDetector(
+                    onTap: _closePanel,
+                    child: BackdropFilter(
+                      filter: ui.ImageFilter.blur(
+                        sigmaX: 12.0 * _panelAnim.value,
+                        sigmaY: 12.0 * _panelAnim.value,
+                      ),
+                      child: Container(
+                        color: Colors.black.withOpacity(0.4 * _panelAnim.value),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            Positioned(
-              top: -340 + (340 * _panelAnim.value),
-              left: 0, right: 0,
-              child: GestureDetector(
-                onVerticalDragUpdate: (details) {
-                  if (details.primaryDelta! > 15) _closePanel();
-                },
-                child: PullDownPanel(
-                  labels: _tabLabels,
-                  activeTab: _contentTab,
-                  onTabSelect: (i) { _selectTab(i); _closePanel(); },
+              Positioned(
+                top: -340 + (340 * _panelAnim.value),
+                left: 0,
+                right: 0,
+                child: GestureDetector(
+                  onVerticalDragUpdate: (details) {
+                    if (details.primaryDelta! > 15) _closePanel();
+                  },
+                  child: PullDownPanel(
+                    labels: _tabLabels,
+                    activeTab: _contentTab,
+                    onTabSelect: (i) {
+                      _selectTab(i);
+                      _closePanel();
+                    },
+                  ),
                 ),
               ),
-            ),
-            SafeArea(
-              child: TopBar(
-                panelOpen: _panelOpen,
-                onSetRizeTap: _togglePanel,
-                onMenuTap: _showFilterSheet,
-                activeTabName: _tabLabels[_contentTab],
-                showSearchIcon: true,
-                onSearchTap: () {
-                  Navigator.of(context, rootNavigator: true).push(
-                    CupertinoPageRoute(builder: (_) => const SearchScreen()),
-                  );
-                },
+              SafeArea(
+                child: TopBar(
+                  panelOpen: _panelOpen,
+                  onSetRizeTap: _togglePanel,
+                  onMenuTap: _showFilterSheet,
+                  activeTabName: _tabLabels[_contentTab],
+                  showSearchIcon: true,
+                  onSearchTap: () {
+                    Navigator.of(context, rootNavigator: true).push(
+                      CupertinoPageRoute(builder: (_) => const SearchScreen()),
+                    );
+                  },
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
           bottomNavigationBar: BottomNav(
             onTap: _onNavTap,
             showAlertBadge: true,
+            selectedIndex: switch (_contentTab) {
+              1 => -1,
+              2 => 1,
+              3 => 4,
+              _ => 0,
+            },
           ),
         ),
       ),
