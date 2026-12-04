@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../home/screens/main_screen.dart';
 import '../screens/audio_screen.dart';
 import '../screens/auto_captions_screen.dart';
 import '../screens/camera_screen.dart';
@@ -17,9 +18,14 @@ import '../theme/studio_colors.dart';
 
 final studioRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    initialLocation: '/camera',
+    initialLocation: '/',
     debugLogDiagnostics: true,
     routes: [
+      GoRoute(
+        path: '/',
+        name: 'home',
+        builder: (context, state) => const MainScreen(),
+      ),
       GoRoute(
         path: '/camera',
         name: 'camera',
