@@ -13,6 +13,9 @@ import '../../profile/screens/profile_screen.dart';
 import '../../alerts/screens/alerts_screen.dart';
 import '../../search/screens/search_screen.dart';
 import '../../post/screens/create_hub_screen.dart';
+import '../../shop/screens/shop_home_screen.dart';
+import '../../live/screens/live_home_with_nav.dart';
+import '../../date/screens/date_home_screen.dart';
 import '../widgets/bottom_nav.dart';
 import '../widgets/top_bar.dart';
 import 'widgets/pull_down_panel.dart';
@@ -38,6 +41,15 @@ class _MainScreenState extends State<MainScreen>
   Brightness _statusBarBrightness = Brightness.light;
 
   static const _tabLabels = ['SetRize', 'News', 'Chat', 'Profile'];
+
+  /// صفحات إضافية تُفتح من لوحة SetRize ⌄
+  /// (Shop / Live / Date) — لا تُحسب ضمن _contentTab.
+  static const List<String> _extraLabels = ['Shop', 'Live', 'Date'];
+  static const List<Widget> _extraPages = [
+    ShopHomeScreen(),
+    LiveHomeWithNav(),
+    DateHomeScreen(),
+  ];
 
   final List<GlobalKey<NavigatorState>> _navigatorKeys = List.generate(
     4,
@@ -177,7 +189,7 @@ class _MainScreenState extends State<MainScreen>
         return;
       }
 
-      // 1: Chat (الرسائل)
+      // 1: Chat
       if (i == 1) {
         _selectTab(2);
         return;
@@ -232,6 +244,14 @@ class _MainScreenState extends State<MainScreen>
           setState(() {});
         },
       ),
+    );
+  }
+
+  void _openExtraPage(int extraIndex) {
+    if (extraIndex < 0 || extraIndex >= _extraPages.length) return;
+    HapticFeedback.selectionClick();
+    Navigator.of(context, rootNavigator: true).push(
+      CupertinoPageRoute(builder: (_) => _extraPages[extraIndex]),
     );
   }
 
@@ -312,11 +332,15 @@ class _MainScreenState extends State<MainScreen>
                     if (details.primaryDelta! > 15) _closePanel();
                   },
                   child: PullDownPanel(
-                    labels: _tabLabels,
+                    labels: [..._tabLabels, ..._extraLabels],
                     activeTab: _contentTab,
                     onTabSelect: (i) {
-                      _selectTab(i);
                       _closePanel();
+                      if (i < _tabLabels.length) {
+                        _selectTab(i);
+                        return;
+                      }
+                      _openExtraPage(i - _tabLabels.length);
                     },
                   ),
                 ),
