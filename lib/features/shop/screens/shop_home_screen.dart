@@ -17,6 +17,7 @@ import 'wishlist_screen.dart';
 import 'search_shop_screen.dart';
 import 'order_history_screen.dart';
 import 'category_screen.dart';
+import 'shop_all_screen.dart';
 
 class ShopHomeScreen extends StatefulWidget {
   const ShopHomeScreen({super.key});
@@ -34,12 +35,14 @@ class _ShopHomeScreenState extends State<ShopHomeScreen> {
   void initState() {
     super.initState();
     _shopCtrl.loadProducts();
+    _shopCtrl.addListener(_onChanged);
     _wishlist.addListener(_onChanged);
     _cart.addListener(_onChanged);
   }
 
   @override
   void dispose() {
+    _shopCtrl.removeListener(_onChanged);
     _wishlist.removeListener(_onChanged);
     _cart.removeListener(_onChanged);
     super.dispose();
@@ -67,6 +70,11 @@ class _ShopHomeScreenState extends State<ShopHomeScreen> {
                       color: ShopColors.text, fontSize: 24, fontWeight: FontWeight.w900,
                     )),
                     const Spacer(),
+                    IconButton(
+                      icon: const Icon(Icons.apps, color: ShopColors.text),
+                      onPressed: () => Navigator.push(context,
+                        MaterialPageRoute(builder: (_) => const ShopAllScreen())),
+                    ),
                     IconButton(
                       icon: const Icon(Icons.search, color: ShopColors.text),
                       onPressed: () => Navigator.push(context,
