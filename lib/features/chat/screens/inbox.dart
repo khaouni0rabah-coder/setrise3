@@ -8,6 +8,7 @@ import 'chat.dart';
 import 'archived.dart';
 import 'new_chat.dart';
 import 'search.dart';
+import 'chat_all_screen.dart';
 
 class InboxScreen extends StatefulWidget {
   const InboxScreen({super.key});
@@ -46,6 +47,10 @@ class _InboxScreenState extends State<InboxScreen> {
             ChatAppBar(
               title: 'Chats',
               actions: [
+                IconButton(
+                  icon: const Icon(Icons.apps, color: ChatColors.accent, size: 22),
+                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatAllScreen())),
+                ),
                 IconButton(
                   icon: const Icon(Icons.archive_outlined, color: ChatColors.accent, size: 22),
                   onPressed: _openArchived,
