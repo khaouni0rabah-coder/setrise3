@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import 'live_feed_screen.dart';
+import 'live_all_screen.dart';
 import 'game_live_screen.dart';
 import 'audio_rooms_feed_screen.dart';
 import 'following_streamers_screen.dart';
@@ -45,11 +46,11 @@ class _LiveMainTabScreenState extends State<LiveMainTabScreen> with SingleTicker
                   const Spacer(),
                   // زر البحث
                   GestureDetector(
-                    onTap: () {},
+                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LiveAllScreen())),
                     child: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(color: LiveColors.surface, shape: BoxShape.circle),
-                      child: const Icon(Icons.search, color: LiveColors.text, size: 22),
+                      child: const Icon(Icons.apps, color: LiveColors.text, size: 22),
                     ),
                   ),
                   const SizedBox(width: 8),
