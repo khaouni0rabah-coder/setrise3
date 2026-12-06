@@ -1,11 +1,40 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import '../controllers/xp_controller.dart';
+import '../widgets/xp_badge_card.dart';
 
-class XpBadgesScreen extends StatelessWidget {
+class XpBadgesScreen extends StatefulWidget {
   const XpBadgesScreen({super.key});
 
   @override
+  State<XpBadgesScreen> createState() => _XpBadgesScreenState();
+}
+
+class _XpBadgesScreenState extends State<XpBadgesScreen> {
+  final XpController _ctrl = XpController();
+  static const _all = ['🌟 مستكشف', '🔥 ناشط', '💬 متواصل', '📍 مغامر', '🎯 هادف', '🏆 بطل'];
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl.addListener(_onChanged);
+  }
+
+  void _onChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _ctrl.removeListener(_onChanged);
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final xp = _ctrl.xp;
+    final progress = (xp.currentXp / xp.xpToNextLevel).clamp(0.0, 1.0);
     return Scaffold(
       backgroundColor: MapColors.bg,
       body: SafeArea(
@@ -13,22 +42,24 @@ class XpBadgesScreen extends StatelessWidget {
           children: [
             _buildTopBar(context),
             const SizedBox(height: 20),
-            const Text('المستوى 5', style: TextStyle(color: MapColors.text, fontSize: 28, fontWeight: FontWeight.w900)),
-            const Text('1250 / 2500 XP', style: TextStyle(color: MapColors.text2)),
+            Text('المستوى ${xp.level}', style: const TextStyle(color: MapColors.text, fontSize: 28, fontWeight: FontWeight.w900)),
+            Text('${xp.currentXp} / ${xp.xpToNextLevel} XP', style: const TextStyle(color: MapColors.text2)),
             const SizedBox(height: 16),
-            LinearProgressIndicator(value: 0.5, color: MapColors.accent, backgroundColor: MapColors.surface),
-            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: LinearProgressIndicator(value: progress, color: MapColors.accent, backgroundColor: MapColors.surface),
+            ),
+            const SizedBox(height: 12),
+            TextButton.icon(
+              onPressed: () => _ctrl.addXp(50),
+              icon: const Icon(Icons.add, color: MapColors.accent),
+              label: const Text('+50 XP (تجريبي)', style: TextStyle(color: MapColors.accent)),
+            ),
             Expanded(
               child: GridView.count(
                 crossAxisCount: 3,
                 padding: const EdgeInsets.all(16),
-                children: ['🌟 مستكشف', '🔥 ناشط', '💬 متواصل', '📍 مغامر', '🎯 هادف', '🏆 بطل'].map((b) => Container(
-                  margin: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(color: MapColors.surface, borderRadius: BorderRadius.circular(14)),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Text(b, style: const TextStyle(fontSize: 12, color: MapColors.text)),
-                  ]),
-                )).toList(),
+                children: _all.map((b) => XpBadgeCard(badgeName: b, earned: xp.badges.contains(b))).toList(),
               ),
             ),
           ],

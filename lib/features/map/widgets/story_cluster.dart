@@ -5,7 +5,8 @@ import '../models/map_story_model.dart';
 class StoryCluster extends StatelessWidget {
   final List<MapStoryModel> stories;
   final MapStoryModel initialStory;
-  const StoryCluster({super.key, required this.stories, required this.initialStory});
+  final void Function(MapStoryModel story)? onStoryTap;
+  const StoryCluster({super.key, required this.stories, required this.initialStory, this.onStoryTap});
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +30,7 @@ class StoryCluster extends StatelessWidget {
               itemBuilder: (_, i) {
                 final story = stories[i];
                 return GestureDetector(
-                  onTap: () {},
+                  onTap: () => onStoryTap?.call(story),
                   child: Container(
                     width: 100, margin: const EdgeInsets.only(right: 10),
                     decoration: BoxDecoration(color: MapColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: story.isLive ? MapColors.red : MapColors.border)),

@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../models/event_model.dart';
+import '../widgets/event_rsvp_button.dart';
 
-class EventDetailScreen extends StatelessWidget {
+class EventDetailScreen extends StatefulWidget {
   final EventModel event;
   const EventDetailScreen({super.key, required this.event});
+
+  @override
+  State<EventDetailScreen> createState() => _EventDetailScreenState();
+}
+
+class _EventDetailScreenState extends State<EventDetailScreen> {
+  EventModel get event => widget.event;
+  bool _attending = false;
 
   @override
   Widget build(BuildContext context) {
@@ -26,12 +35,10 @@ class EventDetailScreen extends StatelessWidget {
               _infoRow('الحضور', '${event.attendeesCount}'),
               _infoRow('البداية', '${event.startTime.hour}:${event.startTime.minute}'),
               const Spacer(),
-              GestureDetector(
-                onTap: () {},
-                child: Container(
-                  width: double.infinity, height: 52,
-                  decoration: BoxDecoration(color: MapColors.blue, borderRadius: BorderRadius.circular(14)),
-                  child: const Center(child: Text('تأكيد الحضور', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
+              Center(
+                child: EventRsvpButton(
+                  isAttending: _attending,
+                  onToggle: () => setState(() => _attending = !_attending),
                 ),
               ),
             ],

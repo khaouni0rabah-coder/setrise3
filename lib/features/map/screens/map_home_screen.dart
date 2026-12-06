@@ -6,22 +6,32 @@ import '../models/hotspot_model.dart';
 import '../models/place_model.dart';
 import '../models/challenge_model.dart';
 import '../models/event_model.dart';
+import '../models/digital_soul_model.dart';
 import '../data/mock_map_stories.dart';
 import '../data/mock_hotspots.dart';
 import '../data/mock_places.dart';
 import '../data/mock_challenges.dart';
 import '../data/mock_events.dart';
 import '../data/mock_media_locations.dart';
+import '../data/mock_souls.dart';
+import '../data/mock_serendipity.dart';
 import '../widgets/map_marker.dart';
 import '../widgets/place_info_sheet.dart';
 import '../widgets/story_cluster.dart';
 import '../widgets/quick_filter_chips.dart';
 import '../widgets/live_pulse_marker.dart';
+import '../widgets/digital_soul_marker.dart';
+import '../widgets/hotspot_pulse.dart';
+import '../widgets/media_thumbnail.dart';
+import '../widgets/serendipity_card.dart';
 import '../controllers/map_controller.dart';
 import '../controllers/story_map_controller.dart';
 import '../controllers/challenge_controller.dart';
 import '../controllers/hotspot_controller.dart';
 import '../controllers/event_controller.dart';
+import '../services/location_service.dart';
+import 'serendipity_sheet.dart';
+import 'xp_badges_screen.dart';
 import 'story_viewer_screen.dart';
 import 'challenge_detail_screen.dart';
 import 'event_detail_screen.dart';
@@ -48,6 +58,7 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
   final EventController _eventController = EventController();
 
   // Map
+  final LocationService _locationService = LocationService();
   GoogleMapController? _googleMapCtrl;
   Set<Marker> _markers = {};
 
@@ -82,12 +93,19 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
   Future<void> _loadAllData() async {
     setState(() => _isLoading = true);
 
-    // تحميل الستوريز النشطة فقط (أقل من 24 ساعة)
-    _stories = mockMapStories.where((s) => !s.isExpired).toList();
-    _hotspots = mockHotspots;
+    // التحميل عبر الـ controllers (خدمات وهمية)
+    await Future.wait([
+      _storyController.load(),
+      _challengeController.load(),
+      _hotspotController.load(),
+      _eventController.load(),
+    ]);
+    if (!mounted) return;
+    _stories = _storyController.stories;
+    _hotspots = _hotspotController.hotspots;
     _places = mockPlaces;
-    _challenges = mockChallenges.where((c) => c.isActive).toList();
-    _events = mockEvents;
+    _challenges = _challengeController.challenges.where((c) => c.isActive).toList();
+    _events = _eventController.events;
     _mediaLocations = mockMediaLocations;
 
     _buildAllMarkers();
@@ -172,6 +190,16 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
           _showEventDetail(event);
         }));
       }
+    }
+
+    // أرواح رقمية
+    for (final DigitalSoulModel soul in mockSouls) {
+      markers.add(Marker(
+        markerId: MarkerId('soul_${soul.userId}'),
+        position: LatLng(soul.lat, soul.lng),
+        icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueCyan),
+        infoWindow: InfoWindow(title: soul.name, snippet: soul.mood),
+      ));
     }
 
     setState(() => _markers = markers);
@@ -266,9 +294,118 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
   }
 
   void _goToCurrentLocation() async {
-    // محاكاة الانتقال لموقع المستخدم الحالي
+    final loc = await _locationService.getCurrentLocation();
     _googleMapCtrl?.animateCamera(
-      CameraUpdate.newLatLng(const LatLng(36.7538, 3.0588)),
+      CameraUpdate.newLatLng(LatLng(loc['lat']!, loc['lng']!)),
+    );
+  }
+
+  void _flyTo(double lat, double lng) {
+    _googleMapCtrl?.animateCamera(CameraUpdate.newLatLngZoom(LatLng(lat, lng), 16));
+  }
+
+  void _showSerendipityList() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: MapColors.bg,
+      builder: (ctx) => ListView(
+        padding: const EdgeInsets.all(16),
+        shrinkWrap: true,
+        children: [
+          const Text('لقاءات المصادفة ✨',
+              style: TextStyle(color: MapColors.text, fontSize: 18, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 12),
+          for (final m in mockSerendipity)
+            GestureDetector(
+              onTap: () {
+                Navigator.pop(ctx);
+                showModalBottomSheet(
+                  context: context,
+                  backgroundColor: Colors.transparent,
+                  builder: (_) => SerendipitySheet(match: m),
+                );
+              },
+              child: SerendipityCard(match: m),
+            ),
+        ],
+      ),
+    );
+  }
+
+  void _showStoryCluster() {
+    if (_stories.isEmpty) return;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => StoryCluster(
+        stories: _stories,
+        initialStory: _stories.first,
+        onStoryTap: (story) {
+          Navigator.pop(ctx);
+          _showStoryViewer(story);
+        },
+      ),
+    );
+  }
+
+  Widget _buildBottomStrip() {
+    return SizedBox(
+      height: 64,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        children: [
+          GestureDetector(
+            onTap: _showStoryCluster,
+            child: Container(
+              margin: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(color: MapColors.surface, borderRadius: BorderRadius.circular(12)),
+              child: Row(children: [
+                const LivePulseMarker(),
+                const SizedBox(width: 8),
+                Text('القصص (${_stories.length})', style: const TextStyle(color: MapColors.text, fontSize: 12)),
+              ]),
+            ),
+          ),
+          for (final h in _hotspots)
+            GestureDetector(
+              onTap: () => _flyTo(h.lat, h.lng),
+              child: Container(
+                margin: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(color: MapColors.surface, borderRadius: BorderRadius.circular(12)),
+                child: Row(children: [
+                  HotspotPulse(color: MapColors.orange),
+                  const SizedBox(width: 6),
+                  Text(h.name, style: const TextStyle(color: MapColors.text, fontSize: 12)),
+                ]),
+              ),
+            ),
+          for (final soul in mockSouls)
+            GestureDetector(
+              onTap: () => _flyTo(soul.lat, soul.lng),
+              child: Container(
+                margin: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(color: MapColors.surface, borderRadius: BorderRadius.circular(12)),
+                child: Row(children: [
+                  DigitalSoulMarker(name: soul.name, mood: soul.mood),
+                  const SizedBox(width: 6),
+                  Text(soul.name, style: const TextStyle(color: MapColors.text, fontSize: 12)),
+                ]),
+              ),
+            ),
+          for (final m in _mediaLocations)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: MediaThumbnail(
+                imageEmoji: '🎬',
+                onTap: () => _showMediaPlayer(m.mediaUrl, m.description),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
@@ -295,7 +432,8 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
             ),
             markers: _markers,
             onMapCreated: (ctrl) => _googleMapCtrl = ctrl,
-            myLocationEnabled: true,
+            myLocationEnabled: false,
+            onCameraMove: (pos) => _mapController.updateZoom(pos.zoom),
             zoomControlsEnabled: false,
             mapToolbarEnabled: false,
           ),
@@ -309,7 +447,6 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
                 children: [
-                  // عنوان
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
@@ -318,10 +455,7 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
                     ),
                     child: const Text(
                       'الخريطة',
-                      style: TextStyle(
-                        color: MapColors.text,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: TextStyle(color: MapColors.text, fontWeight: FontWeight.w800),
                     ),
                   ),
                   const Spacer(),
@@ -379,15 +513,25 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
             ),
           ),
 
+          // ══════════════════════ شريط سفلي ══════════════════════
+          Positioned(left: 0, right: 0, bottom: 24, child: _buildBottomStrip()),
+
           // ══════════════════════ أزرار جانبية ══════════════════════
           Positioned(
             right: 16,
-            bottom: 120,
+            bottom: 110,
             child: Column(
               children: [
                 _buildActionButton(Icons.my_location, _goToCurrentLocation),
                 const SizedBox(height: 8),
                 _buildActionButton(Icons.add_location, _createEvent),
+                const SizedBox(height: 8),
+                _buildActionButton(Icons.auto_awesome, _showSerendipityList),
+                const SizedBox(height: 8),
+                _buildActionButton(Icons.military_tech, () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const XpBadgesScreen()),
+                    )),
               ],
             ),
           ),
