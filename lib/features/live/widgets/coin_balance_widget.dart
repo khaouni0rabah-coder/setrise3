@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../controllers/coin_controller.dart';
 import '../data/mock_coins.dart';
+import '../screens/live_wallet_screen.dart';
 
 class CoinBalanceWidget extends StatelessWidget {
   final CoinController? controller;
@@ -10,7 +11,7 @@ class CoinBalanceWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => Navigator.pushNamed(context, '/live/wallet'),
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LiveWalletScreen(coinController: controller ?? CoinController()))),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(color: LiveColors.surface.withOpacity(0.8), borderRadius: BorderRadius.circular(20)),
