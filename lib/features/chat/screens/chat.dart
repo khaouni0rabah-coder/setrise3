@@ -12,6 +12,14 @@ import '../widgets/options_sheet.dart';
 import '../widgets/app_bar.dart';
 import 'call.dart';
 import 'profile.dart';
+import 'group_info.dart';
+import 'channel_info.dart';
+import 'starred_messages.dart';
+import 'schedule_message.dart';
+import 'disappearing_timer.dart';
+import 'wallpaper.dart';
+import 'export_chat.dart';
+import 'chat_settings.dart';
 
 class ChatScreen extends StatefulWidget {
   final Conversation conversation;
@@ -158,6 +166,61 @@ class _ChatScreenState extends State<ChatScreen> {
     if (idx != -1) setState(() => _msgs.removeAt(idx));
   }
 
+  void _snack(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  void _openInfo() {
+    final c = widget.conversation;
+    final Widget page = c.isGroup
+        ? GroupInfoScreen(conversation: c)
+        : c.isChannel
+            ? ChannelInfoScreen(conversation: c)
+            : ProfileScreen(user: c.user);
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+  }
+
+  void _toggleStar(Message m) {
+    final idx = _msgs.indexWhere((x) => x.id == m.id);
+    if (idx == -1) return;
+    setState(() => _msgs[idx] = _msgs[idx].copyWith(isStarred: !_msgs[idx].isStarred));
+  }
+
+  void _onMenu(String v) {
+    Widget? page;
+    switch (v) {
+      case 'info':
+        _openInfo();
+        return;
+      case 'starred':
+        page = StarredScreen(starred: _msgs.where((m) => m.isStarred).toList());
+        break;
+      case 'schedule':
+        page = ScheduleMessageScreen(
+          onScheduled: (dt, text) => _snack('تمت جدولة الرسالة'),
+        );
+        break;
+      case 'timer':
+        page = DisappearingTimerScreen(
+          onSet: (d) => _snack(d == null ? 'تم إيقاف الاختفاء' : 'تم ضبط المؤقت'),
+        );
+        break;
+      case 'wallpaper':
+        page = const WallpaperScreen();
+        break;
+      case 'export':
+        page = const ExportChatScreen();
+        break;
+      case 'settings':
+        page = const ChatSettingsScreen();
+        break;
+    }
+    if (page != null) {
+      final p = page;
+      Navigator.push(context, MaterialPageRoute(builder: (_) => p));
+    }
+  }
+
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
@@ -179,12 +242,7 @@ class _ChatScreenState extends State<ChatScreen> {
           children: [
             // ── شريط علوي مخصص (بدون AppBar) ──
             GestureDetector(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ProfileScreen(user: widget.conversation.user),
-                ),
-              ),
+              onTap: _openInfo,
               child: ChatAppBar(
                 title: widget.conversation.displayName,
                 subtitle: widget.conversation.user.lastSeenText,
@@ -213,6 +271,20 @@ class _ChatScreenState extends State<ChatScreen> {
                       ),
                     ),
                   ),
+                  PopupMenuButton<String>(
+                    icon: const Icon(Icons.more_vert, color: ChatColors.text),
+                    color: ChatColors.surface,
+                    onSelected: _onMenu,
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 'info', child: Text('معلومات')),
+                      PopupMenuItem(value: 'starred', child: Text('الرسائل المميزة')),
+                      PopupMenuItem(value: 'schedule', child: Text('جدولة رسالة')),
+                      PopupMenuItem(value: 'timer', child: Text('مؤقت الاختفاء')),
+                      PopupMenuItem(value: 'wallpaper', child: Text('الخلفية')),
+                      PopupMenuItem(value: 'export', child: Text('تصدير المحادثة')),
+                      PopupMenuItem(value: 'settings', child: Text('إعدادات')),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -232,11 +304,14 @@ class _ChatScreenState extends State<ChatScreen> {
                         message: m,
                         onReact: (e) => _react(m, e),
                         onReply: () => setState(() => _replyTo = m),
-                        onCopy: () {},
+                        onCopy: () {
+                          Clipboard.setData(ClipboardData(text: m.text ?? ''));
+                          _snack('تم النسخ');
+                        },
                         onDeleteForAll: () => _delete(m),
                         onDeleteForMe: () => _delete(m),
                         onEdit: () {},
-                        onPin: () {},
+                        onPin: () => _toggleStar(m),
                       ),
                       onReact: _react,
                     ),
