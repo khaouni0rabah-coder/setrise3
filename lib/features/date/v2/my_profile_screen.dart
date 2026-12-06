@@ -9,6 +9,7 @@ import '../core/date_store.dart';
 import 'edit_profile_screen.dart';
 import 'extras_screen.dart';
 import 'sheets.dart';
+import '../screens/date_all_screen.dart';
 
 class MyProfileScreen extends StatefulWidget {
   const MyProfileScreen({super.key});
@@ -135,6 +136,9 @@ class _MyProfileScreenState extends State<MyProfileScreen> {
             AvRow(icon: Icons.help_outline, label: 'الأسئلة اليومية',
               onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const ExtrasScreen(tab: 2)))),
+            AvRow(icon: Icons.apps, label: 'كل شاشات المواعدة',
+              onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const DateAllScreen()))),
           ]),
           AvSection(header: 'المظهر', rows: [
             AvRow(icon: Icons.dark_mode_outlined, label: 'الوضع',
