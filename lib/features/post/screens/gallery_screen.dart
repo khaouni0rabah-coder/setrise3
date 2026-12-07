@@ -4,7 +4,7 @@ import 'package:photo_manager/photo_manager.dart';
 import '../theme/app_colors.dart';
 import 'editor_screen.dart';
 
-/// معرض حقيقي (صور وفيديوهات الهاتف) مثل انستغرام وتيك توك.
+/// معرض حقيقي بتصميم انستغرام/تيك توك: معاينة كبيرة، تبويبات، ألبومات، تحميل متدرّج.
 class GalleryScreen extends StatefulWidget {
   final String? initialMusic;
   const GalleryScreen({super.key, this.initialMusic});
@@ -14,36 +14,104 @@ class GalleryScreen extends StatefulWidget {
 }
 
 class _GalleryScreenState extends State<GalleryScreen> {
+  static const int _pageSize = 60;
+
+  final ScrollController _scroll = ScrollController();
+  List<AssetPathEntity> _albums = [];
+  AssetPathEntity? _album;
   List<AssetEntity> _assets = [];
+  AssetEntity? _selected;
+
+  RequestType _type = RequestType.common;
+  int _page = 0;
   bool _loading = true;
+  bool _loadingMore = false;
+  bool _hasMore = true;
   bool _denied = false;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _scroll.addListener(_onScroll);
+    _init();
   }
 
-  Future<void> _load() async {
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Future<void> _init() async {
     try {
       final perm = await PhotoManager.requestPermissionExtend();
       if (!perm.hasAccess) {
         if (mounted) setState(() { _denied = true; _loading = false; });
         return;
       }
-      final albums = await PhotoManager.getAssetPathList(
-        onlyAll: true,
-        type: RequestType.common,
-      );
-      if (albums.isEmpty) {
-        if (mounted) setState(() => _loading = false);
-        return;
-      }
-      final items = await albums.first.getAssetListPaged(page: 0, size: 150);
-      if (mounted) setState(() { _assets = items; _loading = false; });
+      await _loadAlbums();
     } catch (_) {
       if (mounted) setState(() { _denied = true; _loading = false; });
     }
+  }
+
+  Future<void> _loadAlbums({String? keepAlbumId}) async {
+    setState(() => _loading = true);
+    final albums = await PhotoManager.getAssetPathList(type: _type);
+    AssetPathEntity? current;
+    if (albums.isNotEmpty) {
+      current = albums.firstWhere(
+        (a) => a.id == keepAlbumId,
+        orElse: () => albums.firstWhere((a) => a.isAll, orElse: () => albums.first),
+      );
+    }
+    _albums = albums;
+    _album = current;
+    await _loadFirstPage();
+  }
+
+  Future<void> _loadFirstPage() async {
+    if (_album == null) {
+      if (mounted) setState(() { _assets = []; _selected = null; _loading = false; });
+      return;
+    }
+    _page = 0;
+    _hasMore = true;
+    final items = await _album!.getAssetListPaged(page: 0, size: _pageSize);
+    if (!mounted) return;
+    setState(() {
+      _assets = items;
+      _selected = items.isNotEmpty ? items.first : null;
+      _hasMore = items.length == _pageSize;
+      _loading = false;
+    });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  void _onScroll() {
+    if (_scroll.position.pixels > _scroll.position.maxScrollExtent - 600) {
+      _loadMore();
+    }
+  }
+
+  Future<void> _loadMore() async {
+    if (_loadingMore || !_hasMore || _album == null) return;
+    _loadingMore = true;
+    final next = _page + 1;
+    final items = await _album!.getAssetListPaged(page: next, size: _pageSize);
+    if (!mounted) return;
+    setState(() {
+      _page = next;
+      _assets = [..._assets, ...items];
+      _hasMore = items.length == _pageSize;
+    });
+    _loadingMore = false;
+  }
+
+  void _setType(RequestType t) {
+    if (t == _type) return;
+    _type = t;
+    _loadAlbums(keepAlbumId: _album?.id);
   }
 
   String _fmt(int seconds) {
@@ -52,7 +120,47 @@ class _GalleryScreenState extends State<GalleryScreen> {
     return '$m:${s.toString().padLeft(2, '0')}';
   }
 
-  Future<void> _select(AssetEntity asset) async {
+  String _albumName(AssetPathEntity a) {
+    if (a.isAll) return 'الكل';
+    return a.name;
+  }
+
+  Future<void> _pickAlbum() async {
+    final chosen = await showModalBottomSheet<AssetPathEntity>(
+      context: context,
+      backgroundColor: PostColors.surface,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.6),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final a in _albums)
+                ListTile(
+                  leading: const Icon(Icons.photo_album_outlined, color: PostColors.accent),
+                  title: Text(_albumName(a), style: const TextStyle(color: PostColors.textPrimary)),
+                  trailing: FutureBuilder<int>(
+                    future: a.assetCountAsync,
+                    builder: (_, s) => Text('${s.data ?? ''}',
+                        style: const TextStyle(color: PostColors.textSecondary)),
+                  ),
+                  selected: a.id == _album?.id,
+                  onTap: () => Navigator.pop(ctx, a),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (chosen == null || chosen.id == _album?.id) return;
+    setState(() { _album = chosen; _loading = true; });
+    await _loadFirstPage();
+  }
+
+  Future<void> _next() async {
+    final asset = _selected;
+    if (asset == null) return;
     final file = await asset.file;
     if (file == null || !mounted) return;
     Navigator.pushReplacement(
@@ -74,42 +182,126 @@ class _GalleryScreenState extends State<GalleryScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: const Icon(Icons.close, color: PostColors.textPrimary, size: 28),
-                  ),
-                  const SizedBox(width: 12),
-                  const Text(
-                    'المعرض',
-                    style: TextStyle(color: PostColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800),
-                  ),
-                  const Spacer(),
-                  if (widget.initialMusic != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: PostColors.accent.withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Text('🎵 ${widget.initialMusic}',
-                          style: const TextStyle(color: PostColors.accent, fontSize: 12)),
-                    ),
-                ],
-              ),
-            ),
-            const Divider(color: PostColors.textSecondary, height: 1),
-            Expanded(child: _buildBody()),
+            _topBar(),
+            if (!_denied && _selected != null) _preview(),
+            if (!_denied) _tabs(),
+            Expanded(child: _body()),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildBody() {
+  Widget _topBar() => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Row(
+          children: [
+            GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: const Icon(Icons.close, color: PostColors.textPrimary, size: 28),
+            ),
+            const Spacer(),
+            GestureDetector(
+              onTap: _albums.isEmpty ? null : _pickAlbum,
+              child: Row(
+                children: [
+                  Text(
+                    _album == null ? 'المعرض' : _albumName(_album!),
+                    style: const TextStyle(
+                        color: PostColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w800),
+                  ),
+                  const Icon(Icons.keyboard_arrow_down, color: PostColors.textPrimary),
+                ],
+              ),
+            ),
+            const Spacer(),
+            GestureDetector(
+              onTap: _selected == null ? null : _next,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                decoration: BoxDecoration(
+                  color: _selected == null ? Colors.white24 : PostColors.accent,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Text('التالي',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _preview() {
+    final asset = _selected!;
+    return AspectRatio(
+      aspectRatio: 1.25,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Container(color: Colors.black),
+          FutureBuilder<Uint8List?>(
+            key: ValueKey(asset.id),
+            future: asset.thumbnailDataWithSize(const ThumbnailSize(900, 900)),
+            builder: (_, snap) {
+              final data = snap.data;
+              if (data == null) {
+                return const Center(child: CircularProgressIndicator(color: PostColors.accent));
+              }
+              return Image.memory(data, fit: BoxFit.contain, gaplessPlayback: true);
+            },
+          ),
+          if (asset.type == AssetType.video)
+            const Center(child: Icon(Icons.play_circle_fill, color: Colors.white70, size: 56)),
+          if (asset.type == AssetType.video)
+            Positioned(
+              bottom: 8,
+              right: 8,
+              child: _badge(_fmt(asset.duration)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _badge(String text) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(4)),
+        child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 10)),
+      );
+
+  Widget _tabs() {
+    Widget chip(String label, RequestType t) {
+      final on = _type == t;
+      return Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: ChoiceChip(
+          label: Text(label),
+          selected: on,
+          selectedColor: PostColors.accent,
+          backgroundColor: PostColors.surface,
+          labelStyle: TextStyle(color: on ? Colors.white : PostColors.textPrimary),
+          onSelected: (_) => _setType(t),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Row(
+        children: [
+          chip('الكل', RequestType.common),
+          chip('فيديو', RequestType.video),
+          chip('صور', RequestType.image),
+          const Spacer(),
+          if (widget.initialMusic != null)
+            Text('🎵 ${widget.initialMusic}',
+                style: const TextStyle(color: PostColors.accent, fontSize: 12)),
+        ],
+      ),
+    );
+  }
+
+  Widget _body() {
     if (_loading) {
       return const Center(child: CircularProgressIndicator(color: PostColors.accent));
     }
@@ -133,26 +325,28 @@ class _GalleryScreenState extends State<GalleryScreen> {
     }
     if (_assets.isEmpty) {
       return const Center(
-        child: Text('لا توجد صور أو فيديوهات', style: TextStyle(color: PostColors.textSecondary)),
+        child: Text('لا توجد عناصر', style: TextStyle(color: PostColors.textSecondary)),
       );
     }
     return GridView.builder(
+      controller: _scroll,
       padding: const EdgeInsets.all(2),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
+        crossAxisCount: 4,
         crossAxisSpacing: 2,
         mainAxisSpacing: 2,
       ),
       itemCount: _assets.length,
       itemBuilder: (context, index) {
         final asset = _assets[index];
+        final isSel = asset.id == _selected?.id;
         return GestureDetector(
-          onTap: () => _select(asset),
+          onTap: () => setState(() => _selected = asset),
           child: Stack(
             fit: StackFit.expand,
             children: [
               FutureBuilder<Uint8List?>(
-                future: asset.thumbnailDataWithSize(const ThumbnailSize(250, 250)),
+                future: asset.thumbnailDataWithSize(const ThumbnailSize(200, 200)),
                 builder: (_, snap) {
                   final data = snap.data;
                   if (data == null) return Container(color: PostColors.surface);
@@ -160,20 +354,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
                 },
               ),
               if (asset.type == AssetType.video)
-                Positioned(
-                  bottom: 6,
-                  right: 6,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(4)),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.play_arrow, color: Colors.white, size: 14),
-                        const SizedBox(width: 2),
-                        Text(_fmt(asset.duration), style: const TextStyle(color: Colors.white, fontSize: 10)),
-                      ],
-                    ),
+                Positioned(bottom: 4, right: 4, child: _badge(_fmt(asset.duration))),
+              if (isSel)
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    border: Border.all(color: PostColors.accent, width: 3),
                   ),
                 ),
             ],
