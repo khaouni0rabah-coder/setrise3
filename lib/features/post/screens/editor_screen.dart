@@ -6,7 +6,8 @@ import 'publish_screen.dart';
 class EditorScreen extends StatefulWidget {
   final String mediaPath;
   final bool isVideo;
-  const EditorScreen({super.key, required this.mediaPath, required this.isVideo});
+  final String? initialMusic;
+  const EditorScreen({super.key, required this.mediaPath, required this.isVideo, this.initialMusic});
 
   @override
   State<EditorScreen> createState() => _EditorScreenState();
@@ -15,7 +16,7 @@ class EditorScreen extends StatefulWidget {
 class _EditorScreenState extends State<EditorScreen> {
   int _selectedFilterIndex = 0;
   double _filterIntensity = 1.0;
-  String? _selectedMusicTrack;
+  late String? _selectedMusicTrack = widget.initialMusic;
   String? _taggedProduct;
   String? _selectedLocation;
   String? _mentionedUser;

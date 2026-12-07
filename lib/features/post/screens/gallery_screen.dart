@@ -1,26 +1,71 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:setrise/core/theme/aurora.dart';
+import 'package:photo_manager/photo_manager.dart';
 import '../theme/app_colors.dart';
 import 'editor_screen.dart';
 
-class GalleryScreen extends StatelessWidget {
-  const GalleryScreen({super.key});
+/// معرض حقيقي (صور وفيديوهات الهاتف) مثل انستغرام وتيك توك.
+class GalleryScreen extends StatefulWidget {
+  final String? initialMusic;
+  const GalleryScreen({super.key, this.initialMusic});
 
-  // ألوان وهمية لمحاكاة الصور
-  final List<Color> _mockMedia = const [
-    Color(0xFF1A2230),
-    Color(0xFF1A2230),
-    Color(0xFF1A2230),
-    Color(0xFF0B0F14),
-    Color(0xFF1A2230),
-    Color(0xFF1A2230),
-    Color(0xFF1A2230),
-    Color(0xFF1A2230),
-    Color(0xFF0B0F14),
-    Color(0xFF1A2230),
-    Color(0xFF1A2230),
-    Color(0xFF1A2230),
-  ];
+  @override
+  State<GalleryScreen> createState() => _GalleryScreenState();
+}
+
+class _GalleryScreenState extends State<GalleryScreen> {
+  List<AssetEntity> _assets = [];
+  bool _loading = true;
+  bool _denied = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final perm = await PhotoManager.requestPermissionExtend();
+      if (!perm.hasAccess) {
+        if (mounted) setState(() { _denied = true; _loading = false; });
+        return;
+      }
+      final albums = await PhotoManager.getAssetPathList(
+        onlyAll: true,
+        type: RequestType.common,
+      );
+      if (albums.isEmpty) {
+        if (mounted) setState(() => _loading = false);
+        return;
+      }
+      final items = await albums.first.getAssetListPaged(page: 0, size: 150);
+      if (mounted) setState(() { _assets = items; _loading = false; });
+    } catch (_) {
+      if (mounted) setState(() { _denied = true; _loading = false; });
+    }
+  }
+
+  String _fmt(int seconds) {
+    final m = seconds ~/ 60;
+    final s = seconds % 60;
+    return '$m:${s.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _select(AssetEntity asset) async {
+    final file = await asset.file;
+    if (file == null || !mounted) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EditorScreen(
+          mediaPath: file.path,
+          isVideo: asset.type == AssetType.video,
+          initialMusic: widget.initialMusic,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +74,6 @@ class GalleryScreen extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-            // Top Bar
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
@@ -40,96 +84,102 @@ class GalleryScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   const Text(
-                    'Gallery',
-                    style: TextStyle(
-                      color: PostColors.textPrimary,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    'المعرض',
+                    style: TextStyle(color: PostColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800),
                   ),
                   const Spacer(),
-                  // Camera quick access
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.pop(context); // العودة للهب لفتح الكاميرا
-                    },
-                    child: Container(
-                      width: 36,
-                      height: 36,
+                  if (widget.initialMusic != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: PostColors.accent.withOpacity(0.1),
-                        shape: BoxShape.circle,
+                        color: PostColors.accent.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(Icons.camera_alt, color: PostColors.accent, size: 18),
+                      child: Text('🎵 ${widget.initialMusic}',
+                          style: const TextStyle(color: PostColors.accent, fontSize: 12)),
                     ),
-                  ),
                 ],
               ),
             ),
-            const Divider(color: PostColors.textSecondary),
-            Expanded(
-              child: GridView.builder(
-                padding: const EdgeInsets.all(4),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  crossAxisSpacing: 4,
-                  mainAxisSpacing: 4,
-                ),
-                itemCount: _mockMedia.length,
-                itemBuilder: (context, index) {
-                  return GestureDetector(
-                    onTap: () {
-                      // الانتقال إلى المحرر مع الصورة/الفيديو المختار
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => EditorScreen(
-                            mediaPath: 'gallery_image_$index.jpg',
-                            isVideo: index % 3 == 0, // بعضها فيديو
-                          ),
-                        ),
-                      );
-                    },
-                    child: Container(
-                      color: _mockMedia[index],
-                      child: Stack(
-                        children: [
-                          Center(
-                            child: Icon(
-                              Icons.image,
-                              color: Colors.white.withOpacity(0.3),
-                              size: 32,
-                            ),
-                          ),
-                          if (index % 3 == 0)
-                            Positioned(
-                              bottom: 6,
-                              right: 6,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: Colors.black54,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: const Row(
-                                  children: [
-                                    Icon(Icons.play_arrow, color: Colors.white, size: 14),
-                                    SizedBox(width: 2),
-                                    Text('0:15', style: TextStyle(color: Colors.white, fontSize: 10)),
-                                  ],
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
+            const Divider(color: PostColors.textSecondary, height: 1),
+            Expanded(child: _buildBody()),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildBody() {
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator(color: PostColors.accent));
+    }
+    if (_denied) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.lock_outline, color: PostColors.textSecondary, size: 48),
+            const SizedBox(height: 12),
+            const Text('نحتاج إذن الوصول إلى الصور والفيديوهات',
+                style: TextStyle(color: PostColors.textPrimary)),
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: PhotoManager.openSetting,
+              child: const Text('فتح الإعدادات'),
+            ),
+          ],
+        ),
+      );
+    }
+    if (_assets.isEmpty) {
+      return const Center(
+        child: Text('لا توجد صور أو فيديوهات', style: TextStyle(color: PostColors.textSecondary)),
+      );
+    }
+    return GridView.builder(
+      padding: const EdgeInsets.all(2),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        crossAxisSpacing: 2,
+        mainAxisSpacing: 2,
+      ),
+      itemCount: _assets.length,
+      itemBuilder: (context, index) {
+        final asset = _assets[index];
+        return GestureDetector(
+          onTap: () => _select(asset),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              FutureBuilder<Uint8List?>(
+                future: asset.thumbnailDataWithSize(const ThumbnailSize(250, 250)),
+                builder: (_, snap) {
+                  final data = snap.data;
+                  if (data == null) return Container(color: PostColors.surface);
+                  return Image.memory(data, fit: BoxFit.cover, gaplessPlayback: true);
+                },
+              ),
+              if (asset.type == AssetType.video)
+                Positioned(
+                  bottom: 6,
+                  right: 6,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(4)),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.play_arrow, color: Colors.white, size: 14),
+                        const SizedBox(width: 2),
+                        Text(_fmt(asset.duration), style: const TextStyle(color: Colors.white, fontSize: 10)),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
