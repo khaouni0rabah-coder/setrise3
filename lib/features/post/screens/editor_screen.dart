@@ -1,4 +1,8 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:video_player/video_player.dart';
+import '../widgets/music_picker_sheet.dart';
 import '../theme/app_colors.dart';
 import '../data/filters_data.dart';
 import 'publish_screen.dart';
@@ -16,14 +20,71 @@ class EditorScreen extends StatefulWidget {
 class _EditorScreenState extends State<EditorScreen> {
   int _selectedFilterIndex = 0;
   double _filterIntensity = 1.0;
-  late String? _selectedMusicTrack = widget.initialMusic;
+  String? _selectedMusicTrack;
   String? _taggedProduct;
   String? _selectedLocation;
   String? _mentionedUser;
 
-  // الوظائف المستقبلية ستكون في services
+  VideoPlayerController? _video;
+  final AudioPlayer _audio = AudioPlayer();
+
+  // مقاطع تجريبية مجانية (SoundHelix) لتشغيل الموسيقى فعلياً
+  static const Map<String, String> _sampleUrls = {
+    'Epic Beat': 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+    'Chill Vibes': 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
+    'Trap Energy': 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3',
+    'Acoustic Mood': 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3',
+    'Original Sound': 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3',
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isVideo) {
+      final c = VideoPlayerController.file(File(widget.mediaPath));
+      _video = c;
+      c.initialize().then((_) {
+        c.setLooping(true);
+        c.play();
+        if (mounted) setState(() {});
+      }).catchError((_) {});
+    }
+    if (widget.initialMusic != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _applyMusic(widget.initialMusic!));
+    }
+  }
+
+  @override
+  void dispose() {
+    _video?.dispose();
+    _audio.dispose();
+    super.dispose();
+  }
+
+  Future<void> _applyMusic(String name) async {
+    setState(() => _selectedMusicTrack = name);
+    final url = _sampleUrls[name];
+    if (url == null) return;
+    try {
+      await _video?.setVolume(0);
+      await _audio.setUrl(url);
+      await _audio.setLoopMode(LoopMode.one);
+      await _audio.play();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذّر تشغيل الموسيقى (تحقق من الإنترنت)')),
+        );
+      }
+    }
+  }
+
   void _pickMusic() async {
-    // TODO: open music picker sheet and set _selectedMusicTrack
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (_) => MusicPickerSheet(onTrackSelected: _applyMusic),
+    );
   }
 
   void _pickProduct() async {
@@ -46,18 +107,48 @@ class _EditorScreenState extends State<EditorScreen> {
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // Media preview (placeholder)
-          Center(
-            child: Container(
-              color: Colors.white10,
+          // معاينة حقيقية للصورة / الفيديو
+          Positioned.fill(
+            child: widget.isVideo
+                ? (_video != null && _video!.value.isInitialized
+                    ? GestureDetector(
+                        onTap: () => setState(() {
+                          _video!.value.isPlaying ? _video!.pause() : _video!.play();
+                        }),
+                        child: FittedBox(
+                          fit: BoxFit.cover,
+                          clipBehavior: Clip.hardEdge,
+                          child: SizedBox(
+                            width: _video!.value.size.width,
+                            height: _video!.value.size.height,
+                            child: VideoPlayer(_video!),
+                          ),
+                        ),
+                      )
+                    : const Center(child: CircularProgressIndicator(color: Colors.white54)))
+                : Image.file(
+                    File(widget.mediaPath),
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const Center(
+                      child: Text('تعذّر عرض الصورة', style: TextStyle(color: Colors.white54)),
+                    ),
+                  ),
+          ),
+
+          // شارة الموسيقى المختارة
+          if (_selectedMusicTrack != null)
+            Positioned(
+              top: 70,
+              left: 0,
+              right: 0,
               child: Center(
-                child: Text(
-                  widget.isVideo ? 'Video Player' : 'Image Preview',
-                  style: const TextStyle(color: Colors.white54),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)),
+                  child: Text('🎵 $_selectedMusicTrack', style: const TextStyle(color: Colors.white, fontSize: 13)),
                 ),
               ),
             ),
-          ),
 
           // Top bar
           SafeArea(
