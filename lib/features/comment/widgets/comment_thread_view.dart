@@ -1,0 +1,565 @@
+import 'package:flutter/material.dart';
+
+import '../models/comment_thread_node.dart';
+
+typedef CommentThreadNodeCallback = void Function(CommentThreadNode node);
+typedef CommentThreadProfileCallback =
+    void Function(CommentThreadAuthor author);
+
+const double _commentThreadRailWidth = 48;
+
+/// Renders a comment tree with profile handles and L-shaped reply connectors.
+///
+/// This widget is presentation-only. Fetching, saving, liking, reporting,
+/// pagination and permissions remain in the feature controller/repository.
+class CommentThreadView extends StatelessWidget {
+  const CommentThreadView({
+    super.key,
+    required this.comments,
+    this.onLike,
+    this.onReply,
+    this.onOpenThread,
+    this.onOpenProfile,
+    this.onMore,
+    this.onLoadReplies,
+    this.initialRepliesToShow = 3,
+    this.emptyState,
+  }) : assert(initialRepliesToShow > 0);
+
+  final List<CommentThreadNode> comments;
+  final CommentThreadNodeCallback? onLike;
+  final CommentThreadNodeCallback? onReply;
+  final CommentThreadNodeCallback? onOpenThread;
+  final CommentThreadProfileCallback? onOpenProfile;
+  final CommentThreadNodeCallback? onMore;
+  final CommentThreadNodeCallback? onLoadReplies;
+  final int initialRepliesToShow;
+  final Widget? emptyState;
+
+  @override
+  Widget build(BuildContext context) {
+    if (comments.isEmpty) {
+      return emptyState ??
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 36, horizontal: 20),
+            child: Center(child: Text('No comments yet. Start the conversation.')),
+          );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var index = 0; index < comments.length; index++) ...[
+          _CommentThreadNodeTile(
+            node: comments[index],
+            isRoot: true,
+            isLast: true,
+            depth: 0,
+            initialRepliesToShow: initialRepliesToShow,
+            onLike: onLike,
+            onReply: onReply,
+            onOpenThread: onOpenThread,
+            onOpenProfile: onOpenProfile,
+            onMore: onMore,
+            onLoadReplies: onLoadReplies,
+          ),
+          if (index != comments.length - 1)
+            const SizedBox(height: 16),
+        ],
+      ],
+    );
+  }
+}
+
+class _CommentThreadNodeTile extends StatefulWidget {
+  const _CommentThreadNodeTile({
+    required this.node,
+    required this.isRoot,
+    required this.isLast,
+    required this.depth,
+    required this.initialRepliesToShow,
+    required this.onLike,
+    required this.onReply,
+    required this.onOpenThread,
+    required this.onOpenProfile,
+    required this.onMore,
+    required this.onLoadReplies,
+  });
+
+  final CommentThreadNode node;
+  final bool isRoot;
+  final bool isLast;
+  final int depth;
+  final int initialRepliesToShow;
+  final CommentThreadNodeCallback? onLike;
+  final CommentThreadNodeCallback? onReply;
+  final CommentThreadNodeCallback? onOpenThread;
+  final CommentThreadProfileCallback? onOpenProfile;
+  final CommentThreadNodeCallback? onMore;
+  final CommentThreadNodeCallback? onLoadReplies;
+
+  @override
+  State<_CommentThreadNodeTile> createState() =>
+      _CommentThreadNodeTileState();
+}
+
+class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
+  bool _showAllLoadedReplies = false;
+
+  static const double _replyAvatarSize = 36;
+  static const double _replyAvatarLeft = 6;
+  static const double _replyAvatarTop = 8;
+  static const double _connectorCenterY =
+      _replyAvatarTop + (_replyAvatarSize / 2);
+
+  @override
+  Widget build(BuildContext context) {
+    final node = widget.node;
+    final theme = Theme.of(context);
+
+    // IntrinsicHeight lets the connector painter span the whole reply subtree.
+    // Comment lists should still be paginated; do not mount an unlimited tree.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildLeading(context, theme),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 8, bottom: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildHeader(context, theme),
+                  if (node.replyToUsername != null &&
+                      node.replyToUsername!.trim().isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    _buildReplyContext(theme),
+                  ],
+                  if (node.isDeleted)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 7),
+                      child: Text(
+                        'This comment was deleted',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    )
+                  else if (node.text.trim().isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 7),
+                      child: Text(
+                        node.text,
+                        textAlign: TextAlign.start,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          height: 1.45,
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  if (!node.isDeleted) ...[
+                    const SizedBox(height: 7),
+                    _buildActions(theme),
+                  ],
+                  if (node.replies.isNotEmpty ||
+                      (node.effectiveReplyCount > 0 &&
+                          widget.onLoadReplies != null)) ...[
+                    const SizedBox(height: 5),
+                    // The 24px translation aligns this branch's vertical rail
+                    // with the centre of its parent's avatar.
+                    Transform.translate(
+                      offset: const Offset(-24, 0),
+                      child: _buildReplies(context),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLeading(BuildContext context, ThemeData theme) {
+    if (widget.isRoot) {
+      return SizedBox(
+        width: _commentThreadRailWidth,
+        child: Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: _buildAvatar(context, size: 40),
+          ),
+        ),
+      );
+    }
+
+    final connectorColor = theme.dividerColor.withOpacity(0.85);
+    return SizedBox(
+      width: _commentThreadRailWidth,
+      child: CustomPaint(
+        painter: _ReplyConnectorPainter(
+          color: connectorColor,
+          isLast: widget.isLast,
+          avatarCenterY: _connectorCenterY,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(
+            left: _replyAvatarLeft,
+            top: _replyAvatarTop,
+          ),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: _buildAvatar(context, size: _replyAvatarSize),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAvatar(BuildContext context, {required double size}) {
+    final author = widget.node.author;
+    final avatarUrl = author.avatarUrl?.trim();
+    final hasImage = avatarUrl != null && avatarUrl.isNotEmpty;
+    final fallback = author.displayName.trim().isNotEmpty
+        ? author.displayName.trim().characters.first.toUpperCase()
+        : '?';
+
+    Widget fallbackAvatar() {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        ),
+        child: Center(
+          child: Text(
+            fallback,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Semantics(
+      button: widget.onOpenProfile != null,
+      label: 'Open profile ${author.handle}',
+      child: Material(
+        color: Colors.transparent,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: widget.onOpenProfile == null
+              ? null
+              : () => widget.onOpenProfile!(author),
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: ClipOval(
+              child: hasImage
+                  ? Image.network(
+                      avatarUrl,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => fallbackAvatar(),
+                    )
+                  : fallbackAvatar(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, ThemeData theme) {
+    final author = widget.node.author;
+    final handle = author.handle;
+    final muted = theme.colorScheme.onSurfaceVariant;
+
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 6,
+      runSpacing: 2,
+      children: [
+        InkWell(
+          onTap: widget.onOpenProfile == null
+              ? null
+              : () => widget.onOpenProfile!(author),
+          borderRadius: BorderRadius.circular(4),
+          child: Text(
+            author.displayName,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+        ),
+        if (author.isVerified)
+          Icon(
+            Icons.verified_rounded,
+            size: 14,
+            color: theme.colorScheme.primary,
+            semanticLabel: 'Verified account',
+          ),
+        if (author.isContentOwner)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(5),
+            ),
+            child: Text(
+              'Author',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onPrimaryContainer,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        if (handle.isNotEmpty)
+          Text(
+            handle,
+            style: theme.textTheme.bodySmall?.copyWith(color: muted),
+          ),
+        Text('·', style: theme.textTheme.bodySmall?.copyWith(color: muted)),
+        Text(
+          _timeAgo(widget.node.createdAt),
+          style: theme.textTheme.bodySmall?.copyWith(color: muted),
+        ),
+        if (widget.node.isEdited)
+          Text(
+            'Edited',
+            style: theme.textTheme.labelSmall?.copyWith(color: muted),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildReplyContext(ThemeData theme) {
+    final handle = widget.node.replyToUsername!.trim();
+    final normalized = handle.startsWith('@') ? handle : '@$handle';
+    return Row(
+      children: [
+        Icon(
+          Icons.subdirectory_arrow_right_rounded,
+          size: 13,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(width: 4),
+        Text(
+          'Replying to $normalized',
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActions(ThemeData theme) {
+    final node = widget.node;
+    final secondary = theme.colorScheme.onSurfaceVariant;
+    return Wrap(
+      spacing: 16,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        _ThreadAction(
+          icon: node.isLiked ? Icons.favorite_rounded : Icons.favorite_border,
+          label: node.likeCount > 0 ? _formatCount(node.likeCount) : 'Like',
+          color: node.isLiked ? theme.colorScheme.error : secondary,
+          onTap: widget.onLike == null ? null : () => widget.onLike!(node),
+        ),
+        _ThreadAction(
+          icon: Icons.reply_rounded,
+          label: 'Reply',
+          color: secondary,
+          onTap: widget.onReply == null ? null : () => widget.onReply!(node),
+        ),
+        if (widget.onOpenThread != null && node.effectiveReplyCount > 0)
+          _ThreadAction(
+            icon: Icons.forum_outlined,
+            label: 'Thread',
+            color: secondary,
+            onTap: () => widget.onOpenThread!(node),
+          ),
+        if (widget.onMore != null)
+          _ThreadAction(
+            icon: Icons.more_horiz_rounded,
+            label: 'More',
+            color: secondary,
+            onTap: () => widget.onMore!(node),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildReplies(BuildContext context) {
+    final node = widget.node;
+    final replies = node.replies;
+    final visibleCount = _showAllLoadedReplies
+        ? replies.length
+        : (replies.length < widget.initialRepliesToShow
+            ? replies.length
+            : widget.initialRepliesToShow);
+    final hasHiddenLoadedReplies = visibleCount < replies.length;
+    final hasUnloadedReplies = node.effectiveReplyCount > replies.length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var index = 0; index < visibleCount; index++)
+          _CommentThreadNodeTile(
+            key: ValueKey(replies[index].id),
+            node: replies[index],
+            isRoot: false,
+            isLast: index == replies.length - 1 && !hasUnloadedReplies,
+            depth: widget.depth + 1,
+            initialRepliesToShow: widget.initialRepliesToShow,
+            onLike: widget.onLike,
+            onReply: widget.onReply,
+            onOpenThread: widget.onOpenThread,
+            onOpenProfile: widget.onOpenProfile,
+            onMore: widget.onMore,
+            onLoadReplies: widget.onLoadReplies,
+          ),
+        if (hasHiddenLoadedReplies || hasUnloadedReplies)
+          Padding(
+            padding: const EdgeInsets.only(left: 48, top: 2, bottom: 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () {
+                  if (hasHiddenLoadedReplies) {
+                    setState(() => _showAllLoadedReplies = true);
+                  } else {
+                    widget.onLoadReplies?.call(node);
+                  }
+                },
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  visualDensity: VisualDensity.compact,
+                ),
+                child: Text(
+                  hasHiddenLoadedReplies
+                      ? 'View ${replies.length - visibleCount} more replies'
+                      : 'Load more replies',
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  String _timeAgo(DateTime date) {
+    final difference = DateTime.now().difference(date);
+    if (difference.isNegative || difference.inSeconds < 45) return 'now';
+    if (difference.inMinutes < 60) return '${difference.inMinutes}m';
+    if (difference.inHours < 24) return '${difference.inHours}h';
+    if (difference.inDays < 7) return '${difference.inDays}d';
+    if (difference.inDays < 365) return '${difference.inDays ~/ 7}w';
+    return '${difference.inDays ~/ 365}y';
+  }
+
+  String _formatCount(int count) {
+    if (count >= 1000000) return '${(count / 1000000).toStringAsFixed(1)}M';
+    if (count >= 1000) return '${(count / 1000).toStringAsFixed(1)}K';
+    return '$count';
+  }
+}
+
+class _ThreadAction extends StatelessWidget {
+  const _ThreadAction({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+        foregroundColor: color,
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        visualDensity: VisualDensity.compact,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15),
+          const SizedBox(width: 4),
+          Text(label, style: Theme.of(context).textTheme.labelMedium),
+        ],
+      ),
+    );
+  }
+}
+
+/// Paints the reply branch behind the avatar.
+///
+/// The vertical rail starts on the parent's avatar axis. The rounded elbow
+/// turns horizontally into the current reply avatar, forming the L-shaped
+/// visual link requested for each reply. Non-last siblings continue the rail
+/// downward so the group reads as one connected conversation tree.
+class _ReplyConnectorPainter extends CustomPainter {
+  const _ReplyConnectorPainter({
+    required this.color,
+    required this.isLast,
+    required this.avatarCenterY,
+  });
+
+  final Color color;
+  final bool isLast;
+  final double avatarCenterY;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.4
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    const railX = 1.0;
+    const elbowRadius = 6.0;
+    final elbowStartY = avatarCenterY - elbowRadius;
+
+    final vertical = Path()
+      ..moveTo(railX, 0)
+      ..lineTo(railX, isLast ? elbowStartY : size.height);
+    canvas.drawPath(vertical, paint);
+
+    final elbow = Path()
+      ..moveTo(railX, elbowStartY)
+      ..quadraticBezierTo(
+        railX,
+        avatarCenterY,
+        railX + elbowRadius,
+        avatarCenterY,
+      )
+      ..lineTo(_commentThreadRailWidth - 24, avatarCenterY);
+    canvas.drawPath(elbow, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ReplyConnectorPainter oldDelegate) {
+    return oldDelegate.color != color ||
+        oldDelegate.isLast != isLast ||
+        oldDelegate.avatarCenterY != avatarCenterY;
+  }
+}
