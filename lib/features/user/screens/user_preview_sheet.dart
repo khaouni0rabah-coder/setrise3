@@ -1,6 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:setrise/core/theme/aurora.dart';
+import '../../profile/screens/profile_screen.dart';
+import '../../chat/screens/chat.dart' show ChatScreen;
+import '../../chat/models/models.dart' as cm;
+
+/// حالة العلاقات (متابعة / حظر / إخفاء / إبلاغ) محفوظة في الذاكرة طوال الجلسة.
+/// وهمية الآن، وتُستبدل بالخادم لاحقاً.
+class UserRelations {
+  UserRelations._();
+  static final Set<String> following = {};
+  static final Set<String> unfollowed = {};
+  static final Set<String> blocked = {};
+  static final Set<String> hidden = {};
+  static final Set<String> reported = {};
+
+  static bool isFollowing(String id, bool initial) =>
+      following.contains(id) || (initial && !unfollowed.contains(id));
+
+  static void setFollowing(String id, bool value) {
+    if (value) {
+      following.add(id);
+      unfollowed.remove(id);
+    } else {
+      following.remove(id);
+      unfollowed.add(id);
+    }
+  }
+}
 
 void showUserPreviewSheet(
   BuildContext context, {
@@ -75,7 +102,7 @@ class _UserPreviewSheetState extends State<_UserPreviewSheet>
   @override
   void initState() {
     super.initState();
-    _isFollowing = widget.isFollowing;
+    _isFollowing = UserRelations.isFollowing(widget.userId, widget.isFollowing);
     _followAnim = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 300));
     _followScale = Tween<double>(begin: 1.0, end: 1.2).animate(
@@ -102,10 +129,13 @@ class _UserPreviewSheetState extends State<_UserPreviewSheet>
     HapticFeedback.selectionClick();
     _followAnim.forward().then((_) => _followAnim.reverse());
     setState(() => _isFollowing = !_isFollowing);
-    if (!_isFollowing) {
-      // optional unfollow confirmation
-      // يمكن إظهار حوار هنا
-    }
+    UserRelations.setFollowing(widget.userId, _isFollowing);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      duration: const Duration(seconds: 1),
+      content: Text(_isFollowing
+          ? 'تمت متابعة ${widget.userName}'
+          : 'تم إلغاء متابعة ${widget.userName}'),
+    ));
   }
 
   @override
@@ -175,7 +205,9 @@ class _UserPreviewSheetState extends State<_UserPreviewSheet>
                       ],
                     ),
                     Text(
-                      widget.username,
+                      widget.username.isNotEmpty
+                          ? widget.username
+                          : '@${widget.userName}',
                       style: const TextStyle(
                           color: Colors.white54,
                           fontSize: 13,
@@ -261,9 +293,7 @@ class _UserPreviewSheetState extends State<_UserPreviewSheet>
                   icon: Icons.chat_bubble_outline_rounded,
                   filled: false,
                   accent: widget.accent,
-                  onTap: () {
-                    Navigator.pop(context);
-                  },
+                  onTap: _openChat,
                 ),
               ),
               const SizedBox(width: 10),
@@ -274,10 +304,7 @@ class _UserPreviewSheetState extends State<_UserPreviewSheet>
                   icon: Icons.person_outline_rounded,
                   filled: false,
                   accent: widget.accent,
-                  onTap: () {
-                    Navigator.pop(context);
-                    widget.onViewProfile?.call();
-                  },
+                  onTap: _openProfile,
                 ),
               ),
             ],
@@ -285,6 +312,96 @@ class _UserPreviewSheetState extends State<_UserPreviewSheet>
         ],
       ),
     );
+  }
+
+  void _openProfile() {
+    final nav = Navigator.of(context);
+    nav.pop();
+    widget.onViewProfile?.call();
+    nav.push(MaterialPageRoute(
+        builder: (_) => ProfileScreen(userId: widget.userId)));
+  }
+
+  void _openChat() {
+    final nav = Navigator.of(context);
+    final conv = cm.Conversation(
+      id: 'user_${widget.userId}',
+      user: cm.User(
+        id: widget.userId,
+        name: widget.userName,
+        username: widget.username.isNotEmpty
+            ? widget.username
+            : '@${widget.userName}',
+        avatar: '👤',
+        isVerified: widget.isVerified,
+      ),
+      type: cm.ConvType.friend,
+      updatedAt: DateTime.now(),
+    );
+    nav.pop();
+    nav.push(MaterialPageRoute(builder: (_) => ChatScreen(conversation: conv)));
+  }
+
+  void _closeAll(String message) {
+    final messenger = ScaffoldMessenger.of(context);
+    Navigator.pop(context); // قائمة المزيد
+    Navigator.pop(context); // نافذة المعاينة
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _confirmBlock() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF131922),
+        title: Text('حظر ${widget.userName}؟',
+            style: const TextStyle(color: Colors.white)),
+        content: const Text(
+            'لن يتمكن من التواصل معك أو رؤية منشوراتك، ولن ترى منشوراته.',
+            style: TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('إلغاء')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('حظر',
+                  style: TextStyle(color: Colors.redAccent))),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    UserRelations.blocked.add(widget.userId);
+    UserRelations.setFollowing(widget.userId, false);
+    _closeAll('تم حظر ${widget.userName}');
+  }
+
+  Future<void> _pickReportReason() async {
+    const reasons = [
+      'محتوى مسيء أو عنيف',
+      'احتيال أو انتحال',
+      'إزعاج أو رسائل مزعجة',
+      'محتوى غير لائق',
+      'سبب آخر',
+    ];
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        backgroundColor: const Color(0xFF131922),
+        title: const Text('سبب الإبلاغ',
+            style: TextStyle(color: Colors.white)),
+        children: [
+          for (final r in reasons)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, r),
+              child: Text(r, style: const TextStyle(color: Colors.white70)),
+            ),
+        ],
+      ),
+    );
+    if (reason == null || !mounted) return;
+    UserRelations.reported.add(widget.userId);
+    _closeAll('شكراً، تم إرسال بلاغك');
   }
 
   void _showMore() {
@@ -315,8 +432,8 @@ class _UserPreviewSheetState extends State<_UserPreviewSheet>
               title: const Text('Hide content',
                   style: TextStyle(color: Colors.white70, fontFamily: 'Inter')),
               onTap: () {
-                Navigator.pop(context);
-                Navigator.pop(context);
+                UserRelations.hidden.add(widget.userId);
+                _closeAll('تم إخفاء محتوى ${widget.userName}');
               },
             ),
             ListTile(
@@ -327,7 +444,7 @@ class _UserPreviewSheetState extends State<_UserPreviewSheet>
                       color: Colors.orangeAccent, fontFamily: 'Inter')),
               onTap: () {
                 Navigator.pop(context);
-                Navigator.pop(context);
+                _pickReportReason();
               },
             ),
             ListTile(
@@ -337,7 +454,7 @@ class _UserPreviewSheetState extends State<_UserPreviewSheet>
                       TextStyle(color: Colors.redAccent, fontFamily: 'Inter')),
               onTap: () {
                 Navigator.pop(context);
-                Navigator.pop(context);
+                _confirmBlock();
               },
             ),
             ListTile(
