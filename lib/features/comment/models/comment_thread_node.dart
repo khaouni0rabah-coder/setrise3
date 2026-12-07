@@ -43,6 +43,7 @@ class CommentThreadNode {
     int likeCount = 0,
     int replyCount = 0,
     bool isLiked = false,
+    bool isSaved = false,
     bool isEdited = false,
     bool isDeleted = false,
     String? replyToUsername,
@@ -56,6 +57,7 @@ class CommentThreadNode {
       likeCount: likeCount < 0 ? 0 : likeCount,
       replyCount: replyCount < 0 ? 0 : replyCount,
       isLiked: isLiked,
+      isSaved: isSaved,
       isEdited: isEdited,
       isDeleted: isDeleted,
       replyToUsername: replyToUsername,
@@ -71,6 +73,7 @@ class CommentThreadNode {
     required this.likeCount,
     required this.replyCount,
     required this.isLiked,
+    required this.isSaved,
     required this.isEdited,
     required this.isDeleted,
     required this.replyToUsername,
@@ -84,6 +87,7 @@ class CommentThreadNode {
   final int likeCount;
   final int replyCount;
   final bool isLiked;
+  final bool isSaved;
   final bool isEdited;
   final bool isDeleted;
   final String? replyToUsername;
@@ -100,6 +104,7 @@ class CommentThreadNode {
     int? likeCount,
     int? replyCount,
     bool? isLiked,
+    bool? isSaved,
     bool? isEdited,
     bool? isDeleted,
     String? replyToUsername,
@@ -113,6 +118,7 @@ class CommentThreadNode {
       likeCount: likeCount ?? this.likeCount,
       replyCount: replyCount ?? this.replyCount,
       isLiked: isLiked ?? this.isLiked,
+      isSaved: isSaved ?? this.isSaved,
       isEdited: isEdited ?? this.isEdited,
       isDeleted: isDeleted ?? this.isDeleted,
       replyToUsername: replyToUsername ?? this.replyToUsername,

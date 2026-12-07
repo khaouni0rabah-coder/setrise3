@@ -18,6 +18,7 @@ class CommentThreadController extends ChangeNotifier {
     required this.currentUserId,
     required this.currentUserName,
     required this.currentUsername,
+    this.currentUserAvatarUrl,
   });
 
   final CommentRepository repository;
@@ -25,6 +26,7 @@ class CommentThreadController extends ChangeNotifier {
   final String currentUserId;
   final String currentUserName;
   final String currentUsername;
+  final String? currentUserAvatarUrl;
 
   final List<CommentItem> _comments = [];
   final Map<String, List<CommentItem>> _replies = {};
@@ -47,6 +49,7 @@ class CommentThreadController extends ChangeNotifier {
   bool isLoadingMore = false;
   bool _disposed = false;
   int _loadGeneration = 0;
+  Future<void>? _initialLoadFuture;
 
   bool isLoadingReplies(String parentCommentId) =>
       _loadingReplies.contains(parentCommentId);
@@ -63,7 +66,35 @@ class CommentThreadController extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
-  Future<void> loadInitial() async {
+  /// Loads the first page, coalescing concurrent initial requests.
+  ///
+  /// The screen provider may start loading before a deep-link screen asks for
+  /// the same data. Sharing the in-flight future avoids a duplicate request
+  /// and prevents the second response from overwriting a cached deep-link path.
+  Future<void> loadInitial() {
+    if (_disposed) return Future<void>.value();
+    final pending = _initialLoadFuture;
+    if (pending != null) return pending;
+
+    final future = _performInitialLoad();
+    _initialLoadFuture = future;
+    return future.whenComplete(() {
+      if (identical(_initialLoadFuture, future)) {
+        _initialLoadFuture = null;
+      }
+    });
+  }
+
+  /// Ensures the first page is available without refetching an already loaded
+  /// target. It also waits for the provider's in-flight initial load.
+  Future<void> ensureInitialLoaded() {
+    if (status == CommentLoadStatus.loaded || status == CommentLoadStatus.empty) {
+      return Future<void>.value();
+    }
+    return loadInitial();
+  }
+
+  Future<void> _performInitialLoad() async {
     if (_disposed) return;
     final generation = ++_loadGeneration;
     // Any in-flight page request belongs to the previous load snapshot.
@@ -216,6 +247,7 @@ class CommentThreadController extends ChangeNotifier {
       authorName: currentUserName,
       username: currentUsername,
       text: text,
+      avatarUrl: currentUserAvatarUrl,
       attachments: attachments,
     );
 
@@ -242,6 +274,7 @@ class CommentThreadController extends ChangeNotifier {
       authorName: currentUserName,
       username: currentUsername,
       text: text,
+      avatarUrl: currentUserAvatarUrl,
       attachments: attachments,
     );
 
@@ -409,6 +442,36 @@ class CommentThreadController extends ChangeNotifier {
   }
 
   Future<int> fetchDiscussionCount() => repository.fetchDiscussionCount(target);
+
+  /// Finds an item in the root page or any currently loaded reply page.
+  /// This is intentionally a loaded-cache lookup; use [fetchComment] for a
+  /// repository lookup when opening a deep link to an unloaded comment.
+  CommentItem? findLoadedComment(String id) => _findLoaded(id);
+
+  /// Inserts a repository-fetched item into the corresponding local cache.
+  /// Used when opening a deep link to an item outside the currently loaded
+  /// root/reply page, so its actions can still update controller state.
+  void cacheFetchedComment(CommentItem item) {
+    if (_disposed || item.target != target) return;
+    if (item.parentId == null) {
+      final index = _comments.indexWhere((existing) => existing.id == item.id);
+      if (index < 0) {
+        _comments.add(item);
+      } else {
+        _comments[index] = item;
+      }
+    } else {
+      final current = List<CommentItem>.from(_replies[item.parentId] ?? const []);
+      final index = current.indexWhere((existing) => existing.id == item.id);
+      if (index < 0) {
+        current.add(item);
+      } else {
+        current[index] = item;
+      }
+      _replies[item.parentId!] = current;
+    }
+    _notify();
+  }
 
   CommentItem? _findLoaded(String id) {
     for (final item in _comments) {

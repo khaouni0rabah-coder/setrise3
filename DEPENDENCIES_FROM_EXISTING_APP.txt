@@ -1,0 +1,10 @@
+The new additions import these pre-existing SetRise main files; do not overwrite them:
+- lib/features/comment/models/comment_model.dart (used only by optional legacy CommentVM adapter)
+- lib/features/user/screens/user_preview_sheet.dart (used by CommentThreadScreen default profile preview)
+
+Existing app dependencies already required by current main:
+- flutter
+- flutter_riverpod
+- go_router is not imported by this additions pack; app route registration is performed in studio_router.dart.
+
+No modifications to existing files are included in this additions-only pack.

@@ -81,4 +81,44 @@ void main() {
     expect(find.text('Replying to @rabah8winner'), findsOneWidget);
     expect(find.text('Replying to @sara_creator'), findsOneWidget);
   });
+  testWidgets('horizontal swipes trigger the requested interaction callbacks',
+      (tester) async {
+    var swipedRight = 0;
+    var swipedLeft = 0;
+    final item = CommentThreadNode(
+      id: 'swipe-comment',
+      author: const CommentThreadAuthor(
+        id: 'user-swipe',
+        displayName: 'Swipe User',
+        username: 'swipe_user',
+      ),
+      text: 'Swipe this comment',
+      createdAt: DateTime(2026, 12, 8),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: CommentThreadView(
+              comments: [item],
+              onSwipeRight: (_) => swipedRight++,
+              onSwipeLeft: (_) => swipedLeft++,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.drag(find.text('Swipe this comment'), const Offset(110, 0));
+    await tester.pump();
+    expect(swipedRight, 1);
+    expect(swipedLeft, 0);
+
+    await tester.drag(find.text('Swipe this comment'), const Offset(-110, 0));
+    await tester.pump();
+    expect(swipedRight, 1);
+    expect(swipedLeft, 1);
+  });
+
 }

@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setrise/features/comment/controllers/comment_thread_controller.dart';
 import 'package:setrise/features/comment/data/in_memory_comment_repository.dart';
 import 'package:setrise/features/comment/domain/comment_engagement.dart';
+import 'package:setrise/features/comment/domain/comment_page.dart';
 import 'package:setrise/features/comment/domain/comment_target.dart';
 
 void main() {
@@ -130,4 +133,80 @@ void main() {
     rizeController.dispose();
     setController.dispose();
   });
+  test('caches a fetched deep-link comment so actions and replies update state', () async {
+    final controller = createController();
+    await controller.loadInitial();
+    final root = await repository.createComment(
+      target,
+      authorId: 'author',
+      authorName: 'Author',
+      username: '@author',
+      text: 'Root outside the currently loaded feed page',
+    );
+
+    controller.cacheFetchedComment(root);
+
+    expect(controller.findLoadedComment(root.id)?.id, root.id);
+    final reply = await controller.createReply(root.id, 'Reply on focused thread');
+    expect(controller.replies[root.id]!.single.id, reply.id);
+    expect(controller.findLoadedComment(reply.id)?.parentId, root.id);
+    controller.dispose();
+  });
+
+
+  test('coalesces a provider load with a concurrent deep-link ensure call', () async {
+    final blockingRepository = _BlockingCommentRepository();
+    final controller = CommentThreadController(
+      repository: blockingRepository,
+      target: target,
+      currentUserId: 'viewer-1',
+      currentUserName: 'Viewer',
+      currentUsername: '@viewer',
+    );
+
+    final firstLoad = controller.loadInitial();
+    final deepLinkEnsure = controller.ensureInitialLoaded();
+    expect(blockingRepository.fetchCount, 1);
+
+    blockingRepository.release.complete();
+    await Future.wait([firstLoad, deepLinkEnsure]);
+    expect(controller.status, CommentLoadStatus.empty);
+    controller.dispose();
+  });
+
+  test('uses the authenticated viewer avatar when creating comments', () async {
+    final controller = CommentThreadController(
+      repository: repository,
+      target: target,
+      currentUserId: 'viewer-1',
+      currentUserName: 'Viewer',
+      currentUsername: '@viewer',
+      currentUserAvatarUrl: 'https://cdn.setrise.app/avatars/viewer.png',
+    );
+    final created = await controller.createComment('Avatar identity');
+
+    expect(
+      created.avatarUrl,
+      'https://cdn.setrise.app/avatars/viewer.png',
+    );
+    controller.dispose();
+  });
+
+}
+
+
+class _BlockingCommentRepository extends InMemoryCommentRepository {
+  final Completer<void> release = Completer<void>();
+  int fetchCount = 0;
+
+  @override
+  Future<CommentPage> fetchComments(
+    CommentTarget target, {
+    String? cursor,
+    int limit = 20,
+  }) async {
+    fetchCount++;
+    await release.future;
+    return super.fetchComments(target, cursor: cursor, limit: limit);
+  }
 }

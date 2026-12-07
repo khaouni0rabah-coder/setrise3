@@ -21,6 +21,10 @@ class CommentThreadView extends StatelessWidget {
     this.onOpenThread,
     this.onOpenProfile,
     this.onMore,
+    this.onSave,
+    this.onShare,
+    this.onSwipeRight,
+    this.onSwipeLeft,
     this.onLoadReplies,
     this.initialRepliesToShow = 3,
     this.emptyState,
@@ -32,6 +36,10 @@ class CommentThreadView extends StatelessWidget {
   final CommentThreadNodeCallback? onOpenThread;
   final CommentThreadProfileCallback? onOpenProfile;
   final CommentThreadNodeCallback? onMore;
+  final CommentThreadNodeCallback? onSave;
+  final CommentThreadNodeCallback? onShare;
+  final CommentThreadNodeCallback? onSwipeRight;
+  final CommentThreadNodeCallback? onSwipeLeft;
   final CommentThreadNodeCallback? onLoadReplies;
   final int initialRepliesToShow;
   final Widget? emptyState;
@@ -53,14 +61,16 @@ class CommentThreadView extends StatelessWidget {
           _CommentThreadNodeTile(
             node: comments[index],
             isRoot: true,
-            isLast: true,
-            depth: 0,
             initialRepliesToShow: initialRepliesToShow,
             onLike: onLike,
             onReply: onReply,
             onOpenThread: onOpenThread,
             onOpenProfile: onOpenProfile,
             onMore: onMore,
+            onSave: onSave,
+            onShare: onShare,
+            onSwipeRight: onSwipeRight,
+            onSwipeLeft: onSwipeLeft,
             onLoadReplies: onLoadReplies,
           ),
           if (index != comments.length - 1)
@@ -75,27 +85,31 @@ class _CommentThreadNodeTile extends StatefulWidget {
   const _CommentThreadNodeTile({
     required this.node,
     required this.isRoot,
-    required this.isLast,
-    required this.depth,
     required this.initialRepliesToShow,
     required this.onLike,
     required this.onReply,
     required this.onOpenThread,
     required this.onOpenProfile,
     required this.onMore,
+    required this.onSave,
+    required this.onShare,
+    required this.onSwipeRight,
+    required this.onSwipeLeft,
     required this.onLoadReplies,
   });
 
   final CommentThreadNode node;
   final bool isRoot;
-  final bool isLast;
-  final int depth;
   final int initialRepliesToShow;
   final CommentThreadNodeCallback? onLike;
   final CommentThreadNodeCallback? onReply;
   final CommentThreadNodeCallback? onOpenThread;
   final CommentThreadProfileCallback? onOpenProfile;
   final CommentThreadNodeCallback? onMore;
+  final CommentThreadNodeCallback? onSave;
+  final CommentThreadNodeCallback? onShare;
+  final CommentThreadNodeCallback? onSwipeRight;
+  final CommentThreadNodeCallback? onSwipeLeft;
   final CommentThreadNodeCallback? onLoadReplies;
 
   @override
@@ -105,6 +119,7 @@ class _CommentThreadNodeTile extends StatefulWidget {
 
 class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
   bool _showAllLoadedReplies = false;
+  double _horizontalDragDelta = 0;
 
   static const double _replyAvatarSize = 36;
   static const double _replyAvatarLeft = 6;
@@ -119,7 +134,29 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
 
     // IntrinsicHeight lets the connector painter span the whole reply subtree.
     // Comment lists should still be paginated; do not mount an unlimited tree.
-    return IntrinsicHeight(
+    final canSwipe = widget.onSwipeRight != null || widget.onSwipeLeft != null;
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onHorizontalDragStart: canSwipe ? (_) => _horizontalDragDelta = 0 : null,
+      onHorizontalDragUpdate: canSwipe
+          ? (details) => _horizontalDragDelta += details.delta.dx
+          : null,
+      onHorizontalDragEnd: canSwipe
+          ? (details) {
+              final delta = _horizontalDragDelta;
+              _horizontalDragDelta = 0;
+              final velocity = details.primaryVelocity ?? 0;
+              final distance = delta.abs();
+              if (distance < 48 && velocity.abs() < 280) return;
+              final swipeRight = distance >= 48 ? delta > 0 : velocity > 0;
+              if (swipeRight) {
+                widget.onSwipeRight?.call(node);
+              } else {
+                widget.onSwipeLeft?.call(node);
+              }
+            }
+          : null,
+      child: IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -180,30 +217,43 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
           ),
         ],
       ),
+      ),
     );
   }
 
   Widget _buildLeading(BuildContext context, ThemeData theme) {
+    final connectorColor = theme.dividerColor.withOpacity(0.85);
     if (widget.isRoot) {
+      final hasReplies =
+          widget.node.effectiveReplyCount > 0 || widget.node.replies.isNotEmpty;
       return SizedBox(
         width: _commentThreadRailWidth,
-        child: Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: _buildAvatar(context, size: 40),
+        child: CustomPaint(
+          painter: hasReplies
+              ? _RootConnectorPainter(
+                  color: connectorColor,
+                  avatarCenterY: 28,
+                )
+              : null,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: _buildAvatar(context, size: 40),
+            ),
           ),
         ),
       );
     }
 
-    final connectorColor = theme.dividerColor.withOpacity(0.85);
+    final hasReplies =
+        widget.node.effectiveReplyCount > 0 || widget.node.replies.isNotEmpty;
     return SizedBox(
       width: _commentThreadRailWidth,
       child: CustomPaint(
         painter: _ReplyConnectorPainter(
           color: connectorColor,
-          isLast: widget.isLast,
+          hasReplies: hasReplies,
           avatarCenterY: _connectorCenterY,
         ),
         child: Padding(
@@ -225,7 +275,7 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
     final avatarUrl = author.avatarUrl?.trim();
     final hasImage = avatarUrl != null && avatarUrl.isNotEmpty;
     final fallback = author.displayName.trim().isNotEmpty
-        ? author.displayName.trim().characters.first.toUpperCase()
+        ? String.fromCharCode(author.displayName.trim().runes.first).toUpperCase()
         : '?';
 
     Widget fallbackAvatar() {
@@ -261,7 +311,7 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
             child: ClipOval(
               child: hasImage
                   ? Image.network(
-                      avatarUrl,
+                      avatarUrl!,
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => fallbackAvatar(),
                     )
@@ -378,10 +428,24 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
           color: secondary,
           onTap: widget.onReply == null ? null : () => widget.onReply!(node),
         ),
+        if (widget.onSave != null)
+          _ThreadAction(
+            icon: node.isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+            label: node.isSaved ? 'Saved' : 'Save',
+            color: node.isSaved ? theme.colorScheme.primary : secondary,
+            onTap: () => widget.onSave!(node),
+          ),
+        if (widget.onShare != null)
+          _ThreadAction(
+            icon: Icons.share_outlined,
+            label: 'Share',
+            color: secondary,
+            onTap: () => widget.onShare!(node),
+          ),
         if (widget.onOpenThread != null && node.effectiveReplyCount > 0)
           _ThreadAction(
             icon: Icons.forum_outlined,
-            label: 'Thread',
+            label: 'View ${node.effectiveReplyCount} replies',
             color: secondary,
             onTap: () => widget.onOpenThread!(node),
           ),
@@ -415,14 +479,16 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
             key: ValueKey(replies[index].id),
             node: replies[index],
             isRoot: false,
-            isLast: index == replies.length - 1 && !hasUnloadedReplies,
-            depth: widget.depth + 1,
             initialRepliesToShow: widget.initialRepliesToShow,
             onLike: widget.onLike,
             onReply: widget.onReply,
             onOpenThread: widget.onOpenThread,
             onOpenProfile: widget.onOpenProfile,
             onMore: widget.onMore,
+            onSave: widget.onSave,
+            onShare: widget.onShare,
+            onSwipeRight: widget.onSwipeRight,
+            onSwipeLeft: widget.onSwipeLeft,
             onLoadReplies: widget.onLoadReplies,
           ),
         if (hasHiddenLoadedReplies || hasUnloadedReplies)
@@ -509,21 +575,49 @@ class _ThreadAction extends StatelessWidget {
   }
 }
 
-/// Paints the reply branch behind the avatar.
-///
-/// The vertical rail starts on the parent's avatar axis. The rounded elbow
-/// turns horizontally into the current reply avatar, forming the L-shaped
-/// visual link requested for each reply. Non-last siblings continue the rail
-/// downward so the group reads as one connected conversation tree.
-class _ReplyConnectorPainter extends CustomPainter {
-  const _ReplyConnectorPainter({
+/// Draws the vertical spine that starts at the root comment's avatar and
+/// continues down through all reply branches.
+class _RootConnectorPainter extends CustomPainter {
+  const _RootConnectorPainter({
     required this.color,
-    required this.isLast,
     required this.avatarCenterY,
   });
 
   final Color color;
-  final bool isLast;
+  final double avatarCenterY;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.4
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(
+      Offset(size.width / 2, avatarCenterY),
+      Offset(size.width / 2, size.height),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _RootConnectorPainter oldDelegate) =>
+      oldDelegate.color != color ||
+      oldDelegate.avatarCenterY != avatarCenterY;
+}
+
+/// Paints an L-shaped branch from the parent's vertical spine into this
+/// reply's profile photo. If this reply has children, its own spine continues
+/// from the avatar centre to the bottom of the reply subtree.
+class _ReplyConnectorPainter extends CustomPainter {
+  const _ReplyConnectorPainter({
+    required this.color,
+    required this.hasReplies,
+    required this.avatarCenterY,
+  });
+
+  final Color color;
+  final bool hasReplies;
   final double avatarCenterY;
 
   @override
@@ -535,31 +629,36 @@ class _ReplyConnectorPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    const railX = 1.0;
+    const railX = 0.0;
     const elbowRadius = 6.0;
+    const avatarCenterX = _commentThreadRailWidth / 2;
     final elbowStartY = avatarCenterY - elbowRadius;
 
-    final vertical = Path()
+    final branch = Path()
       ..moveTo(railX, 0)
-      ..lineTo(railX, isLast ? elbowStartY : size.height);
-    canvas.drawPath(vertical, paint);
-
-    final elbow = Path()
-      ..moveTo(railX, elbowStartY)
+      ..lineTo(railX, elbowStartY)
       ..quadraticBezierTo(
         railX,
         avatarCenterY,
         railX + elbowRadius,
         avatarCenterY,
       )
-      ..lineTo(_commentThreadRailWidth - 24, avatarCenterY);
-    canvas.drawPath(elbow, paint);
+      ..lineTo(avatarCenterX, avatarCenterY);
+    canvas.drawPath(branch, paint);
+
+    if (hasReplies) {
+      canvas.drawLine(
+        Offset(avatarCenterX, avatarCenterY),
+        Offset(avatarCenterX, size.height),
+        paint,
+      );
+    }
   }
 
   @override
   bool shouldRepaint(covariant _ReplyConnectorPainter oldDelegate) {
     return oldDelegate.color != color ||
-        oldDelegate.isLast != isLast ||
+        oldDelegate.hasReplies != hasReplies ||
         oldDelegate.avatarCenterY != avatarCenterY;
   }
 }

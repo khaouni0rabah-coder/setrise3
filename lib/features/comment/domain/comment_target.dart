@@ -7,6 +7,8 @@ enum CommentTargetType {
   rizePost,
   newsPost,
   productDiscussion,
+  reel,
+  general,
 }
 
 class CommentTarget {

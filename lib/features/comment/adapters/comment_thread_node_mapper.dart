@@ -23,6 +23,7 @@ CommentThreadNode commentVmToThreadNode(
     likeCount: comment.likes,
     replyCount: comment.repliesCount,
     isLiked: comment.liked,
+    isSaved: comment.saved,
     isDeleted: comment.isDeleted,
     replyToUsername: replyToUsername,
     replies: comment.replies
