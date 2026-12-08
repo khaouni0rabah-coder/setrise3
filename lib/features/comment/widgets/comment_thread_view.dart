@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models/comment_thread_node.dart';
 
@@ -25,6 +26,7 @@ class CommentThreadView extends StatelessWidget {
     this.onShare,
     this.onSwipeRight,
     this.onSwipeLeft,
+    this.onLongPress,
     this.onLoadReplies,
     this.initialRepliesToShow = 3,
     this.emptyState,
@@ -40,6 +42,7 @@ class CommentThreadView extends StatelessWidget {
   final CommentThreadNodeCallback? onShare;
   final CommentThreadNodeCallback? onSwipeRight;
   final CommentThreadNodeCallback? onSwipeLeft;
+  final CommentThreadNodeCallback? onLongPress;
   final CommentThreadNodeCallback? onLoadReplies;
   final int initialRepliesToShow;
   final Widget? emptyState;
@@ -59,8 +62,10 @@ class CommentThreadView extends StatelessWidget {
       children: [
         for (var index = 0; index < comments.length; index++) ...[
           _CommentThreadNodeTile(
+            key: ValueKey(comments[index].id),
             node: comments[index],
             isRoot: true,
+            entranceIndex: index,
             initialRepliesToShow: initialRepliesToShow,
             onLike: onLike,
             onReply: onReply,
@@ -71,6 +76,7 @@ class CommentThreadView extends StatelessWidget {
             onShare: onShare,
             onSwipeRight: onSwipeRight,
             onSwipeLeft: onSwipeLeft,
+            onLongPress: onLongPress,
             onLoadReplies: onLoadReplies,
           ),
           if (index != comments.length - 1)
@@ -85,6 +91,7 @@ class _CommentThreadNodeTile extends StatefulWidget {
   const _CommentThreadNodeTile({
     required this.node,
     required this.isRoot,
+    required this.entranceIndex,
     required this.initialRepliesToShow,
     required this.onLike,
     required this.onReply,
@@ -95,11 +102,13 @@ class _CommentThreadNodeTile extends StatefulWidget {
     required this.onShare,
     required this.onSwipeRight,
     required this.onSwipeLeft,
+    required this.onLongPress,
     required this.onLoadReplies,
   });
 
   final CommentThreadNode node;
   final bool isRoot;
+  final int entranceIndex;
   final int initialRepliesToShow;
   final CommentThreadNodeCallback? onLike;
   final CommentThreadNodeCallback? onReply;
@@ -110,6 +119,7 @@ class _CommentThreadNodeTile extends StatefulWidget {
   final CommentThreadNodeCallback? onShare;
   final CommentThreadNodeCallback? onSwipeRight;
   final CommentThreadNodeCallback? onSwipeLeft;
+  final CommentThreadNodeCallback? onLongPress;
   final CommentThreadNodeCallback? onLoadReplies;
 
   @override
@@ -119,6 +129,9 @@ class _CommentThreadNodeTile extends StatefulWidget {
 
 class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
   bool _showAllLoadedReplies = false;
+  bool _isLongPressed = false;
+  bool _hasEntered = false;
+  bool _isHorizontalDragging = false;
   double _horizontalDragDelta = 0;
 
   static const double _replyAvatarSize = 36;
@@ -128,6 +141,17 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
       _replyAvatarTop + (_replyAvatarSize / 2);
 
   @override
+  void initState() {
+    super.initState();
+    final delay = Duration(
+      milliseconds: (widget.entranceIndex * 28).clamp(0, 168).toInt(),
+    );
+    Future<void>.delayed(delay, () {
+      if (mounted) setState(() => _hasEntered = true);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final node = widget.node;
     final theme = Theme.of(context);
@@ -135,18 +159,53 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
     // IntrinsicHeight lets the connector painter span the whole reply subtree.
     // Comment lists should still be paginated; do not mount an unlimited tree.
     final canSwipe = widget.onSwipeRight != null || widget.onSwipeLeft != null;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final dragProgress =
+        (_horizontalDragDelta / 76).clamp(-1.0, 1.0).toDouble();
+    final swipeColor = dragProgress >= 0
+        ? theme.colorScheme.error
+        : theme.colorScheme.primary;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    final entranceDuration = reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 240);
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
-      onHorizontalDragStart: canSwipe ? (_) => _horizontalDragDelta = 0 : null,
+      onLongPressStart: widget.onLongPress == null
+          ? null
+          : (_) {
+              HapticFeedback.selectionClick();
+              setState(() => _isLongPressed = true);
+            },
+      onLongPressEnd: widget.onLongPress == null
+          ? null
+          : (_) => setState(() => _isLongPressed = false),
+      onLongPress: widget.onLongPress == null
+          ? null
+          : () => widget.onLongPress!(node),
+      onHorizontalDragStart: canSwipe
+          ? (_) => setState(() {
+                _horizontalDragDelta = 0;
+                _isHorizontalDragging = true;
+              })
+          : null,
       onHorizontalDragUpdate: canSwipe
-          ? (details) => _horizontalDragDelta += details.delta.dx
+          ? (details) => setState(() {
+                _horizontalDragDelta =
+                    (_horizontalDragDelta + details.delta.dx)
+                        .clamp(-screenWidth * 0.22, screenWidth * 0.22)
+                        .toDouble();
+              })
           : null,
       onHorizontalDragEnd: canSwipe
           ? (details) {
               final delta = _horizontalDragDelta;
-              _horizontalDragDelta = 0;
               final velocity = details.primaryVelocity ?? 0;
               final distance = delta.abs();
+              setState(() {
+                _horizontalDragDelta = 0;
+                _isHorizontalDragging = false;
+              });
               if (distance < 48 && velocity.abs() < 280) return;
               final swipeRight = distance >= 48 ? delta > 0 : velocity > 0;
               if (swipeRight) {
@@ -156,67 +215,160 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
               }
             }
           : null,
-      child: IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      onHorizontalDragCancel: canSwipe
+          ? () => setState(() {
+                _horizontalDragDelta = 0;
+                _isHorizontalDragging = false;
+              })
+          : null,
+      child: Stack(
         children: [
-          _buildLeading(context, theme),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 8, bottom: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildHeader(context, theme),
-                  if (node.replyToUsername != null &&
-                      node.replyToUsername!.trim().isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    _buildReplyContext(theme),
-                  ],
-                  if (node.isDeleted)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 7),
-                      child: Text(
-                        'This comment was deleted',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
-                    )
-                  else if (node.text.trim().isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 7),
-                      child: Text(
-                        node.text,
-                        textAlign: TextAlign.start,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          height: 1.45,
-                          color: theme.colorScheme.onSurface,
-                        ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: swipeColor.withOpacity(dragProgress.abs() * 0.12),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Align(
+                alignment: dragProgress >= 0
+                    ? Alignment.centerLeft
+                    : Alignment.centerRight,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Opacity(
+                    opacity: dragProgress.abs(),
+                    child: Icon(
+                      dragProgress >= 0
+                          ? Icons.favorite_rounded
+                          : Icons.more_horiz_rounded,
+                      color: swipeColor,
+                      size: 22,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          AnimatedSlide(
+            offset: Offset(
+              screenWidth <= 0 ? 0 : _horizontalDragDelta / screenWidth,
+              0,
+            ),
+            duration: _isHorizontalDragging || reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 190),
+            curve: Curves.easeOutCubic,
+            child: AnimatedScale(
+              scale: _isLongPressed ? 1.018 : 1,
+              duration: reduceMotion
+                  ? Duration.zero
+                  : const Duration(milliseconds: 150),
+              curve: Curves.easeOutBack,
+              child: AnimatedContainer(
+                duration: reduceMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 150),
+                curve: Curves.easeOutCubic,
+                decoration: BoxDecoration(
+                  color: _isLongPressed
+                      ? theme.colorScheme.surfaceContainerHighest
+                          .withOpacity(0.48)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: _isLongPressed
+                      ? [
+                          BoxShadow(
+                            color: theme.colorScheme.primary.withOpacity(0.10),
+                            blurRadius: 18,
+                            spreadRadius: 1,
+                          ),
+                        ]
+                      : const [],
+                ),
+                child: AnimatedOpacity(
+                  opacity: _hasEntered || reduceMotion ? 1 : 0,
+                  duration: entranceDuration,
+                  curve: Curves.easeOutCubic,
+                  child: AnimatedSlide(
+                    offset: _hasEntered || reduceMotion
+                        ? Offset.zero
+                        : const Offset(0, 0.035),
+                    duration: entranceDuration,
+                    curve: Curves.easeOutCubic,
+                    child: IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildLeading(context, theme),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 8, bottom: 12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _buildHeader(context, theme),
+                                  if (node.replyToUsername != null &&
+                                      node.replyToUsername!.trim().isNotEmpty) ...[
+                                    const SizedBox(height: 4),
+                                    _buildReplyContext(theme),
+                                  ],
+                                  if (node.isDeleted)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 7),
+                                      child: Text(
+                                        'This comment was deleted',
+                                        style: theme.textTheme.bodyMedium?.copyWith(
+                                          color: theme.colorScheme.onSurfaceVariant,
+                                          fontStyle: FontStyle.italic,
+                                        ),
+                                      ),
+                                    )
+                                  else if (node.text.trim().isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 7),
+                                      child: Text(
+                                        node.text,
+                                        textAlign: TextAlign.start,
+                                        style: theme.textTheme.bodyMedium?.copyWith(
+                                          height: 1.45,
+                                          color: theme.colorScheme.onSurface,
+                                        ),
+                                      ),
+                                    ),
+                                  if (!node.isDeleted) ...[
+                                    const SizedBox(height: 7),
+                                    _buildActions(theme),
+                                  ],
+                                  if (node.replies.isNotEmpty ||
+                                      (node.effectiveReplyCount > 0 &&
+                                          widget.onLoadReplies != null)) ...[
+                                    const SizedBox(height: 5),
+                                    Transform.translate(
+                                      offset: const Offset(-24, 0),
+                                      child: AnimatedSize(
+                                        duration: reduceMotion
+                                            ? Duration.zero
+                                            : const Duration(milliseconds: 270),
+                                        curve: Curves.easeInOutCubic,
+                                        alignment: Alignment.topCenter,
+                                        clipBehavior: Clip.hardEdge,
+                                        child: _buildReplies(context),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  if (!node.isDeleted) ...[
-                    const SizedBox(height: 7),
-                    _buildActions(theme),
-                  ],
-                  if (node.replies.isNotEmpty ||
-                      (node.effectiveReplyCount > 0 &&
-                          widget.onLoadReplies != null)) ...[
-                    const SizedBox(height: 5),
-                    // The 24px translation aligns this branch's vertical rail
-                    // with the centre of its parent's avatar.
-                    Transform.translate(
-                      offset: const Offset(-24, 0),
-                      child: _buildReplies(context),
-                    ),
-                  ],
-                ],
+                  ),
+                ),
               ),
             ),
           ),
         ],
-      ),
       ),
     );
   }
@@ -228,13 +380,22 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
           widget.node.effectiveReplyCount > 0 || widget.node.replies.isNotEmpty;
       return SizedBox(
         width: _commentThreadRailWidth,
-        child: CustomPaint(
-          painter: hasReplies
-              ? _RootConnectorPainter(
-                  color: connectorColor,
-                  avatarCenterY: 28,
-                )
-              : null,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: hasReplies ? 0 : 1, end: hasReplies ? 1 : 0),
+          duration: MediaQuery.of(context).disableAnimations
+              ? Duration.zero
+              : const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+          builder: (context, progress, child) => CustomPaint(
+            painter: hasReplies
+                ? _RootConnectorPainter(
+                    color: connectorColor,
+                    avatarCenterY: 28,
+                    progress: progress,
+                  )
+                : null,
+            child: child,
+          ),
           child: Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Align(
@@ -250,11 +411,20 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
         widget.node.effectiveReplyCount > 0 || widget.node.replies.isNotEmpty;
     return SizedBox(
       width: _commentThreadRailWidth,
-      child: CustomPaint(
-        painter: _ReplyConnectorPainter(
-          color: connectorColor,
-          hasReplies: hasReplies,
-          avatarCenterY: _connectorCenterY,
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0, end: 1),
+        duration: MediaQuery.of(context).disableAnimations
+            ? Duration.zero
+            : const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+        builder: (context, progress, child) => CustomPaint(
+          painter: _ReplyConnectorPainter(
+            color: connectorColor,
+            hasReplies: hasReplies,
+            avatarCenterY: _connectorCenterY,
+            progress: progress,
+          ),
+          child: child,
         ),
         child: Padding(
           padding: const EdgeInsets.only(
@@ -489,7 +659,9 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
             onShare: widget.onShare,
             onSwipeRight: widget.onSwipeRight,
             onSwipeLeft: widget.onSwipeLeft,
+            onLongPress: widget.onLongPress,
             onLoadReplies: widget.onLoadReplies,
+            entranceIndex: index + 1,
           ),
         if (hasHiddenLoadedReplies || hasUnloadedReplies)
           Padding(
@@ -581,10 +753,12 @@ class _RootConnectorPainter extends CustomPainter {
   const _RootConnectorPainter({
     required this.color,
     required this.avatarCenterY,
+    required this.progress,
   });
 
   final Color color;
   final double avatarCenterY;
+  final double progress;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -595,7 +769,10 @@ class _RootConnectorPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(
       Offset(size.width / 2, avatarCenterY),
-      Offset(size.width / 2, size.height),
+      Offset(
+        size.width / 2,
+        avatarCenterY + ((size.height - avatarCenterY) * progress),
+      ),
       paint,
     );
   }
@@ -603,7 +780,8 @@ class _RootConnectorPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _RootConnectorPainter oldDelegate) =>
       oldDelegate.color != color ||
-      oldDelegate.avatarCenterY != avatarCenterY;
+      oldDelegate.avatarCenterY != avatarCenterY ||
+      oldDelegate.progress != progress;
 }
 
 /// Paints an L-shaped branch from the parent's vertical spine into this
@@ -614,11 +792,13 @@ class _ReplyConnectorPainter extends CustomPainter {
     required this.color,
     required this.hasReplies,
     required this.avatarCenterY,
+    required this.progress,
   });
 
   final Color color;
   final bool hasReplies;
   final double avatarCenterY;
+  final double progress;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -644,12 +824,25 @@ class _ReplyConnectorPainter extends CustomPainter {
         avatarCenterY,
       )
       ..lineTo(avatarCenterX, avatarCenterY);
-    canvas.drawPath(branch, paint);
+    final branchMetrics = branch.computeMetrics();
+    if (branchMetrics.isNotEmpty) {
+      final metric = branchMetrics.first;
+      canvas.drawPath(
+        metric.extractPath(
+          0,
+          metric.length * progress.clamp(0.0, 1.0).toDouble(),
+        ),
+        paint,
+      );
+    }
 
     if (hasReplies) {
       canvas.drawLine(
         Offset(avatarCenterX, avatarCenterY),
-        Offset(avatarCenterX, size.height),
+        Offset(
+          avatarCenterX,
+          avatarCenterY + ((size.height - avatarCenterY) * progress),
+        ),
         paint,
       );
     }
@@ -659,6 +852,7 @@ class _ReplyConnectorPainter extends CustomPainter {
   bool shouldRepaint(covariant _ReplyConnectorPainter oldDelegate) {
     return oldDelegate.color != color ||
         oldDelegate.hasReplies != hasReplies ||
-        oldDelegate.avatarCenterY != avatarCenterY;
+        oldDelegate.avatarCenterY != avatarCenterY ||
+        oldDelegate.progress != progress;
   }
 }

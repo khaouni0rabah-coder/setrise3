@@ -121,4 +121,38 @@ void main() {
     expect(swipedLeft, 1);
   });
 
+  testWidgets('long press opens the selected comment quick actions',
+      (tester) async {
+    var longPressedId = '';
+    final item = CommentThreadNode(
+      id: 'long-press-comment',
+      author: const CommentThreadAuthor(
+        id: 'user-long-press',
+        displayName: 'Long Press User',
+        username: 'long_press_user',
+      ),
+      text: 'Press and hold this comment',
+      createdAt: DateTime(2026, 12, 8),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: CommentThreadView(
+              comments: [item],
+              onLongPress: (node) => longPressedId = node.id,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.text('Press and hold this comment'));
+    await tester.pumpAndSettle();
+
+    expect(longPressedId, 'long-press-comment');
+  });
+
 }

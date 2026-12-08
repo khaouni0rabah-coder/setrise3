@@ -84,4 +84,34 @@ void main() {
 
     expect(find.text('Reply created from composer'), findsOneWidget);
   });
+
+  testWidgets('long press opens quick reactions and saves the chosen emoji',
+      (tester) async {
+    final repository = InMemoryCommentRepository();
+    final root = await repository.createComment(
+      target,
+      authorId: 'owner-1',
+      authorName: 'Post Owner',
+      username: '@post_owner',
+      text: 'Hold this comment for quick reactions',
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [commentRepositoryProvider.overrideWithValue(repository)],
+        child: const MaterialApp(home: CommentThreadScreen(target: target)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.text('Hold this comment for quick reactions'));
+    await tester.pumpAndSettle();
+    expect(find.text('Quick reaction'), findsOneWidget);
+
+    await tester.tap(find.text('🔥'));
+    await tester.pumpAndSettle();
+
+    final saved = await repository.fetchComment(target, root.id);
+    expect(saved?.viewerEngagement.emoji, '🔥');
+  });
 }

@@ -383,6 +383,86 @@ class _CommentThreadScreenState extends ConsumerState<CommentThreadScreen> {
     );
   }
 
+  void _showQuickReactions(CommentThreadNode node) {
+    final controller = _controller();
+    final item = controller.findLoadedComment(node.id);
+    if (item == null || item.isDeleted) return;
+
+    HapticFeedback.mediumImpact();
+    const reactions = ['❤️', '😂', '😮', '😢', '🔥'];
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Quick reaction',
+                style: Theme.of(sheetContext).textTheme.titleSmall,
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  for (final emoji in reactions)
+                    Semantics(
+                      button: true,
+                      label: 'React $emoji',
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(28),
+                        onTap: () async {
+                          Navigator.pop(sheetContext);
+                          try {
+                            await controller.setEngagement(
+                              item.id,
+                              CommentEngagement.reaction(emoji),
+                            );
+                            HapticFeedback.lightImpact();
+                          } catch (error) {
+                            if (mounted) {
+                              _showMessage('Could not react: $error');
+                            }
+                          }
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Text(
+                            emoji,
+                            style: const TextStyle(fontSize: 27),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.reply_rounded),
+                title: const Text('Reply to this comment'),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _startReply(node);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.more_horiz_rounded),
+                title: const Text('More options'),
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  _showOptions(node);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _optionTile(
     BuildContext context,
     IconData icon,
@@ -511,7 +591,11 @@ class _CommentThreadScreenState extends ConsumerState<CommentThreadScreen> {
                 onRefresh: controller.loadInitial,
                 child: ListView(
                   controller: _scrollController,
-                  physics: const AlwaysScrollableScrollPhysics(),
+                  // A soft spring at the edges makes long comment threads feel
+                  // less rigid without changing the scroll layout itself.
+                  physics: const BouncingScrollPhysics(
+                    parent: AlwaysScrollableScrollPhysics(),
+                  ),
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
                   children: [
                     if (controller.status == CommentLoadStatus.loading &&
@@ -551,6 +635,7 @@ class _CommentThreadScreenState extends ConsumerState<CommentThreadScreen> {
                         },
                         onSwipeRight: _toggleLike,
                         onSwipeLeft: _showOptions,
+                        onLongPress: _showQuickReactions,
                         onLoadReplies: _loadReplies,
                         emptyState: _EmptyComments(onStart: () {
                           _composerFocusNode.requestFocus();
