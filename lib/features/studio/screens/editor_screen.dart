@@ -6,6 +6,9 @@ import 'package:go_router/go_router.dart';
 
 import '../commands/editing_commands.dart';
 import '../entities/layer.dart';
+import '../entities/media_source.dart';
+import '../navigation/studio_import.dart';
+import '../utils/id_generator.dart';
 import '../entities/project.dart';
 import '../entities/track.dart';
 import '../entities/transform.dart';
@@ -18,7 +21,9 @@ import '../widgets/timeline_widget.dart';
 import '../widgets/tool_bar.dart';
 
 class EditorScreen extends ConsumerStatefulWidget {
-  const EditorScreen({super.key});
+  /// وسائط تُضاف تلقائياً للمشروع عند الفتح (اختياري).
+  final StudioImport? media;
+  const EditorScreen({super.key, this.media});
 
   @override
   ConsumerState<EditorScreen> createState() => _EditorScreenState();
@@ -31,9 +36,64 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _seedIfEmpty());
   }
 
+  bool _mediaImported = false;
+
+  void _importMedia() {
+    final m = widget.media;
+    if (m == null || _mediaImported) return;
+    _mediaImported = true;
+
+    final session = ref.read(studioSessionProvider);
+    final videoTrack = session.project.tracks.firstWhere(
+      (t) => t.kind == TrackKind.video,
+      orElse: () => StudioTrack.create(
+          id: 'track_video_main', kind: TrackKind.video, name: 'Video'),
+    );
+
+    final lower = m.path.toLowerCase();
+    final mime = m.isVideo
+        ? (lower.endsWith('.mov') ? 'video/quicktime' : 'video/mp4')
+        : (lower.endsWith('.png') ? 'image/png' : 'image/jpeg');
+
+    final source = MediaSource.file(
+      id: IdGenerator.newSource(),
+      path: m.path,
+      mimeType: mime,
+      duration: m.durationUs,
+      width: m.width,
+      height: m.height,
+      createdAt: DateTime.now(),
+    );
+
+    final StudioLayer layer = m.isVideo
+        ? VideoLayer(
+            id: IdGenerator.newLayer(),
+            trackId: videoTrack.id,
+            source: source,
+            start: 0,
+            duration: m.durationUs,
+            transform: StudioTransform.identity,
+          )
+        : ImageLayer(
+            id: IdGenerator.newLayer(),
+            trackId: videoTrack.id,
+            source: source,
+            start: 0,
+            duration: m.durationUs,
+            transform: StudioTransform.identity,
+          );
+
+    ref
+        .read(studioSessionProvider.notifier)
+        .execute(AddLayerCommand(layer: layer, source: source));
+  }
+
   void _seedIfEmpty() {
     final session = ref.read(studioSessionProvider);
-    if (session.project.tracks.isNotEmpty) return;
+    if (session.project.tracks.isNotEmpty) {
+      _importMedia();
+      return;
+    }
 
     final videoTrackId = 'track_video_main';
     final textTrackId = 'track_text_main';
@@ -49,6 +109,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       updatedAt: now,
     );
     ref.read(studioSessionProvider.notifier).loadProject(project);
+    _importMedia();
   }
 
   @override

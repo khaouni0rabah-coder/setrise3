@@ -14,6 +14,8 @@ import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../post/data/filters_data.dart' as post_filters;
+import '../../post/screens/publish_screen.dart';
 import '../entities/layer.dart'; // ✅ FIX: Added missing import for VideoLayer
 import '../export/export_pipeline.dart';
 import '../export/export_settings.dart';
@@ -269,10 +271,19 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
               const SizedBox(width: StudioSpacing.sm),
               Expanded(
                 child: StudioButton(
-                  label: 'Done',
-                  icon: Icons.check,
+                  label: 'Publish',
+                  icon: Icons.send_rounded,
                   size: StudioButtonSize.medium,
-                  onPressed: () => context.go('/editor'),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => PublishScreen(
+                        mediaPath: _outputPath!,
+                        isVideo: true,
+                        filter: post_filters.availableFilters.first,
+                        filterIntensity: 1.0,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],

@@ -14,6 +14,7 @@ import '../screens/editor_screen.dart';
 import '../screens/export_screen.dart';
 import '../screens/image_editor_screen.dart';
 import '../screens/preview_screen.dart';
+import 'studio_import.dart';
 import '../theme/studio_colors.dart';
 
 final studioRouterProvider = Provider<GoRouter>((ref) {
@@ -34,7 +35,8 @@ final studioRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/editor',
         name: 'editor',
-        builder: (context, state) => const EditorScreen(),
+        builder: (context, state) =>
+            EditorScreen(media: state.extra as StudioImport?),
       ),
       GoRoute(
         path: '/preview',
