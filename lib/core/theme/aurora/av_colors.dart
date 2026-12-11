@@ -1,59 +1,100 @@
-// Aurora v4 §1 + §7 — semantic tokens only. No literal hex outside this file.
+// Compatibility facade for older Av* widgets.
+// AuroraColorTokens remains the single semantic color source of truth.
 import 'package:flutter/material.dart';
+
+import '../app_colors.dart';
 
 @immutable
 class AvPalette {
-  final Color background, surface, surfaceVariant, divider, primary, onPrimary,
-      secondary, like, success, warning, error, info,
-      textPrimary, textSecondary, textDisabled;
+  final Color background, surface, surfaceVariant, divider, primary, onPrimary;
+  final Color secondary, brandViolet, onBrandViolet, social, like, success, warning, error, onError, onWarning, info;
+  final Color textPrimary, textSecondary, textDisabled;
   final bool dark;
+
   const AvPalette({
-    required this.background, required this.surface, required this.surfaceVariant,
-    required this.divider, required this.primary, required this.onPrimary,
-    required this.secondary, required this.like, required this.success,
-    required this.warning, required this.error, required this.info,
-    required this.textPrimary, required this.textSecondary,
-    required this.textDisabled, required this.dark,
+    required this.background,
+    required this.surface,
+    required this.surfaceVariant,
+    required this.divider,
+    required this.primary,
+    required this.onPrimary,
+    required this.secondary,
+    required this.brandViolet,
+    required this.onBrandViolet,
+    required this.social,
+    required this.like,
+    required this.success,
+    required this.warning,
+    required this.error,
+    required this.onError,
+    required this.onWarning,
+    required this.info,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.textDisabled,
+    required this.dark,
   });
 
-  static const AvPalette darkPalette = AvPalette(
-    background: Color(0xFF0B0F14), surface: Color(0xFF131922),
-    surfaceVariant: Color(0xFF1A2230), divider: Color(0xFF2A3443),
-    primary: Color(0xFFE4E6EB), onPrimary: Color(0xFF14161B),
-    secondary: Color(0xFF4CC9F0), like: Color(0xFFFF4D6D),
-    success: Color(0xFF2ECC71), warning: Color(0xFFF4B400),
-    error: Color(0xFFEB4D4B), info: Color(0xFF4CC9F0),
-    textPrimary: Color(0xFFFFFFFF), textSecondary: Color(0xFFAAB2C5),
-    textDisabled: Color(0xFF565D6B), dark: true,
-  );
+  factory AvPalette.fromAurora(
+    AuroraColorTokens tokens, {
+    required bool dark,
+  }) {
+    return AvPalette(
+      background: tokens.background,
+      surface: tokens.surface,
+      surfaceVariant: tokens.surfaceVariant,
+      divider: tokens.divider,
+      primary: tokens.primary,
+      onPrimary: tokens.onPrimary,
+      secondary: tokens.secondary,
+      brandViolet: tokens.brandViolet,
+      onBrandViolet: tokens.onBrandViolet,
+      social: tokens.social,
+      like: tokens.like,
+      success: tokens.success,
+      warning: tokens.warning,
+      error: tokens.error,
+      onError: tokens.onError,
+      onWarning: tokens.onWarning,
+      info: tokens.info,
+      textPrimary: tokens.textPrimary,
+      textSecondary: tokens.textSecondary,
+      textDisabled: tokens.textDisabled,
+      dark: dark,
+    );
+  }
 
-  static const AvPalette lightPalette = AvPalette(
-    background: Color(0xFFF7F8FA), surface: Color(0xFFFFFFFF),
-    surfaceVariant: Color(0xFFFFFFFF), divider: Color(0xFFE4E7EC),
-    primary: Color(0xFF53565F), onPrimary: Color(0xFFFFFFFF),
-    secondary: Color(0xFF0FA3D9), like: Color(0xFFE63950),
-    success: Color(0xFF1E9A56), warning: Color(0xFFC98A00),
-    error: Color(0xFFD93F3F), info: Color(0xFF0FA3D9),
-    textPrimary: Color(0xFF10131A), textSecondary: Color(0xFF5C6370),
-    textDisabled: Color(0xFFB0B5BF), dark: false,
-  );
+  static final AvPalette darkPalette =
+      AvPalette.fromAurora(AuroraColors.dark, dark: true);
+  static final AvPalette lightPalette =
+      AvPalette.fromAurora(AuroraColors.light, dark: false);
 }
 
+/// Backwards-compatible helpers used by Av* feature widgets. All values
+/// resolve through the same Aurora v4 semantic tokens as the rest of app.
 class AvColors {
   AvColors._();
-  static AvPalette of(BuildContext c) => Theme.of(c).brightness == Brightness.dark
-      ? AvPalette.darkPalette
-      : AvPalette.lightPalette;
 
-  /// §7.2 Tone 1 = .03 · Tone 2 = .05 · Tone 3 = .08 (Dark only).
+  static AvPalette of(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    return AvPalette.fromAurora(
+      AuroraColors.of(brightness),
+      dark: brightness == Brightness.dark,
+    );
+  }
+
   static Color tone(Color base, double pct, {required bool dark}) =>
-      dark ? Color.alphaBlend(Colors.white.withOpacity(pct), base) : base;
+      dark ? AuroraColors.surfaceTone(base, pct) : base;
 
-  static Color pressed(Color on) => on.withOpacity(0.08);
-  static Color hover(Color on) => on.withOpacity(0.04);
-  static Color focusRing(Color primary) => primary.withOpacity(0.10);
-  static const double disabledContent = 0.38;
-  static const double disabledContainer = 0.12;
+  static Color pressed(Color on) =>
+      on.withOpacity(AuroraColors.pressedOverlay);
+  static Color hover(Color on) => on.withOpacity(AuroraColors.hoverOverlay);
+  static Color focusRing(Color primary) =>
+      primary.withOpacity(AuroraColors.focusedRing);
+  static const double disabledContent = AuroraColors.disabledContentOpacity;
+  static const double disabledContainer =
+      AuroraColors.disabledContainerOpacity;
 
-  static Color hairline(AvPalette c) => c.divider.withOpacity(0.60);
+  static Color hairline(AvPalette colors) =>
+      colors.divider.withOpacity(0.60);
 }

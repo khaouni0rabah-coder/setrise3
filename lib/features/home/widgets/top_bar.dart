@@ -69,15 +69,35 @@ class TopBar extends StatelessWidget {
                             child: child,
                           ),
                         ),
-                        child: Text(
-                          displayText,
-                          key: ValueKey<String>(displayText),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.3,
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: 'Set',
+                                style: AuroraTextStyles.titleMedium.copyWith(
+                                  color: AuroraColors.ofContext(context).textPrimary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              TextSpan(
+                                text: 'Rise',
+                                style: AuroraTextStyles.brand(
+                                  context,
+                                  AuroraTextStyles.titleMedium.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              if (activeTabName != 'SetRize')
+                                TextSpan(
+                                  text: ' $activeTabName',
+                                  style: AuroraTextStyles.titleMedium.copyWith(
+                                    color: AuroraColors.ofContext(context).textSecondary,
+                                  ),
+                                ),
+                            ],
                           ),
+                          key: ValueKey<String>(displayText),
                         ),
                       ),
                       const SizedBox(width: 2),
@@ -85,9 +105,9 @@ class TopBar extends StatelessWidget {
                         turns: panelOpen ? 0.5 : 0,
                         duration: motionDuration,
                         curve: AuroraMotion.standardCurve,
-                        child: const Icon(
+                        child: Icon(
                           Icons.keyboard_arrow_down_rounded,
-                          color: Colors.white,
+                          color: AuroraColors.ofContext(context).textPrimary,
                           size: 20,
                         ),
                       ),
@@ -126,7 +146,7 @@ class _TopBarIconButton extends StatelessWidget {
     return IconButton(
       tooltip: label,
       onPressed: onPressed,
-      icon: Icon(icon, color: Colors.white, size: 26),
+      icon: Icon(icon, color: AuroraColors.ofContext(context).textPrimary, size: 26),
       constraints: const BoxConstraints.tightFor(width: 44, height: 44),
       padding: EdgeInsets.zero,
       splashRadius: 22,

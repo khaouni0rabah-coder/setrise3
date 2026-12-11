@@ -9,6 +9,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'app_colors.dart';
+
 /// Aurora text roles (spec section 2).
 class AuroraTextStyles {
   AuroraTextStyles._();
@@ -16,9 +18,9 @@ class AuroraTextStyles {
   /// Base Inter text theme for a brightness, with Aurora text colors
   /// applied. Used by [AuroraTheme] to build ThemeData.textTheme.
   static TextTheme textTheme(Brightness brightness) {
-    final colors = brightness == Brightness.dark
-        ? _darkBaseColors
-        : _lightBaseColors;
+    // Text colors always come from the active semantic Aurora palette.
+    // This prevents Typography from drifting away from Dark/Light tokens.
+    final colors = AuroraColors.of(brightness);
     final base = GoogleFonts.interTextTheme().copyWith(
       displayLarge: _base(colors.textPrimary),
       displayMedium: _base(colors.textPrimary),
@@ -53,14 +55,18 @@ class AuroraTextStyles {
   static TextStyle _base(Color color) =>
       GoogleFonts.inter(color: color);
 
-  static const _darkBaseColors = _AuroraBaseColors(
-    textPrimary: Color(0xFFFFFFFF),
-    textSecondary: Color(0xFFAAB2C5),
-  );
-  static const _lightBaseColors = _AuroraBaseColors(
-    textPrimary: Color(0xFF10131A),
-    textSecondary: Color(0xFF5C6370),
-  );
+  /// Brand emphasis for SetRise names and selected creator labels.
+  /// Uses the semantic violet token, never a sampled media color.
+  static TextStyle brand(BuildContext context, TextStyle base) =>
+      base.copyWith(color: AuroraColors.ofContext(context).brandViolet);
+
+  /// Interactive text for links and actionable inline labels.
+  static TextStyle interactive(BuildContext context, TextStyle base) =>
+      base.copyWith(color: AuroraColors.ofContext(context).secondary);
+
+  /// Social accent for expressive social labels (not status/errors).
+  static TextStyle social(BuildContext context, TextStyle base) =>
+      base.copyWith(color: AuroraColors.ofContext(context).social);
 
   /// Main screen title, app name. 28px Bold, 1.2, -0.02em.
   static final TextStyle displayLarge = GoogleFonts.inter(
@@ -146,13 +152,4 @@ class AuroraTextStyles {
     height: 1.2,
     decoration: TextDecoration.lineThrough,
   );
-}
-
-class _AuroraBaseColors {
-  const _AuroraBaseColors({
-    required this.textPrimary,
-    required this.textSecondary,
-  });
-  final Color textPrimary;
-  final Color textSecondary;
 }

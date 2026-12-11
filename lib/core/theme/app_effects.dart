@@ -59,6 +59,110 @@ class AuroraContentColor {
     }
   }
 
+  /// Extracts color directly from an ImageProvider after Flutter has
+  /// decoded it. This connects Aurora's existing content-color engine to
+  /// real NetworkImage / AssetImage cards without requiring callers to
+  /// manually download or pass raw image bytes.
+  ///
+  /// A tiny 48x48 thumbnail is rasterized before encoding, so large photos
+  /// are never copied as full-resolution PNGs for color sampling. Results
+  /// are cached by the provider's resolved cache key and shared in-flight.
+  static Future<Color> extractFromImageProvider({
+    required ImageProvider provider,
+    required ImageConfiguration configuration,
+    String? assetId,
+  }) async {
+    try {
+      final key = await provider.obtainKey(configuration);
+      final cacheId = assetId ?? '${key.runtimeType}:$key';
+      final cachedColor = _cache[cacheId];
+      if (cachedColor != null) return cachedColor;
+
+      final pending = _providerPending[cacheId];
+      if (pending != null) return pending;
+
+      final future = _extractProviderColor(
+        assetId: cacheId,
+        provider: provider,
+        configuration: configuration,
+      );
+      _providerPending[cacheId] = future;
+      try {
+        final color = await future;
+        if (color != fallback) _cache[cacheId] = color;
+        return color;
+      } finally {
+        _providerPending.remove(cacheId);
+      }
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  static final Map<String, Future<Color>> _providerPending = {};
+
+  static Future<Color> _extractProviderColor({
+    required String assetId,
+    required ImageProvider provider,
+    required ImageConfiguration configuration,
+  }) async {
+    final imageCompleter = Completer<ui.Image>();
+    final stream = provider.resolve(configuration);
+    late final ImageStreamListener listener;
+    listener = ImageStreamListener(
+      (ImageInfo info, bool synchronousCall) {
+        if (!imageCompleter.isCompleted) {
+          imageCompleter.complete(info.image.clone());
+        }
+      },
+      onError: (Object error, StackTrace? stackTrace) {
+        if (!imageCompleter.isCompleted) {
+          imageCompleter.completeError(error, stackTrace);
+        }
+      },
+    );
+    stream.addListener(listener);
+
+    ui.Image? sourceImage;
+    ui.Picture? picture;
+    ui.Image? thumbnail;
+    try {
+      sourceImage = await imageCompleter.future.timeout(
+        const Duration(seconds: 12),
+      );
+      final recorder = ui.PictureRecorder();
+      final canvas = ui.Canvas(recorder);
+      canvas.drawImageRect(
+        sourceImage,
+        ui.Rect.fromLTWH(
+          0,
+          0,
+          sourceImage.width.toDouble(),
+          sourceImage.height.toDouble(),
+        ),
+        const ui.Rect.fromLTWH(0, 0, 48, 48),
+        ui.Paint()..filterQuality = ui.FilterQuality.low,
+      );
+      picture = recorder.endRecording();
+      thumbnail = await picture.toImage(48, 48);
+      final png = await thumbnail.toByteData(
+        format: ui.ImageByteFormat.png,
+      );
+      if (png == null) return fallback;
+      return extract(
+        assetId: assetId,
+        imageBytes: png.buffer.asUint8List(),
+      );
+    } catch (_) {
+      return fallback;
+    } finally {
+      stream.removeListener(listener);
+      thumbnail?.dispose();
+      picture?.dispose();
+      sourceImage?.dispose();
+    }
+  }
+
   /// Synchronous cache lookup. Returns null when not extracted yet —
   /// callers must render the [fallback] gradient meanwhile.
   static Color? cached(String assetId) => _cache[assetId];
@@ -128,6 +232,81 @@ class AuroraContentColor {
   static Border shopTopEdge(Color clampedColor) => Border(
         top: BorderSide(color: clampedColor.withOpacity(0.40), width: 2),
       );
+}
+
+/// State mixin that automatically resolves the dominant color of the
+/// card's actual ImageProvider. A supplied [auroraContentColorOverride]
+/// always wins; otherwise the cached/extracted color updates the card with
+/// a small implicit transition. It never changes text or semantic colors.
+mixin AuroraAdaptiveContentMixin<T extends StatefulWidget> on State<T> {
+  ImageProvider? get auroraContentImageProvider;
+  Color? get auroraContentColorOverride => null;
+
+  Color? _auroraResolvedColor;
+  ImageProvider? _auroraLastProvider;
+  Color? _auroraLastOverride;
+  int _auroraRequest = 0;
+  bool _auroraHasResolvedProvider = false;
+
+  Color? get auroraAdaptiveContentColor =>
+      auroraContentColorOverride ?? _auroraResolvedColor;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncAuroraContentColor();
+  }
+
+  @override
+  void didUpdateWidget(covariant T oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncAuroraContentColor();
+  }
+
+  void _syncAuroraContentColor() {
+    final override = auroraContentColorOverride;
+    final provider = auroraContentImageProvider;
+
+    if (override != _auroraLastOverride) {
+      _auroraLastOverride = override;
+      _auroraRequest++;
+      if (override != null) {
+        _auroraResolvedColor = override;
+        _auroraLastProvider = provider;
+        _auroraHasResolvedProvider = true;
+        return;
+      }
+      _auroraResolvedColor = null;
+      _auroraLastProvider = null;
+      _auroraHasResolvedProvider = false;
+    }
+
+    if (override != null) return;
+    if (_auroraHasResolvedProvider && provider == _auroraLastProvider) {
+      return;
+    }
+
+    _auroraLastProvider = provider;
+    _auroraHasResolvedProvider = true;
+    final request = ++_auroraRequest;
+    if (provider == null) {
+      _auroraResolvedColor = null;
+      return;
+    }
+
+    final configuration = createLocalImageConfiguration(context);
+    AuroraContentColor.extractFromImageProvider(
+      provider: provider,
+      configuration: configuration,
+    ).then((color) {
+      if (!mounted || request != _auroraRequest ||
+          auroraContentColorOverride != null) {
+        return;
+      }
+      if (_auroraResolvedColor == color) return;
+      setState(() => _auroraResolvedColor = color);
+    });
+  }
 }
 
 /// Runs inside compute(): decodes [bytes], samples a grid of pixels and
@@ -331,7 +510,22 @@ class _AuroraSkeletonState extends State<AuroraSkeleton>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncShimmer();
+  }
+
+  void _syncShimmer() {
+    if (MediaQuery.of(context).disableAnimations) {
+      if (_controller.isAnimating) _controller.stop();
+      _controller.value = 0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override

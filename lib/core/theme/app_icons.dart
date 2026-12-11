@@ -9,6 +9,8 @@ library;
 
 import 'package:flutter/material.dart';
 
+import 'app_colors.dart';
+
 /// Aurora icon tokens.
 class AuroraIcons {
   AuroraIcons._();
@@ -67,10 +69,14 @@ class AuroraIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AuroraColors.ofContext(context);
     return Icon(
       isActive ? (activeIcon ?? icon) : icon,
       size: size,
-      color: color,
+      // Active icons use the SetRise violet brand; inactive icons remain
+      // neutral. No decorative background is added around the glyph.
+      color: color ??
+          (isActive ? colors.brandViolet : colors.textSecondary),
     );
   }
 }

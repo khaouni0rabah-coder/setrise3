@@ -1,24 +1,26 @@
-// Aurora v4 §2 type · §6.3 rhythm · §8 radius/Stadium · §15 metrics.
+// Compatibility aliases for the older Av* Date widgets.
+// Typography values are sourced from AuroraTextStyles; layout metrics
+// stay here because existing screens use the AvSpace/AvRadius/AvSize API.
 import 'package:flutter/material.dart';
+
+import '../app_text_styles.dart';
 
 class AvText {
   AvText._();
   static const String family = 'Inter';
-  static TextStyle _d(double s, FontWeight w, double h, double em) => TextStyle(
-      fontFamily: family, fontSize: s, fontWeight: w, height: h, letterSpacing: s * em);
 
-  static TextStyle get displayLarge => _d(28, FontWeight.w700, 1.2, -0.02);
-  static TextStyle get titleLarge => _d(20, FontWeight.w600, 1.25, -0.01);
-  static TextStyle get titleMedium => _d(17, FontWeight.w600, 1.3, 0);
-  static TextStyle get bodyLarge => _d(16, FontWeight.w400, 1.45, 0);
-  static TextStyle get bodyMedium => _d(14, FontWeight.w400, 1.4, 0);
-  static TextStyle get caption => _d(13, FontWeight.w500, 1.35, 0.01);
-  static TextStyle get overline => _d(11, FontWeight.w500, 1.3, 0.06);
-  static TextStyle get button => _d(15, FontWeight.w600, 1.0, 0.01);
-  static TextStyle get username => _d(14, FontWeight.w600, 1.3, 0);
-  static TextStyle get price => _d(16, FontWeight.w700, 1.2, 0);
-  static TextStyle get priceStrike => _d(13, FontWeight.w400, 1.2, 0);
-  static TextStyle get personName => _d(22, FontWeight.w700, 1.2, 0);
+  static TextStyle get displayLarge => AuroraTextStyles.displayLarge;
+  static TextStyle get titleLarge => AuroraTextStyles.titleLarge;
+  static TextStyle get titleMedium => AuroraTextStyles.titleMedium;
+  static TextStyle get bodyLarge => AuroraTextStyles.bodyLarge;
+  static TextStyle get bodyMedium => AuroraTextStyles.bodyMedium;
+  static TextStyle get caption => AuroraTextStyles.caption;
+  static TextStyle get overline => AuroraTextStyles.overline;
+  static TextStyle get button => AuroraTextStyles.button;
+  static TextStyle get username => AuroraTextStyles.username;
+  static TextStyle get price => AuroraTextStyles.price;
+  static TextStyle get priceStrike => AuroraTextStyles.priceStrike;
+  static TextStyle get personName => AuroraTextStyles.displayLarge.copyWith(fontSize: 22);
 }
 
 class AvSpace {

@@ -102,8 +102,10 @@ class AuroraTheme {
       onPrimary: tokens.onPrimary,
       secondary: tokens.secondary,
       onSecondary: tokens.onPrimary,
+      tertiary: tokens.brandViolet,
+      onTertiary: tokens.onBrandViolet,
       error: tokens.error,
-      onError: tokens.onPrimary,
+      onError: tokens.onError,
       surface: tokens.surface,
       onSurface: tokens.textPrimary,
       surfaceContainerHighest: tokens.surfaceVariant,
@@ -187,6 +189,10 @@ class AuroraTheme {
       ),
       iconButtonTheme: IconButtonThemeData(
         style: ButtonStyle(
+          // Icon actions stay visually clean: no permanent pill/circle
+          // fill. Only the state overlay appears while interacting.
+          backgroundColor: WidgetStateProperty.all(Colors.transparent),
+          foregroundColor: WidgetStateProperty.all(tokens.textPrimary),
           shape: WidgetStateProperty.all(const CircleBorder()),
           minimumSize: WidgetStateProperty.all(const Size(48, 48)),
           padding: WidgetStateProperty.all(const EdgeInsets.all(12)),

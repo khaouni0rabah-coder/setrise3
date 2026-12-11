@@ -35,18 +35,21 @@ class _AvButtonState extends State<AvButton> {
     final c = AvColors.of(context);
     final on = widget.onTap != null;
     final h = widget.small ? 40.0 : AvSize.button;
+    final motionDuration = MediaQuery.of(context).disableAnimations
+        ? Duration.zero
+        : AvMotion.micro;
     final base = widget.destructive
         ? c.error
         : (widget.filled ? c.primary : Colors.transparent);
     final fg = widget.destructive
-        ? Colors.white
+        ? c.onError
         : (widget.filled ? c.onPrimary : c.textPrimary);
 
     return Opacity(
       opacity: on ? 1 : AvColors.disabledContent,
       child: AnimatedScale(
         scale: _down && on ? 0.98 : 1,
-        duration: AvMotion.micro,
+        duration: motionDuration,
         curve: AvMotion.microCurve,
         child: GestureDetector(
           onTapDown: on ? (_) => setState(() => _down = true) : null,
@@ -59,7 +62,7 @@ class _AvButtonState extends State<AvButton> {
                 }
               : null,
           child: AnimatedContainer(
-            duration: AvMotion.micro,
+            duration: motionDuration,
             curve: AvMotion.microCurve,
             height: h,
             padding: EdgeInsets.symmetric(
@@ -142,6 +145,9 @@ class _AvIconBtnState extends State<AvIconBtn> {
     final c = AvColors.of(context);
     final on = widget.onTap != null;
     final color = on ? (widget.tint ?? c.textPrimary) : c.textDisabled;
+    final motionDuration = MediaQuery.of(context).disableAnimations
+        ? Duration.zero
+        : AvMotion.micro;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -156,7 +162,7 @@ class _AvIconBtnState extends State<AvIconBtn> {
           : null,
       child: AnimatedScale(
         scale: _down && on ? 0.90 : 1,
-        duration: AvMotion.micro,
+        duration: motionDuration,
         curve: AvMotion.microCurve,
         child: SizedBox(
           width: AvSize.touch,
@@ -208,10 +214,10 @@ class AvPill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[
-            Icon(icon, size: 12, color: tint ?? Colors.white),
+            Icon(icon, size: 12, color: tint ?? c.textSecondary),
             const SizedBox(width: 4),
           ],
-          Text(text, style: AvText.overline.copyWith(color: tint ?? Colors.white)),
+          Text(text, style: AvText.overline.copyWith(color: tint ?? c.textSecondary)),
         ]),
       ),
     );
@@ -228,12 +234,12 @@ class AvTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: shared ? c.primary.withOpacity(0.15) : c.surface,
+        color: shared ? c.brandViolet.withOpacity(0.15) : c.surface,
         borderRadius: BorderRadius.circular(AvRadius.pill),
-        border: Border.all(color: shared ? c.primary : AvColors.hairline(c)),
+        border: Border.all(color: shared ? c.brandViolet : AvColors.hairline(c)),
       ),
       child: Text(text,
-          style: AvText.caption.copyWith(color: shared ? c.primary : c.textSecondary)),
+          style: AvText.caption.copyWith(color: shared ? c.brandViolet : c.textSecondary)),
     );
   }
 }
@@ -246,18 +252,21 @@ class AvChipPick extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AvColors.of(context);
+    final motionDuration = MediaQuery.of(context).disableAnimations
+        ? Duration.zero
+        : AvMotion.micro;
     return GestureDetector(
       onTap: () { HapticFeedback.selectionClick(); onTap(); },
       child: AnimatedContainer(
-        duration: AvMotion.micro,
+        duration: motionDuration,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? c.primary : c.surface,
+          color: selected ? c.brandViolet : c.surface,
           borderRadius: BorderRadius.circular(AvRadius.pill),
-          border: Border.all(color: selected ? c.primary : AvColors.hairline(c)),
+          border: Border.all(color: selected ? c.brandViolet : AvColors.hairline(c)),
         ),
         child: Text(label,
-            style: AvText.caption.copyWith(color: selected ? c.onPrimary : c.textSecondary)),
+            style: AvText.caption.copyWith(color: selected ? c.onBrandViolet : c.textSecondary)),
       ),
     );
   }
@@ -447,8 +456,29 @@ class AvSkeleton extends StatefulWidget {
 }
 
 class _AvSkeletonState extends State<AvSkeleton> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: AvMotion.skeletonLoop)..repeat();
+  late final AnimationController _c;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(vsync: this, duration: AvMotion.skeletonLoop);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncShimmer();
+  }
+
+  void _syncShimmer() {
+    if (MediaQuery.of(context).disableAnimations) {
+      if (_c.isAnimating) _c.stop();
+      _c.value = 0;
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
+  }
+
   @override
   void dispose() { _c.dispose(); super.dispose(); }
   @override

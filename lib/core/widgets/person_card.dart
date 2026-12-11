@@ -120,7 +120,8 @@ class AuroraPersonCard extends StatefulWidget {
 }
 
 class _AuroraPersonCardState extends State<AuroraPersonCard>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin,
+        AuroraAdaptiveContentMixin<AuroraPersonCard> {
   final PageController _galleryController = PageController();
 
   // Interactive drag state.
@@ -143,6 +144,13 @@ class _AuroraPersonCardState extends State<AuroraPersonCard>
   late final AnimationController _pulseController;
 
   @override
+  ImageProvider? get auroraContentImageProvider =>
+      widget.images.isEmpty ? null : widget.images.first;
+
+  @override
+  Color? get auroraContentColorOverride => widget.contentColor;
+
+  @override
   void initState() {
     super.initState();
     _springController = AnimationController(vsync: this);
@@ -151,16 +159,28 @@ class _AuroraPersonCardState extends State<AuroraPersonCard>
       vsync: this,
       duration: AuroraMotion.onlinePulse,
     );
-    if (widget.isOnline) _pulseController.repeat();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncOnlinePulse();
   }
 
   @override
   void didUpdateWidget(covariant AuroraPersonCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.isOnline && !_pulseController.isAnimating) {
+    _syncOnlinePulse();
+  }
+
+  void _syncOnlinePulse() {
+    final shouldPulse =
+        widget.isOnline && !MediaQuery.of(context).disableAnimations;
+    if (shouldPulse && !_pulseController.isAnimating) {
       _pulseController.repeat();
-    } else if (!widget.isOnline && _pulseController.isAnimating) {
+    } else if (!shouldPulse && _pulseController.isAnimating) {
       _pulseController.stop();
+      _pulseController.value = 0;
     }
   }
 
@@ -341,9 +361,10 @@ class _AuroraPersonCardState extends State<AuroraPersonCard>
   @override
   Widget build(BuildContext context) {
     final colors = AuroraColors.ofContext(context);
-    final clamped = widget.contentColor == null
+    final rawContentColor = auroraAdaptiveContentColor;
+    final clamped = rawContentColor == null
         ? null
-        : AuroraContentColor.clamp(widget.contentColor!);
+        : AuroraContentColor.clamp(rawContentColor);
     final screenWidth = MediaQuery.of(context).size.width;
     final drag = _effectiveDragOffset;
     // Rotation = (dragX / screenWidth) * 15 degrees, max 15.
@@ -374,7 +395,11 @@ class _AuroraPersonCardState extends State<AuroraPersonCard>
                 child: FractionallySizedBox(
                   widthFactor: 1,
                   heightFactor: 0.45,
-                  child: DecoratedBox(
+                  child: AnimatedContainer(
+                    duration: MediaQuery.of(context).disableAnimations
+                        ? Duration.zero
+                        : AuroraMotion.standard,
+                    curve: AuroraMotion.standardCurve,
                     decoration: BoxDecoration(
                       gradient: clamped != null
                           ? AuroraContentColor.bottomGradient(clamped)

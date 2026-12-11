@@ -70,7 +70,7 @@ class BottomNav extends StatelessWidget {
     final onVideo = selectedIndex == 0;
     final color = onVideo
         ? (selected ? Colors.white : Colors.white70)
-        : (selected ? colors.primary : colors.textSecondary);
+        : (selected ? colors.brandViolet : colors.textSecondary);
     final reduceMotion = MediaQuery.of(context).disableAnimations;
     final motionDuration = reduceMotion ? Duration.zero : AuroraMotion.standard;
 
@@ -185,16 +185,16 @@ class BottomNav extends StatelessWidget {
               width: 52,
               height: 40,
               decoration: BoxDecoration(
-                color: colors.primary,
+                color: colors.brandViolet,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: colors.onPrimary.withOpacity(0.16),
+                  color: colors.onBrandViolet.withOpacity(0.16),
                   width: 1,
                 ),
               ),
               child: Icon(
                 Icons.add_rounded,
-                color: colors.onPrimary,
+                color: colors.onBrandViolet,
                 size: 26,
               ),
             ),

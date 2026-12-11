@@ -126,11 +126,24 @@ class AuroraVideoCard extends StatefulWidget {
 }
 
 class _AuroraVideoCardState extends State<AuroraVideoCard>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin,
+        AuroraAdaptiveContentMixin<AuroraVideoCard> {
   late final AnimationController _heartController;
   late final Animation<double> _heartScale;
   Offset? _heartPosition;
   bool _descriptionExpanded = false;
+
+  @override
+  ImageProvider? get auroraContentImageProvider {
+    if (widget.child != null) return null;
+    if (widget.images != null && widget.images!.isNotEmpty) {
+      return widget.images!.first;
+    }
+    return widget.image;
+  }
+
+  @override
+  Color? get auroraContentColorOverride => widget.contentColor;
 
   @override
   void initState() {
@@ -182,19 +195,21 @@ class _AuroraVideoCardState extends State<AuroraVideoCard>
 
   Color get _likeColor {
     final colors = AuroraColors.ofContext(context);
-    if (widget.contentColor == null) return colors.like;
+    final contentColor = auroraAdaptiveContentColor;
+    if (contentColor == null) return colors.like;
     return AuroraContentColor.likeBurst(
       colors.like,
-      AuroraContentColor.clamp(widget.contentColor!),
+      AuroraContentColor.clamp(contentColor),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = AuroraColors.ofContext(context);
-    final clamped = widget.contentColor == null
+    final rawContentColor = auroraAdaptiveContentColor;
+    final clamped = rawContentColor == null
         ? null
-        : AuroraContentColor.clamp(widget.contentColor!);
+        : AuroraContentColor.clamp(rawContentColor);
     final bottomPadding = MediaQuery.of(context).padding.bottom + 16;
 
     return GestureDetector(
@@ -232,7 +247,11 @@ class _AuroraVideoCardState extends State<AuroraVideoCard>
               left: 0,
               right: 0,
               bottom: 0,
-              child: Container(
+              child: AnimatedContainer(
+                duration: MediaQuery.of(context).disableAnimations
+                    ? Duration.zero
+                    : AuroraMotion.standard,
+                curve: AuroraMotion.standardCurve,
                 height: MediaQuery.of(context).size.height * 0.45,
                 decoration: BoxDecoration(
                   gradient: clamped != null
@@ -347,7 +366,9 @@ class _AuroraVideoCardState extends State<AuroraVideoCard>
         if (wasSynchronouslyLoaded) return child;
         return AnimatedOpacity(
           opacity: frame == null ? 0 : 1,
-          duration: AuroraMotion.imageCrossfade,
+          duration: MediaQuery.of(context).disableAnimations
+                                      ? Duration.zero
+                                      : AuroraMotion.imageCrossfade,
           curve: Curves.linear,
           child: child,
         );

@@ -79,7 +79,8 @@ class AuroraStoryCard extends StatefulWidget {
 }
 
 class _AuroraStoryCardState extends State<AuroraStoryCard>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin,
+        AuroraAdaptiveContentMixin<AuroraStoryCard> {
   late final AnimationController _pulseController;
 
   @override
@@ -90,16 +91,28 @@ class _AuroraStoryCardState extends State<AuroraStoryCard>
       vsync: this,
       duration: AuroraMotion.livePulse,
     );
-    if (widget.isLive) _pulseController.repeat();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncLivePulse();
   }
 
   @override
   void didUpdateWidget(covariant AuroraStoryCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.isLive && !_pulseController.isAnimating) {
+    _syncLivePulse();
+  }
+
+  void _syncLivePulse() {
+    final shouldPulse =
+        widget.isLive && !MediaQuery.of(context).disableAnimations;
+    if (shouldPulse && !_pulseController.isAnimating) {
       _pulseController.repeat();
-    } else if (!widget.isLive && _pulseController.isAnimating) {
+    } else if (!shouldPulse && _pulseController.isAnimating) {
       _pulseController.stop();
+      _pulseController.value = 0;
     }
   }
 
@@ -114,11 +127,18 @@ class _AuroraStoryCardState extends State<AuroraStoryCard>
       (widget.imageUrl != null ? NetworkImage(widget.imageUrl!) : null);
 
   @override
+  ImageProvider? get auroraContentImageProvider => _provider;
+
+  @override
+  Color? get auroraContentColorOverride => widget.contentColor;
+
+  @override
   Widget build(BuildContext context) {
     final colors = AuroraColors.ofContext(context);
-    final clamped = widget.contentColor == null
+    final rawContentColor = auroraAdaptiveContentColor;
+    final clamped = rawContentColor == null
         ? null
-        : AuroraContentColor.clamp(widget.contentColor!);
+        : AuroraContentColor.clamp(rawContentColor);
 
     // Ring treatment (spec section 9.1).
     final Gradient? ringGradient = widget.isLive
@@ -132,7 +152,7 @@ class _AuroraStoryCardState extends State<AuroraStoryCard>
         : LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [colors.primary, colors.secondary],
+            colors: [colors.brandViolet, colors.secondary],
           );
 
     return GestureDetector(
@@ -174,7 +194,9 @@ class _AuroraStoryCardState extends State<AuroraStoryCard>
                                 if (wasSynchronouslyLoaded) return child;
                                 return AnimatedOpacity(
                                   opacity: frame == null ? 0 : 1,
-                                  duration: AuroraMotion.imageCrossfade,
+                                  duration: MediaQuery.of(context).disableAnimations
+                                      ? Duration.zero
+                                      : AuroraMotion.imageCrossfade,
                                   curve: Curves.linear,
                                   child: child,
                                 );
@@ -189,7 +211,11 @@ class _AuroraStoryCardState extends State<AuroraStoryCard>
                       // Bottom gradient over the image.
                       if (!widget.isOwn)
                         Positioned.fill(
-                          child: DecoratedBox(
+                          child: AnimatedContainer(
+                            duration: MediaQuery.of(context).disableAnimations
+                                ? Duration.zero
+                                : AuroraMotion.standard,
+                            curve: AuroraMotion.standardCurve,
                             decoration: BoxDecoration(
                               gradient: clamped != null
                                   ? AuroraContentColor.bottomGradient(clamped)
@@ -294,10 +320,10 @@ class _AuroraStoryCardState extends State<AuroraStoryCard>
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: colors.primary,
+            color: colors.brandViolet,
             shape: BoxShape.circle,
           ),
-          child: Icon(Icons.add_rounded, color: colors.onPrimary, size: 24),
+          child: Icon(Icons.add_rounded, color: colors.onBrandViolet, size: 24),
         ),
       ),
     );

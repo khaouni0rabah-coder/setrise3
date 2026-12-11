@@ -2,8 +2,13 @@
 
 Design-system spec: `aurora-ui-v4-consolidated-en__1__0_8uku.pdf`
 (Aurora UI v4.0 Consolidated — SetRize · Minimal • Premium • Social • Smooth).
-Applied 2026-12-01. Aurora is now the single source of truth for colors,
-type, motion, radius, elevation and state layers in this repo.
+Applied 2026-12-01. Aurora is the single source of truth for colors,
+type, motion, radius, elevation and state layers in this repo. Current
+Hybrid Balanced roles: Silver/Graphite for structure, Cyan for interaction,
+Violet for SetRise brand/selected states, Pink/Coral for social accents,
+and Green/Amber/Red for semantic status. Filled warning/error surfaces use
+paired contrast-safe foreground tokens. Content-derived media tint stays
+local to media cards; it never recolors text or semantic controls.
 
 > **Verification status: UNVERIFIED TO BUILD.** No Flutter/Dart SDK exists
 > in this environment, so `flutter pub get`, `flutter analyze`, `flutter
@@ -21,19 +26,31 @@ type, motion, radius, elevation and state layers in this repo.
 
 | File | Spec section | Contents |
 |---|---|---|
-| `app_colors.dart` | 1, 7 | `AuroraColors.dark` / `.light` token sets (silver primary, purple removed), `surfaceTone()` helper, state-layer opacities |
+| `app_colors.dart` | 1, 7 | `AuroraColors.dark` / `.light` token sets (silver/graphite primary, cyan interaction, violet brand, social and semantic status tokens), `surfaceTone()` helper, state-layer opacities |
 | `app_text_styles.dart` | 2 | All 11 roles in Inter via `google_fonts` (displayLarge … priceStrike) + `textTheme()` |
 | `app_spacing.dart` | 6.3, 18 | 8pt grid: space4/8/12/16/24/32/48 + dense 16 / airy 24 |
 | `app_radius.dart` | 6.4, 8, 18 | radiusCard 22, radiusCardLarge 24, radiusShop 18, radiusPill 999, `stadiumRadius(height) => height / 2`, squircle via `ContinuousRectangleBorder` |
 | `app_motion.dart` | 3.1, 3.3 | micro 150 / standard 220 / emphasized 320 / bouncy 550ms, passive mount 250ms, image crossfade 200ms, 600ms spring ceiling + `AuroraSpringTimeout` |
 | `app_physics.dart` | 3.2 | `CustomSnapPhysics` (mass 1, stiffness 180, damping 22; fling > 300 px/s), dating-swipe + archive thresholds, `AuroraBouncingScrollPhysics` |
-| `app_effects.dart` | 5, 6, 7, 15.3–15.5 | Content-adaptive color engine (local dart:ui extraction in `compute()`, HSL clamp L 10–18% / S ≤ 45%, cache, fallback gradient), elevation0/1/2, hairline cards, glass scope (3 surfaces only), tonal elevation, state layers, skeleton shimmer, haptics |
-| `app_icons.dart` | 4, 15.1 | 2px stroke, sizes 24 / 26 nav / 18 small / 22 list-row, 44px min touch target, `AuroraIcon` filled-active helper |
+| `app_effects.dart` | 5, 6, 7, 15.3–15.5 | Content-adaptive color engine (local dart:ui extraction in `compute()`, ImageProvider thumbnail sampling, HSL clamp L 10–18% / S ≤ 45%, cache, fallback gradient), adaptive media-card mixin, elevation0/1/2, hairline cards, glass scope (3 surfaces only), tonal elevation, state layers, skeleton shimmer, haptics |
+| `app_icons.dart` | 4, 15.1 | Single-family icon sizing (24 / 26 nav / 18 small / 22 list-row), 44px min touch target, `AuroraIcon` filled-active helper; glyphs remain unboxed by default |
 | `gallery_widget.dart` | 10 | One reusable Gallery: BouncingScrollPhysics + spring settle, dots (6px/6px gap), "n / m" counter pill beyond 6 images, aspect lock, zoom resets on swipe, shop thumbnail strip, chat 240px cap |
 | `message_bubble.dart` | 12 | Asymmetric Claude-style bubbles (own = surfaceVariant + 10% primary tint, other = no bubble), 18px/4px radii, 78% max width, grouping (4px/16px), `AuroraTypingIndicator`, "Seen" caption |
 | `sectioned_list_row.dart` | 13 | `SectionedListRow` (56px, 22px icon, 8% pressed overlay), `SectionedListHeader`, `SectionedListSection` |
 | `app_theme.dart` | 1, 7, 8, 13.4, 15.5 | `AuroraTheme.dark()` / `.light()` (separate constants), `auroraThemeModeProvider` (Dark/Light/System, SharedPreferences key `aurora_theme_mode`, default System), Stadium buttons, 1.5px input borders + 10% focus ring |
 | `aurora.dart` | 18 | Barrel export for the whole system |
+
+### Current typography and icon presentation
+
+- Inter is configured through `google_fonts` at runtime; `assets/fonts/`
+  currently contains only `.gitkeep`, so no local TTF/OTF files are bundled.
+  Flutter uses platform font fallback for Arabic glyphs not provided by Inter.
+- Text colors are semantic roles (primary/secondary/brand-violet/cyan/social).
+  A sampled media color may tint its card gradient or ambient accent only;
+  it is never applied to text, so contrast remains stable.
+- Theme-level `IconButton` backgrounds are transparent. Standalone Aurora
+  glyphs use no decorative backplate; interactive controls keep a 44–48px
+  hit area and show only transient interaction feedback.
 
 ## 2. Files modified
 
@@ -338,7 +355,7 @@ expressions, static consts, default values and model/data files.
 - **`0xFF34C759` (green, 14 sites):** `success` everywhere — except the
   dating Like button (heart icon), which is `like` (red) per spec: a heart
   is a like, not a success state.
-- **`0xFF6C63FF` (purple):** `secondary` (purple removed by the spec).
+- **`0xFF6C63FF` (legacy purple accent):** originally mapped to `secondary` during the Aurora migration. Current SetRise branding uses the separate, curated `brandViolet` token; it is not the old accent value.
 - **`0xFFFF6584` / `0xFFFF4D6D` / `0xFFFF375F` (pinks):** `like`.
 - **`0xFF4CC9F0` / `0xFF64D2FF` (cyans):** `secondary` (already Aurora).
 - **`0xFFFF9500` / `0xFFFFD60A` / `0xFFF4B400` (orange/yellow):** `warning`.

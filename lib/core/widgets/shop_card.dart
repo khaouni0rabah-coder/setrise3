@@ -77,9 +77,16 @@ class AuroraShopCard extends StatefulWidget {
 }
 
 class _AuroraShopCardState extends State<AuroraShopCard>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin,
+        AuroraAdaptiveContentMixin<AuroraShopCard> {
   late final AnimationController _cartController;
   late final Animation<double> _cartScale;
+
+  @override
+  ImageProvider? get auroraContentImageProvider => widget.image;
+
+  @override
+  Color? get auroraContentColorOverride => widget.contentColor;
 
   @override
   void initState() {
@@ -116,16 +123,19 @@ class _AuroraShopCardState extends State<AuroraShopCard>
 
   void _onAddToCart() {
     AuroraHaptics.medium();
-    _cartController.forward(from: 0);
+    if (!MediaQuery.of(context).disableAnimations) {
+      _cartController.forward(from: 0);
+    }
     widget.onAddToCart();
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = AuroraColors.ofContext(context);
-    final clamped = widget.contentColor == null
+    final rawContentColor = auroraAdaptiveContentColor;
+    final clamped = rawContentColor == null
         ? null
-        : AuroraContentColor.clamp(widget.contentColor!);
+        : AuroraContentColor.clamp(rawContentColor);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return GestureDetector(
@@ -161,7 +171,9 @@ class _AuroraShopCardState extends State<AuroraShopCard>
                         if (wasSynchronouslyLoaded) return child;
                         return AnimatedOpacity(
                           opacity: frame == null ? 0 : 1,
-                          duration: AuroraMotion.imageCrossfade,
+                          duration: MediaQuery.of(context).disableAnimations
+                                      ? Duration.zero
+                                      : AuroraMotion.imageCrossfade,
                           curve: Curves.linear,
                           child: child,
                         );
@@ -183,7 +195,11 @@ class _AuroraShopCardState extends State<AuroraShopCard>
                       top: 0,
                       left: 0,
                       right: 0,
-                      child: Container(
+                      child: AnimatedContainer(
+                        duration: MediaQuery.of(context).disableAnimations
+                            ? Duration.zero
+                            : AuroraMotion.standard,
+                        curve: AuroraMotion.standardCurve,
                         height: 2,
                         color: clamped.withOpacity(0.40),
                       ),
@@ -205,7 +221,7 @@ class _AuroraShopCardState extends State<AuroraShopCard>
                         child: Text(
                           widget.discountLabel!,
                           style: AuroraTextStyles.overline
-                              .copyWith(color: Colors.white),
+                              .copyWith(color: colors.onWarning),
                         ),
                       ),
                     ),
