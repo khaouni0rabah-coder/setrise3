@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/theme/aurora.dart';
 
 class TopBar extends StatelessWidget {
   final bool panelOpen;
@@ -14,59 +15,121 @@ class TopBar extends StatelessWidget {
     required this.onSetRizeTap,
     required this.onMenuTap,
     required this.activeTabName,
-    this.showSearchIcon = true,  // يظهر البحث في كل الشاشات
+    this.showSearchIcon = true,
     this.onSearchTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final displayText = (activeTabName == 'SetRize') 
-        ? 'SetRize' 
+    final displayText = activeTabName == 'SetRize'
+        ? 'SetRize'
         : 'SetRize $activeTabName';
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    final motionDuration = reduceMotion ? Duration.zero : AuroraMotion.standard;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
       child: Row(
         children: [
-          GestureDetector(
-            onTap: onMenuTap,
-            child: const Icon(Icons.menu_rounded, color: Colors.white, size: 26),
+          _TopBarIconButton(
+            icon: Icons.menu_rounded,
+            label: 'Menu',
+            onPressed: onMenuTap,
           ),
           const SizedBox(width: 8),
           AnimatedScale(
-            scale: panelOpen ? 0.95 : 1.0,
-            duration: const Duration(milliseconds: 260),
-            child: GestureDetector(
-              onTap: onSetRizeTap,
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(
-                  displayText,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.3,
+            scale: panelOpen ? 0.97 : 1,
+            duration: motionDuration,
+            curve: AuroraMotion.standardCurve,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onSetRizeTap,
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AnimatedSwitcher(
+                        duration: motionDuration,
+                        switchInCurve: AuroraMotion.standardCurve,
+                        switchOutCurve: AuroraMotion.standardCurve,
+                        transitionBuilder: (child, animation) =>
+                            FadeTransition(
+                          opacity: animation,
+                          child: SlideTransition(
+                            position: Tween<Offset>(
+                              begin: const Offset(0, 0.12),
+                              end: Offset.zero,
+                            ).animate(animation),
+                            child: child,
+                          ),
+                        ),
+                        child: Text(
+                          displayText,
+                          key: ValueKey<String>(displayText),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      AnimatedRotation(
+                        turns: panelOpen ? 0.5 : 0,
+                        duration: motionDuration,
+                        curve: AuroraMotion.standardCurve,
+                        child: const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 2),
-                AnimatedRotation(
-                  turns: panelOpen ? 0.5 : 0,
-                  duration: const Duration(milliseconds: 260),
-                  child: const Icon(Icons.keyboard_arrow_down_rounded,
-                      color: Colors.white, size: 20),
-                ),
-              ]),
+              ),
             ),
           ),
           const Spacer(),
-          // أيقونة البحث في أقصى اليمين دائمًا
-          if (onSearchTap != null)
-            GestureDetector(
-              onTap: onSearchTap,
-              child: const Icon(Icons.search_rounded, color: Colors.white, size: 26),
+          if (showSearchIcon && onSearchTap != null)
+            _TopBarIconButton(
+              icon: Icons.search_rounded,
+              label: 'Search',
+              onPressed: onSearchTap!,
             ),
         ],
       ),
+    );
+  }
+}
+
+class _TopBarIconButton extends StatelessWidget {
+  const _TopBarIconButton({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: label,
+      onPressed: onPressed,
+      icon: Icon(icon, color: Colors.white, size: 26),
+      constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+      padding: EdgeInsets.zero,
+      splashRadius: 22,
     );
   }
 }
