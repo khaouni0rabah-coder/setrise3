@@ -1,12 +1,11 @@
-// lib/features/chat/widgets/app_bar.dart
-//
-// شريط علوي مرن للشات — يدعم title + subtitle + leading + actions
-// محدَّث ليتوافق مع معطيات ChatScreen (subtitle + leading)
-// الألوان من ChatColors (Aurora aliases) — لا ألوان يدوية.
-
 import 'package:flutter/material.dart';
-import '../theme/colors.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_motion.dart';
+import '../../../core/theme/app_text_styles.dart';
+
+/// Compact Aurora chat header. Existing navigation and action callbacks
+/// are intentionally passed through without alteration.
 class ChatAppBar extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -27,14 +26,17 @@ class ChatAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AuroraColors.ofContext(context);
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 8),
       child: Row(
         children: [
-          // زر الرجوع أو أي widget مخصص
-          if (leading != null) leading!,
-
-          // عنوان + subtitle قابل للنقر
+          if (leading != null) ...[
+            leading!,
+            const SizedBox(width: 4),
+          ],
           Expanded(
             child: GestureDetector(
               onTap: onTitleTap,
@@ -43,39 +45,61 @@ class ChatAppBar extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: ChatColors.text,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
+                  AnimatedSwitcher(
+                    duration: reduceMotion
+                        ? Duration.zero
+                        : AuroraMotion.standard,
+                    switchInCurve: AuroraMotion.standardCurve,
+                    switchOutCurve: Curves.easeIn,
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.12),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (subtitle != null)
-                    Text(
-                      subtitle!,
-                      style: const TextStyle(
-                        color: ChatColors.text2,
-                        fontSize: 12,
+                    child: Text(
+                      title,
+                      key: ValueKey<String>(title),
+                      style: AuroraTextStyles.titleLarge.copyWith(
+                        color: colors.textPrimary,
+                        fontSize: 19,
+                        fontWeight: FontWeight.w700,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (subtitle != null)
+                    AnimatedSwitcher(
+                      duration: reduceMotion
+                          ? Duration.zero
+                          : AuroraMotion.micro,
+                      child: Text(
+                        subtitle!,
+                        key: ValueKey<String>(subtitle!),
+                        style: AuroraTextStyles.caption.copyWith(
+                          color: colors.textSecondary,
+                          fontSize: 12,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                 ],
               ),
             ),
           ),
-
-          // أيقونة البحث (اختيارية)
           if (onSearchTap != null)
             IconButton(
-              icon: const Icon(Icons.search, color: ChatColors.accent, size: 24),
+              tooltip: 'Search chat',
+              constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+              icon: Icon(Icons.search_rounded, color: colors.secondary, size: 23),
               onPressed: onSearchTap,
             ),
-
-          // أزرار إضافية (مكالمة، فيديو, ...)
           if (actions != null) ...actions!,
         ],
       ),

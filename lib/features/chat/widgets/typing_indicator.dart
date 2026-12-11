@@ -1,5 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import '../theme/colors.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_motion.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class TypingIndicator extends StatefulWidget {
   final String userName;
@@ -9,38 +14,75 @@ class TypingIndicator extends StatefulWidget {
   State<TypingIndicator> createState() => _TypingIndicatorState();
 }
 
-class _TypingIndicatorState extends State<TypingIndicator> with SingleTickerProviderStateMixin {
-  late AnimationController _ctrl;
+class _TypingIndicatorState extends State<TypingIndicator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(vsync: this, duration: const Duration(seconds: 1))..repeat();
+    _controller = AnimationController(
+      vsync: this,
+      duration: AuroraMotion.typingDot,
+    );
   }
 
   @override
-  void dispose() { _ctrl.dispose(); super.dispose(); }
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final nextReduceMotion = MediaQuery.of(context).disableAnimations;
+    if (nextReduceMotion == _reduceMotion &&
+        (_controller.isAnimating || nextReduceMotion)) {
+      return;
+    }
+    _reduceMotion = nextReduceMotion;
+    if (_reduceMotion) {
+      _controller.stop();
+      _controller.value = 0.5;
+    } else {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final colors = AuroraColors.ofContext(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           AnimatedBuilder(
-            animation: _ctrl,
-            builder: (_, child) => Row(
+            animation: _controller,
+            builder: (context, _) => Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                _Dot(delay: 0, anim: _ctrl),
-                const SizedBox(width: 3),
-                _Dot(delay: 0.2, anim: _ctrl),
-                const SizedBox(width: 3),
-                _Dot(delay: 0.4, anim: _ctrl),
+                _Dot(value: _controller.value, phase: 0, color: colors.secondary,
+                    reduceMotion: _reduceMotion),
+                const SizedBox(width: 4),
+                _Dot(value: _controller.value, phase: 0.33,
+                    color: colors.secondary, reduceMotion: _reduceMotion),
+                const SizedBox(width: 4),
+                _Dot(value: _controller.value, phase: 0.66,
+                    color: colors.secondary, reduceMotion: _reduceMotion),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          Text(widget.userName, style: const TextStyle(color: ChatColors.text2, fontSize: 12)),
+          const SizedBox(width: 9),
+          Text(
+            '${widget.userName} يكتب...',
+            style: AuroraTextStyles.caption.copyWith(
+              color: colors.textSecondary,
+              fontSize: 12,
+            ),
+          ),
         ],
       ),
     );
@@ -48,14 +90,32 @@ class _TypingIndicatorState extends State<TypingIndicator> with SingleTickerProv
 }
 
 class _Dot extends StatelessWidget {
-  final double delay;
-  final Animation<double> anim;
-  const _Dot({required this.delay, required this.anim});
+  final double value;
+  final double phase;
+  final Color color;
+  final bool reduceMotion;
+
+  const _Dot({
+    required this.value,
+    required this.phase,
+    required this.color,
+    required this.reduceMotion,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final val = ((anim.value - delay) % 1.0).clamp(0.0, 1.0);
-    final size = 6.0 + val * 2;
-    return Container(width: size, height: size, decoration: BoxDecoration(color: ChatColors.text2, shape: BoxShape.circle));
+    final wave = (math.sin((value + phase) * math.pi * 2) + 1) / 2;
+    final scale = reduceMotion ? 1.0 : 0.82 + (wave * 0.48);
+    return Transform.scale(
+      scale: scale,
+      child: Container(
+        width: 6,
+        height: 6,
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.65 + wave * 0.35),
+          shape: BoxShape.circle,
+        ),
+      ),
+    );
   }
 }

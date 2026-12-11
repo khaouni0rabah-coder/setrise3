@@ -2,12 +2,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../theme/colors.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_motion.dart';
+import '../../../core/theme/app_physics.dart';
 import '../models/models.dart';
 import '../widgets/bubble.dart';
 import '../widgets/input.dart';
 import '../widgets/reply_bar.dart';
-import '../widgets/day_separator.dart';
 import '../widgets/options_sheet.dart';
 import '../widgets/app_bar.dart';
 import 'call.dart';
@@ -42,9 +43,12 @@ class _ChatScreenState extends State<ChatScreen> {
     super.initState();
     _msgs = _mockMessages();
     _scroll.addListener(() {
-      if (_scroll.hasClients) {
-        setState(() => _showScrollBtn =
-            _scroll.position.pixels < _scroll.position.maxScrollExtent - 400);
+      if (!_scroll.hasClients || !mounted) return;
+      final shouldShow = _scroll.position.pixels <
+          _scroll.position.maxScrollExtent - 400;
+      // Rebuild only when visibility changes, not on every scroll pixel.
+      if (shouldShow != _showScrollBtn) {
+        setState(() => _showScrollBtn = shouldShow);
       }
     });
   }
@@ -222,12 +226,13 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   void _scrollToBottom() {
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
         _scroll.animateTo(
           _scroll.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
+          duration: reduceMotion ? Duration.zero : AuroraMotion.standard,
+          curve: AuroraMotion.standardCurve,
         );
       }
     });
@@ -235,8 +240,11 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AuroraColors.ofContext(context);
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+
     return Scaffold(
-      backgroundColor: ChatColors.bg,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -247,12 +255,12 @@ class _ChatScreenState extends State<ChatScreen> {
                 title: widget.conversation.displayName,
                 subtitle: widget.conversation.user.lastSeenText,
                 leading: IconButton(
-                  icon: const Icon(Icons.arrow_back, color: ChatColors.text),
+                  icon: Icon(Icons.arrow_back_rounded, color: colors.textPrimary),
                   onPressed: () => Navigator.pop(context),
                 ),
                 actions: [
                   IconButton(
-                    icon: const Icon(Icons.call, color: ChatColors.accent),
+                    icon: Icon(Icons.call_rounded, color: colors.secondary),
                     onPressed: () => Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -262,7 +270,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.videocam, color: ChatColors.accent),
+                    icon: Icon(Icons.videocam_rounded, color: colors.secondary),
                     onPressed: () => Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -272,8 +280,8 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                   ),
                   PopupMenuButton<String>(
-                    icon: const Icon(Icons.more_vert, color: ChatColors.text),
-                    color: ChatColors.surface,
+                    icon: Icon(Icons.more_vert_rounded, color: colors.textPrimary),
+                    color: colors.surface,
                     onSelected: _onMenu,
                     itemBuilder: (_) => const [
                       PopupMenuItem(value: 'info', child: Text('معلومات')),
@@ -295,6 +303,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 children: [
                   ListView.builder(
                     controller: _scroll,
+                    physics: const AuroraBouncingScrollPhysics(),
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     itemCount: _msgs.length,
                     itemBuilder: (ctx, i) => MessageBubble(
@@ -316,24 +325,39 @@ class _ChatScreenState extends State<ChatScreen> {
                       onReact: _react,
                     ),
                   ),
-                  if (_showScrollBtn)
-                    Positioned(
-                      bottom: 10,
-                      right: 10,
-                      child: GestureDetector(
-                        onTap: _scrollToBottom,
-                        child: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: ChatColors.surface,
-                            shape: BoxShape.circle,
+                  Positioned(
+                    bottom: 10,
+                    right: 10,
+                    child: IgnorePointer(
+                      ignoring: !_showScrollBtn,
+                      child: AnimatedScale(
+                        scale: _showScrollBtn ? 1 : 0.82,
+                        duration: reduceMotion ? Duration.zero : AuroraMotion.micro,
+                        curve: AuroraMotion.microCurve,
+                        child: AnimatedOpacity(
+                          opacity: _showScrollBtn ? 1 : 0,
+                          duration: reduceMotion ? Duration.zero : AuroraMotion.micro,
+                          child: Material(
+                            color: colors.surface,
+                            shape: const CircleBorder(),
+                            elevation: 3,
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: _scrollToBottom,
+                              child: SizedBox(
+                                width: 44,
+                                height: 44,
+                                child: Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  color: colors.secondary,
+                                ),
+                              ),
+                            ),
                           ),
-                          child: const Icon(Icons.keyboard_arrow_down,
-                              color: ChatColors.accent),
                         ),
                       ),
                     ),
+                  ),
                 ],
               ),
             ),
