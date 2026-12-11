@@ -12,99 +12,183 @@ class AvButton extends StatefulWidget {
   final IconData? icon;
   final VoidCallback? onTap;
   final bool filled, destructive, small;
-  const AvButton({super.key, required this.label, this.icon, this.onTap,
-      this.filled = true, this.destructive = false, this.small = false});
+
+  const AvButton({
+    super.key,
+    required this.label,
+    this.icon,
+    this.onTap,
+    this.filled = true,
+    this.destructive = false,
+    this.small = false,
+  });
+
   @override
   State<AvButton> createState() => _AvButtonState();
 }
 
 class _AvButtonState extends State<AvButton> {
   bool _down = false;
+
   @override
   Widget build(BuildContext context) {
     final c = AvColors.of(context);
     final on = widget.onTap != null;
     final h = widget.small ? 40.0 : AvSize.button;
-    final base = widget.destructive ? c.error : (widget.filled ? c.primary : Colors.transparent);
-    final fg = widget.destructive ? Colors.white : (widget.filled ? c.onPrimary : c.textPrimary);
+    final base = widget.destructive
+        ? c.error
+        : (widget.filled ? c.primary : Colors.transparent);
+    final fg = widget.destructive
+        ? Colors.white
+        : (widget.filled ? c.onPrimary : c.textPrimary);
+
     return Opacity(
       opacity: on ? 1 : AvColors.disabledContent,
-      child: GestureDetector(
-        onTapDown: on ? (_) => setState(() => _down = true) : null,
-        onTapCancel: () => setState(() => _down = false),
-        onTapUp: (_) => setState(() => _down = false),
-        onTap: on ? () { HapticFeedback.mediumImpact(); widget.onTap!(); } : null,
-        child: AnimatedContainer(
-          duration: AvMotion.micro,
-          curve: AvMotion.microCurve,
-          height: h,
-          padding: EdgeInsets.symmetric(horizontal: widget.small ? 16 : 24),
-          decoration: ShapeDecoration(
-            shape: StadiumBorder(
-              side: widget.filled || widget.destructive
-                  ? BorderSide.none
-                  : BorderSide(color: AvColors.hairline(c), width: 1),
+      child: AnimatedScale(
+        scale: _down && on ? 0.98 : 1,
+        duration: AvMotion.micro,
+        curve: AvMotion.microCurve,
+        child: GestureDetector(
+          onTapDown: on ? (_) => setState(() => _down = true) : null,
+          onTapCancel: () => setState(() => _down = false),
+          onTapUp: (_) => setState(() => _down = false),
+          onTap: on
+              ? () {
+                  HapticFeedback.mediumImpact();
+                  widget.onTap!();
+                }
+              : null,
+          child: AnimatedContainer(
+            duration: AvMotion.micro,
+            curve: AvMotion.microCurve,
+            height: h,
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.small ? 16 : 24,
             ),
-            color: on ? base : base.withOpacity(AvColors.disabledContainer),
-          ),
-          child: Stack(alignment: Alignment.center, children: [
-            if (_down)
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: ShapeDecoration(
-                      shape: const StadiumBorder(), color: AvColors.pressed(fg)),
+            decoration: ShapeDecoration(
+              shape: StadiumBorder(
+                side: widget.filled || widget.destructive
+                    ? BorderSide.none
+                    : BorderSide(color: AvColors.hairline(c), width: 1),
+              ),
+              color: on ? base : base.withOpacity(AvColors.disabledContainer),
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                if (_down)
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
+                        shape: const StadiumBorder(),
+                        color: AvColors.pressed(fg),
+                      ),
+                    ),
+                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (widget.icon != null) ...[
+                      Icon(
+                        widget.icon,
+                        size: AvSize.iconSmall,
+                        color: fg,
+                      ),
+                      const SizedBox(width: AvSpace.s8),
+                    ],
+                    Flexible(
+                      child: Text(
+                        widget.label,
+                        overflow: TextOverflow.ellipsis,
+                        style: AvText.button.copyWith(color: fg),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              if (widget.icon != null) ...[
-                Icon(widget.icon, size: AvSize.iconSmall, color: fg),
-                const SizedBox(width: AvSpace.s8),
               ],
-              Flexible(
-                child: Text(widget.label,
-                    overflow: TextOverflow.ellipsis,
-                    style: AvText.button.copyWith(color: fg)),
-              ),
-            ]),
-          ]),
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-class AvIconBtn extends StatelessWidget {
+class AvIconBtn extends StatefulWidget {
   final IconData icon;
   final VoidCallback? onTap;
   final Color? tint;
   final double size;
   final String? badge;
-  const AvIconBtn({super.key, required this.icon, this.onTap, this.tint,
-      this.size = AvSize.icon, this.badge});
+
+  const AvIconBtn({
+    super.key,
+    required this.icon,
+    this.onTap,
+    this.tint,
+    this.size = AvSize.icon,
+    this.badge,
+  });
+
+  @override
+  State<AvIconBtn> createState() => _AvIconBtnState();
+}
+
+class _AvIconBtnState extends State<AvIconBtn> {
+  bool _down = false;
+
   @override
   Widget build(BuildContext context) {
     final c = AvColors.of(context);
-    final on = onTap != null;
-    final color = on ? (tint ?? c.textPrimary) : c.textDisabled;
+    final on = widget.onTap != null;
+    final color = on ? (widget.tint ?? c.textPrimary) : c.textDisabled;
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: on ? () { HapticFeedback.selectionClick(); onTap!(); } : null,
-      child: SizedBox(
-        width: AvSize.touch, height: AvSize.touch,
-        child: Stack(alignment: Alignment.center, children: [
-          Icon(icon, size: size, color: color),
-          if (badge != null)
-            Positioned(
-              right: 3, top: 5,
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 18),
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                decoration: BoxDecoration(color: c.primary, borderRadius: BorderRadius.circular(999)),
-                child: Text(badge!, textAlign: TextAlign.center,
-                    style: AvText.overline.copyWith(color: c.onPrimary)),
-              ),
-            ),
-        ]),
+      onTapDown: on ? (_) => setState(() => _down = true) : null,
+      onTapCancel: () => setState(() => _down = false),
+      onTapUp: (_) => setState(() => _down = false),
+      onTap: on
+          ? () {
+              HapticFeedback.selectionClick();
+              widget.onTap!();
+            }
+          : null,
+      child: AnimatedScale(
+        scale: _down && on ? 0.90 : 1,
+        duration: AvMotion.micro,
+        curve: AvMotion.microCurve,
+        child: SizedBox(
+          width: AvSize.touch,
+          height: AvSize.touch,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Icon(widget.icon, size: widget.size, color: color),
+              if (widget.badge != null)
+                Positioned(
+                  right: 3,
+                  top: 5,
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 18),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 1,
+                    ),
+                    decoration: BoxDecoration(
+                      color: c.primary,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      widget.badge!,
+                      textAlign: TextAlign.center,
+                      style: AvText.overline.copyWith(color: c.onPrimary),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

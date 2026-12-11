@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app_colors.dart';
 import 'app_effects.dart';
 import 'app_icons.dart';
+import 'app_motion.dart';
 import 'app_radius.dart';
 import 'app_text_styles.dart';
 
@@ -120,15 +121,54 @@ class AuroraTheme {
         const EdgeInsets.symmetric(horizontal: 24),
       ),
       textStyle: WidgetStateProperty.all(AuroraTextStyles.button),
-      // Pressed state = 8% onPrimary overlay (spec 7.4).
+      animationDuration: AuroraMotion.micro,
+      // Keep interaction feedback consistent across Material buttons.
       overlayColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.disabled)) return null;
         if (states.contains(WidgetState.pressed)) {
           return tokens.onPrimary
               .withOpacity(AuroraColors.pressedOverlay);
         }
+        if (states.contains(WidgetState.focused)) {
+          return tokens.primary.withOpacity(AuroraColors.focusedRing);
+        }
+        if (states.contains(WidgetState.hovered)) {
+          return tokens.primary.withOpacity(AuroraColors.hoverOverlay);
+        }
         return null;
       }),
     );
+
+    final primaryButtonBackground =
+        WidgetStateProperty.resolveWith<Color>((states) {
+      if (states.contains(WidgetState.disabled)) {
+        return tokens.primary.withOpacity(
+          AuroraColors.disabledContainerOpacity,
+        );
+      }
+      return tokens.primary;
+    });
+    final primaryButtonForeground =
+        WidgetStateProperty.resolveWith<Color>((states) {
+      if (states.contains(WidgetState.disabled)) {
+        return tokens.textDisabled;
+      }
+      return tokens.onPrimary;
+    });
+    final subtleButtonOverlay =
+        WidgetStateProperty.resolveWith<Color?>((states) {
+      if (states.contains(WidgetState.disabled)) return null;
+      if (states.contains(WidgetState.pressed)) {
+        return tokens.primary.withOpacity(AuroraColors.pressedOverlay);
+      }
+      if (states.contains(WidgetState.focused)) {
+        return tokens.primary.withOpacity(AuroraColors.focusedRing);
+      }
+      if (states.contains(WidgetState.hovered)) {
+        return tokens.primary.withOpacity(AuroraColors.hoverOverlay);
+      }
+      return null;
+    });
 
     return ThemeData(
       useMaterial3: true,
@@ -144,6 +184,33 @@ class AuroraTheme {
       iconTheme: IconThemeData(
         size: AuroraIcons.size,
         color: tokens.textPrimary,
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: ButtonStyle(
+          shape: WidgetStateProperty.all(const CircleBorder()),
+          minimumSize: WidgetStateProperty.all(const Size(48, 48)),
+          padding: WidgetStateProperty.all(const EdgeInsets.all(12)),
+          animationDuration: AuroraMotion.micro,
+          overlayColor: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) return null;
+            if (states.contains(WidgetState.pressed)) {
+              return tokens.secondary.withOpacity(
+                AuroraColors.pressedOverlay,
+              );
+            }
+            if (states.contains(WidgetState.focused)) {
+              return tokens.secondary.withOpacity(
+                AuroraColors.focusedRing,
+              );
+            }
+            if (states.contains(WidgetState.hovered)) {
+              return tokens.secondary.withOpacity(
+                AuroraColors.hoverOverlay,
+              );
+            }
+            return null;
+          }),
+        ),
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: tokens.surface,
@@ -179,29 +246,50 @@ class AuroraTheme {
       dividerColor: tokens.divider,
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: stadiumButtonStyle.copyWith(
-          backgroundColor: WidgetStateProperty.all(tokens.primary),
-          foregroundColor: WidgetStateProperty.all(tokens.onPrimary),
+          backgroundColor: primaryButtonBackground,
+          foregroundColor: primaryButtonForeground,
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: stadiumButtonStyle.copyWith(
-          backgroundColor: WidgetStateProperty.all(tokens.primary),
-          foregroundColor: WidgetStateProperty.all(tokens.onPrimary),
+          backgroundColor: primaryButtonBackground,
+          foregroundColor: primaryButtonForeground,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: stadiumButtonStyle.copyWith(
-          backgroundColor:
-              WidgetStateProperty.all(Colors.transparent),
-          foregroundColor: WidgetStateProperty.all(tokens.primary),
+          backgroundColor: WidgetStateProperty.all(Colors.transparent),
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
+            return states.contains(WidgetState.disabled)
+                ? tokens.textDisabled
+                : tokens.primary;
+          }),
+          overlayColor: subtleButtonOverlay,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: stadiumButtonStyle.copyWith(
-          side: WidgetStateProperty.all(
-            BorderSide(color: tokens.divider, width: 1),
-          ),
-          foregroundColor: WidgetStateProperty.all(tokens.textPrimary),
+          side: WidgetStateProperty.resolveWith((states) {
+            if (states.contains(WidgetState.disabled)) {
+              return BorderSide(
+                color: tokens.divider.withOpacity(
+                  AuroraColors.disabledContainerOpacity,
+                ),
+                width: 1,
+              );
+            }
+            if (states.contains(WidgetState.focused) ||
+                states.contains(WidgetState.hovered)) {
+              return BorderSide(color: tokens.primary, width: 1.2);
+            }
+            return BorderSide(color: tokens.divider, width: 1);
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith((states) {
+            return states.contains(WidgetState.disabled)
+                ? tokens.textDisabled
+                : tokens.textPrimary;
+          }),
+          overlayColor: subtleButtonOverlay,
         ),
       ),
       // Inputs: rounded rectangles (NOT Stadium), 1.5px borders,
