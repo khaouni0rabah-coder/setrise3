@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:setrise/core/theme/app_motion.dart';
+import 'package:setrise/core/theme/app_physics.dart';
 import 'post_card.dart';
 import '../models/post_model.dart';
 
@@ -29,8 +31,8 @@ class _SetScreenState extends State<SetScreen> {
   void _goNextPage() {
     if (_currentPage < _posts.length - 1) {
       _pageController.nextPage(
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeOutCubic,
+        duration: AuroraMotion.emphasized,
+        curve: AuroraMotion.emphasizedCurve,
       );
     }
   }
@@ -41,7 +43,7 @@ class _SetScreenState extends State<SetScreen> {
       controller: _pageController,
       scrollDirection: Axis.vertical,
       itemCount: _posts.length,
-      physics: const BouncingScrollPhysics(),
+      physics: const CustomSnapPhysics(parent: BouncingScrollPhysics()),
       onPageChanged: (i) => setState(() => _currentPage = i),
       itemBuilder: (ctx, i) => PostCard(
         post: _posts[i],
