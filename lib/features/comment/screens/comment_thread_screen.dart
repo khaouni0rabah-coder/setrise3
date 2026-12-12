@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_motion.dart';
+import '../../../core/theme/app_physics.dart';
 import 'package:setrise/features/comment/adapters/comment_item_thread_mapper.dart';
 import 'package:setrise/features/comment/controllers/comment_thread_controller.dart';
 import 'package:setrise/features/comment/domain/comment_engagement.dart';
@@ -247,7 +250,7 @@ class _CommentThreadScreenState extends ConsumerState<CommentThreadScreen> {
       username: author.handle,
       avatarUrl: author.avatarUrl,
       isVerified: widget.isVerifiedUser?.call(author.id) ?? false,
-      accent: Theme.of(context).colorScheme.primary,
+      accent: AuroraColors.ofContext(context).brandViolet,
     );
   }
 
@@ -364,7 +367,7 @@ class _CommentThreadScreenState extends ConsumerState<CommentThreadScreen> {
                   sheetContext,
                   () => controller.deleteOwnComment(item.id),
                 ),
-                color: Theme.of(context).colorScheme.error,
+                color: AuroraColors.ofContext(context).error,
               )
             else
               _optionTile(
@@ -544,6 +547,7 @@ class _CommentThreadScreenState extends ConsumerState<CommentThreadScreen> {
     final controller = ref.watch(commentThreadControllerProvider(widget.target));
     final comments = _buildTree(controller);
     final title = widget.focusCommentId == null ? 'Comments' : 'Thread';
+    final colors = AuroraColors.ofContext(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -557,7 +561,7 @@ class _CommentThreadScreenState extends ConsumerState<CommentThreadScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    color: colors.textSecondary,
                   ),
             ),
           ],
@@ -593,7 +597,7 @@ class _CommentThreadScreenState extends ConsumerState<CommentThreadScreen> {
                   controller: _scrollController,
                   // A soft spring at the edges makes long comment threads feel
                   // less rigid without changing the scroll layout itself.
-                  physics: const BouncingScrollPhysics(
+                  physics: const AuroraBouncingScrollPhysics(
                     parent: AlwaysScrollableScrollPhysics(),
                   ),
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
@@ -652,7 +656,7 @@ class _CommentThreadScreenState extends ConsumerState<CommentThreadScreen> {
                         child: Text(
                           controller.errorMessage!,
                           style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
+                            color: colors.error,
                           ),
                         ),
                       ),
@@ -669,40 +673,53 @@ class _CommentThreadScreenState extends ConsumerState<CommentThreadScreen> {
 
   Widget _buildComposer() {
     final theme = Theme.of(context);
+    final colors = AuroraColors.ofContext(context);
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
     return SafeArea(
       top: false,
       child: Material(
-        color: theme.colorScheme.surface,
-        elevation: 4,
+        color: colors.surface,
+        elevation: 0,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (_replyTarget != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.reply_rounded, size: 16),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          'Replying to ${_replyTarget!.username.startsWith('@') ? _replyTarget!.username : '@${_replyTarget!.username}'}',
-                          style: theme.textTheme.labelMedium,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+              AnimatedSize(
+                duration: reduceMotion ? Duration.zero : AuroraMotion.standard,
+                curve: AuroraMotion.standardCurve,
+                alignment: Alignment.topCenter,
+                child: _replyTarget == null
+                    ? const SizedBox.shrink()
+                    : Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          children: [
+                            Icon(Icons.reply_rounded,
+                                size: 16, color: colors.secondary),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'Replying to ${_replyTarget!.username.startsWith('@') ? _replyTarget!.username : '@${_replyTarget!.username}'}',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: colors.textSecondary,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'Cancel reply',
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () =>
+                                  setState(() => _replyTarget = _focusedItem),
+                              icon: Icon(Icons.close_rounded,
+                                  size: 18, color: colors.textSecondary),
+                            ),
+                          ],
                         ),
                       ),
-                      IconButton(
-                        tooltip: 'Cancel reply',
-                        visualDensity: VisualDensity.compact,
-                        onPressed: () => setState(() => _replyTarget = _focusedItem),
-                        icon: const Icon(Icons.close, size: 18),
-                      ),
-                    ],
-                  ),
-                ),
+              ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -723,7 +740,10 @@ class _CommentThreadScreenState extends ConsumerState<CommentThreadScreen> {
                                 : 'Reply to ${_replyTarget!.authorName}…',
                         isDense: true,
                         filled: true,
-                        fillColor: theme.colorScheme.surfaceContainerHighest,
+                        fillColor: colors.surfaceVariant,
+                        hintStyle: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.textDisabled,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(22),
                           borderSide: BorderSide.none,
@@ -732,6 +752,9 @@ class _CommentThreadScreenState extends ConsumerState<CommentThreadScreen> {
                           horizontal: 16,
                           vertical: 11,
                         ),
+                      ),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.textPrimary,
                       ),
                       onSubmitted: (_) {
                         if (!(_focusedItem?.isDeleted ?? false)) _sendComment();
@@ -744,13 +767,28 @@ class _CommentThreadScreenState extends ConsumerState<CommentThreadScreen> {
                     onPressed: _sending || (_focusedItem?.isDeleted ?? false)
                         ? null
                         : _sendComment,
-                    icon: _sending
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.send_rounded),
+                    style: IconButton.styleFrom(
+                      backgroundColor: colors.brandViolet,
+                      foregroundColor: colors.onBrandViolet,
+                      disabledBackgroundColor:
+                          colors.brandViolet.withOpacity(0.12),
+                      disabledForegroundColor: colors.textDisabled,
+                      minimumSize: const Size(44, 44),
+                    ),
+                    icon: AnimatedSwitcher(
+                      duration: reduceMotion ? Duration.zero : AuroraMotion.micro,
+                      child: _sending
+                          ? const SizedBox(
+                              key: ValueKey('sending'),
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(
+                              key: ValueKey('send'),
+                              Icons.send_rounded,
+                            ),
+                    ),
                   ),
                 ],
               ),
@@ -769,11 +807,12 @@ class _InlineError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AuroraColors.ofContext(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 32),
       child: Column(
         children: [
-          Icon(Icons.cloud_off_outlined, color: Theme.of(context).colorScheme.error, size: 32),
+          Icon(Icons.cloud_off_outlined, color: colors.error, size: 32),
           const SizedBox(height: 8),
           Text(message, textAlign: TextAlign.center),
           TextButton.icon(
@@ -793,6 +832,7 @@ class _EmptyComments extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AuroraColors.ofContext(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 42, horizontal: 20),
       child: Column(
@@ -800,7 +840,7 @@ class _EmptyComments extends StatelessWidget {
           Icon(
             Icons.forum_outlined,
             size: 44,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            color: colors.secondary,
           ),
           const SizedBox(height: 10),
           Text(
@@ -811,7 +851,9 @@ class _EmptyComments extends StatelessWidget {
           Text(
             'Start the conversation with the first comment.',
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: colors.textSecondary,
+            ),
           ),
           const SizedBox(height: 10),
           OutlinedButton(

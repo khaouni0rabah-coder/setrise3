@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../theme/app_colors.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_motion.dart';
+import '../../../core/theme/app_physics.dart';
 import '../models/comment_model.dart';
 import '../data/mock_comments.dart';
 import '../../shar/screens/share_sheet.dart';
@@ -45,7 +47,7 @@ class _CommentsScreenState extends State<CommentsScreen>
     super.initState();
     _sendAnim = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 200),
+      duration: AuroraMotion.micro,
     );
     _comments = generateMockComments();
   }
@@ -65,7 +67,11 @@ class _CommentsScreenState extends State<CommentsScreen>
     if (text.isEmpty && _pendingMedia.isEmpty) return;
 
     HapticFeedback.mediumImpact();
-    _sendAnim.forward().then((_) => _sendAnim.reverse());
+    if (!MediaQuery.of(context).disableAnimations) {
+      _sendAnim.forward().then((_) {
+        if (mounted) _sendAnim.reverse();
+      });
+    }
 
     final newComment = CommentVM(
       id: '${DateTime.now().millisecondsSinceEpoch}',
@@ -189,9 +195,10 @@ class _CommentsScreenState extends State<CommentsScreen>
 
   // ── More Sheet ──────────────────────────────────────────────
   void _showMoreSheet(CommentVM c) {
+    final colors = AuroraColors.ofContext(context);
     showModalBottomSheet(
       context: context,
-      backgroundColor: CommentColors.bottomSheet,
+      backgroundColor: colors.surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (_) => _MoreSheet(
@@ -223,9 +230,10 @@ class _CommentsScreenState extends State<CommentsScreen>
   }
 
   void _showReportSheet(CommentVM c) {
+    final colors = AuroraColors.ofContext(context);
     showModalBottomSheet(
       context: context,
-      backgroundColor: CommentColors.bottomSheet,
+      backgroundColor: colors.surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (_) => _ReportSheet(
@@ -234,7 +242,7 @@ class _CommentsScreenState extends State<CommentsScreen>
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Reported: $reason'),
-              backgroundColor: Colors.red,
+              backgroundColor: colors.error,
               duration: const Duration(seconds: 2),
             ),
           );
@@ -245,8 +253,10 @@ class _CommentsScreenState extends State<CommentsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final colors = AuroraColors.ofContext(context);
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
     return Scaffold(
-      backgroundColor: CommentColors.background,
+      backgroundColor: colors.background,
       body: Column(
         children: [
           // Top Bar
@@ -254,25 +264,22 @@ class _CommentsScreenState extends State<CommentsScreen>
             bottom: false,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
+                color: colors.surface,
                 border: Border(
-                    bottom:
-                        BorderSide(color: CommentColors.divider, width: 1)),
+                    bottom: BorderSide(color: colors.divider, width: 1)),
               ),
               child: Row(
                 children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: CommentColors.surface,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.close,
-                          size: 18, color: CommentColors.textPrimary),
+                  IconButton(
+                    tooltip: 'Close comments',
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 44,
+                      height: 44,
                     ),
+                    onPressed: () => Navigator.pop(context),
+                    icon: Icon(Icons.close_rounded, color: colors.textPrimary),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -280,16 +287,18 @@ class _CommentsScreenState extends State<CommentsScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(_title,
-                            style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w800,
-                                color: CommentColors.textPrimary)),
+                        Text(
+                          _title,
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            color: colors.textPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                         Text(
                           '$_totalComments comments • ${widget.contextName}',
-                          style: const TextStyle(
-                              fontSize: 11,
-                              color: CommentColors.textSecondary),
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: colors.textSecondary,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -303,16 +312,25 @@ class _CommentsScreenState extends State<CommentsScreen>
 
           // Comments List
           Expanded(
-            child: _totalComments == 0
-                ? _EmptyState(accent: widget.accent)
-                : ListView.builder(
+            child: AnimatedSwitcher(
+              duration: reduceMotion ? Duration.zero : AuroraMotion.standard,
+              switchInCurve: AuroraMotion.standardCurve,
+              child: _totalComments == 0
+                  ? _EmptyState(
+                      key: const ValueKey('comments-empty'),
+                      accent: widget.accent,
+                    )
+                  : ListView.builder(
+                    key: const ValueKey('comments-list'),
                     controller: _scrollCtrl,
+                    physics: const AuroraBouncingScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                     itemCount: _comments.length,
                     itemBuilder: (_, i) {
                       final c = _comments[i];
-                      if (c.isDeleted) return const _DeletedCard();
-                      return _CommentCard(
+                      final commentCard = c.isDeleted
+                          ? const _DeletedCard()
+                          : _CommentCard(
                         comment: c,
                         accent: widget.accent,
                         timeAgo: _timeAgo(c.date),
@@ -363,14 +381,35 @@ class _CommentsScreenState extends State<CommentsScreen>
                           buildReply: (_) => const SizedBox(),
                         ),
                       );
+                      return TweenAnimationBuilder<double>(
+                        key: ValueKey(c.id),
+                        tween: Tween<double>(begin: 0, end: 1),
+                        duration: reduceMotion
+                            ? Duration.zero
+                            : AuroraMotion.passiveMount,
+                        curve: AuroraMotion.passiveMountCurve,
+                        child: commentCard,
+                        builder: (context, value, child) => Opacity(
+                          opacity: value,
+                          child: Transform.translate(
+                            offset: Offset(
+                              0,
+                              (1 - value) * AuroraMotion.passiveMountTranslateY,
+                            ),
+                            child: child,
+                          ),
+                        ),
+                      );
                     },
                   ),
+            ),
           ),
 
           // Input Bar
           _InputBar(
             ctrl: _textCtrl,
             focusNode: _focusNode,
+            sendAnimation: _sendAnim,
             accent: widget.accent,
             isRecording: _isRecording,
             replyingToName: _replyingToName,
@@ -446,6 +485,7 @@ class _CommentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AuroraColors.ofContext(context);
     if (comment.isDeleted) return const _DeletedCard();
 
     return Padding(
@@ -480,7 +520,7 @@ class _CommentCard extends StatelessWidget {
                   width: 2,
                   height: 40,
                   margin: const EdgeInsets.only(top: 4),
-                  color: CommentColors.divider,
+                  color: colors.divider,
                 ),
             ],
           ),
@@ -496,10 +536,10 @@ class _CommentCard extends StatelessWidget {
                       onTap: onUserTap,
                       child: Text(
                         comment.userName,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: CommentColors.textPrimary),
+                            color: colors.textPrimary),
                       ),
                     ),
                     if (comment.isOwn) ...[
@@ -522,17 +562,17 @@ class _CommentCard extends StatelessWidget {
                     ],
                     const SizedBox(width: 6),
                     Text(timeAgo,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 11,
-                            color: CommentColors.textSecondary)),
+                            color: colors.textSecondary)),
                     const Spacer(),
                     GestureDetector(
                       onTap: onMore,
-                      child: const Padding(
+                      child: Padding(
                         padding: EdgeInsets.only(left: 8),
-                        child: Icon(Icons.more_horiz,
+                        child: Icon(Icons.more_horiz_rounded,
                             size: 18,
-                            color: CommentColors.textSecondary),
+                            color: colors.textSecondary),
                       ),
                     ),
                   ],
@@ -542,9 +582,9 @@ class _CommentCard extends StatelessWidget {
                 // Text
                 if (comment.text != null)
                   Text(comment.text!,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 14,
-                          color: CommentColors.textPrimary,
+                          color: colors.textPrimary,
                           height: 1.5)),
 
                 // Media
@@ -564,9 +604,10 @@ class _CommentCard extends StatelessWidget {
                           ? Icons.arrow_upward_rounded
                           : Icons.arrow_upward_outlined,
                       label: _fmt(comment.upvotes),
+                      semanticLabel: 'Upvote comment',
                       color: comment.upvoted
-                          ? CommentColors.upvoteActive
-                          : CommentColors.textSecondary,
+                          ? colors.secondary
+                          : colors.textSecondary,
                       onTap: onUpvote,
                     ),
                     const SizedBox(width: 14),
@@ -576,9 +617,10 @@ class _CommentCard extends StatelessWidget {
                           ? Icons.favorite_rounded
                           : Icons.favorite_border_rounded,
                       label: _fmt(comment.likes),
+                      semanticLabel: 'Like comment',
                       color: comment.liked
-                          ? CommentColors.likeActive
-                          : CommentColors.textSecondary,
+                          ? colors.like
+                          : colors.textSecondary,
                       onTap: onLike,
                     ),
                     const SizedBox(width: 14),
@@ -587,7 +629,8 @@ class _CommentCard extends StatelessWidget {
                       icon: Icons.chat_bubble_outline_rounded,
                       label:
                           isReply ? 'Reply' : _fmt(replies.length),
-                      color: CommentColors.textSecondary,
+                      semanticLabel: 'Reply to comment',
+                      color: colors.textSecondary,
                       onTap: onReply,
                     ),
                     const SizedBox(width: 14),
@@ -597,9 +640,10 @@ class _CommentCard extends StatelessWidget {
                           ? Icons.bookmark_rounded
                           : Icons.bookmark_border_rounded,
                       label: '',
+                      semanticLabel: 'Save comment',
                       color: comment.saved
-                          ? CommentColors.saveActive
-                          : CommentColors.textSecondary,
+                          ? colors.brandViolet
+                          : colors.textSecondary,
                       onTap: onSave,
                     ),
                     const SizedBox(width: 14),
@@ -607,19 +651,34 @@ class _CommentCard extends StatelessWidget {
                     _ActionBtn(
                       icon: Icons.ios_share_rounded,
                       label: '',
-                      color: CommentColors.textSecondary,
+                      semanticLabel: 'Share comment',
+                      color: colors.textSecondary,
                       onTap: onShare,
                     ),
                   ],
                 ),
 
                 // Replies thread
-                if (replies.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  ...replies.map((r) => r.isDeleted
-                      ? const _DeletedCard()
-                      : buildReply(r)),
-                ],
+                AnimatedSize(
+                  duration: MediaQuery.of(context).disableAnimations
+                      ? Duration.zero
+                      : AuroraMotion.standard,
+                  curve: AuroraMotion.standardCurve,
+                  alignment: Alignment.topCenter,
+                  child: replies.isEmpty
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: replies
+                                .map((r) => r.isDeleted
+                                    ? const _DeletedCard()
+                                    : buildReply(r))
+                                .toList(growable: false),
+                          ),
+                        ),
+                ),
               ],
             ),
           ),
@@ -641,34 +700,67 @@ class _CommentCard extends StatelessWidget {
 class _ActionBtn extends StatelessWidget {
   final IconData icon;
   final String label;
+  final String semanticLabel;
   final Color color;
   final VoidCallback onTap;
 
   const _ActionBtn({
     required this.icon,
     required this.label,
+    required this.semanticLabel,
     required this.color,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 18, color: color),
-          if (label.isNotEmpty) ...[
-            const SizedBox(width: 3),
-            Text(label,
-                style: TextStyle(
-                    fontSize: 12,
-                    color: color,
-                    fontWeight: FontWeight.w600)),
-          ],
-        ],
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      value: label.isEmpty ? null : label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 40, minWidth: 32),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedSwitcher(
+                    duration: reduceMotion ? Duration.zero : AuroraMotion.micro,
+                    switchInCurve: AuroraMotion.microCurve,
+                    transitionBuilder: (child, animation) => ScaleTransition(
+                      scale: animation,
+                      child: FadeTransition(opacity: animation, child: child),
+                    ),
+                    child: Icon(
+                      icon,
+                      key: ValueKey(icon.codePoint),
+                      size: 18,
+                      color: color,
+                    ),
+                  ),
+                  if (label.isNotEmpty) ...[
+                    const SizedBox(width: 3),
+                    Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: color,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -684,6 +776,7 @@ class _MediaPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AuroraColors.ofContext(context);
     final images =
         media.where((m) => m.type == CommentMediaType.image).toList();
     final videos =
@@ -709,15 +802,14 @@ class _MediaPreview extends StatelessWidget {
                       children: [
                         Container(
                           decoration: BoxDecoration(
-                            color: CommentColors.surface,
+                            color: colors.surface,
                             borderRadius:
                                 BorderRadius.circular(10),
                           ),
-                          child: const Center(
+                          child: Center(
                             child: Icon(Icons.image_rounded,
                                 size: 32,
-                                color:
-                                    CommentColors.textSecondary),
+                                color: colors.textSecondary),
                           ),
                         ),
                         if (images.length > 4 &&
@@ -836,6 +928,7 @@ class _MediaPreview extends StatelessWidget {
 class _InputBar extends StatelessWidget {
   final TextEditingController ctrl;
   final FocusNode focusNode;
+  final Animation<double> sendAnimation;
   final Color accent;
   final bool isRecording;
   final String? replyingToName;
@@ -850,6 +943,7 @@ class _InputBar extends StatelessWidget {
   const _InputBar({
     required this.ctrl,
     required this.focusNode,
+    required this.sendAnimation,
     required this.accent,
     required this.isRecording,
     required this.replyingToName,
@@ -864,20 +958,25 @@ class _InputBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AuroraColors.ofContext(context);
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
     return Container(
-      decoration: const BoxDecoration(
-        color: CommentColors.surface,
-        border: Border(
-            top: BorderSide(color: CommentColors.divider)),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: Border(top: BorderSide(color: colors.divider)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           // Replying to
-          if (replyingToName != null)
-            Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 16, vertical: 7),
+          AnimatedSize(
+            duration: reduceMotion ? Duration.zero : AuroraMotion.standard,
+            curve: AuroraMotion.standardCurve,
+            alignment: Alignment.topCenter,
+            child: replyingToName == null
+                ? const SizedBox.shrink()
+                : Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
               color: accent.withOpacity(0.1),
               child: Row(
                 children: [
@@ -890,19 +989,25 @@ class _InputBar extends StatelessWidget {
                           color: accent,
                           fontWeight: FontWeight.w600)),
                   const Spacer(),
-                  GestureDetector(
-                    onTap: onCancelReply,
-                    child: const Icon(Icons.close,
-                        size: 14,
-                        color: CommentColors.textSecondary),
+                  IconButton(
+                    tooltip: 'Cancel reply',
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+                    onPressed: onCancelReply,
+                    icon: Icon(Icons.close_rounded, size: 17, color: colors.textSecondary),
                   ),
                 ],
               ),
             ),
+          ),
 
           // Pending media preview
-          if (pendingMedia.isNotEmpty)
-            SizedBox(
+          AnimatedSize(
+            duration: reduceMotion ? Duration.zero : AuroraMotion.standard,
+            curve: AuroraMotion.standardCurve,
+            child: pendingMedia.isEmpty
+                ? const SizedBox.shrink()
+                : SizedBox(
               height: 76,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
@@ -920,7 +1025,7 @@ class _InputBar extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: m.type == CommentMediaType.audio
                               ? accent.withOpacity(0.1)
-                              : CommentColors.inputBackground,
+                              : colors.surfaceVariant,
                           borderRadius:
                               BorderRadius.circular(10),
                           border: Border.all(
@@ -934,24 +1039,25 @@ class _InputBar extends StatelessWidget {
                                   : Icons.mic_rounded,
                           color: m.type == CommentMediaType.audio
                               ? accent
-                              : CommentColors.textSecondary,
+                              : colors.textSecondary,
                           size: 22,
                         ),
                       ),
                       Positioned(
                         top: 0,
                         right: 4,
-                        child: GestureDetector(
-                          onTap: () => onRemoveMedia(i),
-                          child: Container(
-                            width: 18,
-                            height: 18,
-                            decoration: const BoxDecoration(
-                                color: Colors.red,
-                                shape: BoxShape.circle),
-                            child: const Icon(Icons.close,
-                                size: 11,
-                                color: Colors.white),
+                        child: IconButton(
+                          tooltip: 'Remove attachment',
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints.tightFor(
+                            width: 28,
+                            height: 28,
+                          ),
+                          onPressed: () => onRemoveMedia(i),
+                          icon: Icon(
+                            Icons.cancel_rounded,
+                            size: 19,
+                            color: colors.error,
                           ),
                         ),
                       ),
@@ -960,37 +1066,51 @@ class _InputBar extends StatelessWidget {
                 },
               ),
             ),
+          ),
 
           // Recording bar
-          if (isRecording)
-            Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 16, vertical: 7),
-              color: Colors.red.withOpacity(0.05),
-              child: Row(
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                        color: Colors.red,
-                        shape: BoxShape.circle),
-                  ),
-                  const SizedBox(width: 8),
-                  const Text('Recording voice message...',
-                      style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.red,
-                          fontWeight: FontWeight.w600)),
-                  const Spacer(),
-                  const Text('Tap ■ to stop',
-                      style: TextStyle(
-                          fontSize: 11,
-                          color:
-                              CommentColors.textSecondary)),
-                ],
-              ),
-            ),
+          AnimatedSwitcher(
+            duration: reduceMotion ? Duration.zero : AuroraMotion.micro,
+            child: isRecording
+                ? Container(
+                    key: const ValueKey('recording'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 7,
+                    ),
+                    color: colors.error.withOpacity(0.06),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: colors.error,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Recording voice message...',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: colors.error,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          'Tap ■ to stop',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
 
           // Main input row
           Padding(
@@ -1001,13 +1121,15 @@ class _InputBar extends StatelessWidget {
                 // Image
                 _Btn(
                     icon: Icons.image_outlined,
-                    color: CommentColors.textSecondary,
+                    tooltip: 'Add image',
+                    color: colors.textSecondary,
                     onTap: onAddImage),
                 const SizedBox(width: 4),
                 // Video
                 _Btn(
                     icon: Icons.videocam_outlined,
-                    color: CommentColors.textSecondary,
+                    tooltip: 'Add video',
+                    color: colors.textSecondary,
                     onTap: onAddVideo),
                 const SizedBox(width: 4),
                 // Mic
@@ -1015,9 +1137,10 @@ class _InputBar extends StatelessWidget {
                   icon: isRecording
                       ? Icons.stop_circle_outlined
                       : Icons.mic_none_rounded,
+                  tooltip: isRecording ? 'Stop recording' : 'Record voice message',
                   color: isRecording
-                      ? Colors.red
-                      : CommentColors.textSecondary,
+                      ? colors.error
+                      : colors.textSecondary,
                   onTap: onRecord,
                 ),
                 const SizedBox(width: 8),
@@ -1029,17 +1152,16 @@ class _InputBar extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
-                      color: CommentColors.inputBackground,
+                      color: colors.surfaceVariant,
                       borderRadius:
                           BorderRadius.circular(22),
                     ),
                     child: TextField(
                       controller: ctrl,
                       focusNode: focusNode,
-                      style: const TextStyle(
-                          fontSize: 14,
-                          color:
-                              CommentColors.textPrimary),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: colors.textPrimary,
+                      ),
                       maxLines: null,
                       decoration: InputDecoration(
                         hintText: isRecording
@@ -1047,10 +1169,9 @@ class _InputBar extends StatelessWidget {
                             : replyingToName != null
                                 ? 'Reply to $replyingToName...'
                                 : 'Add a comment...',
-                        hintStyle: const TextStyle(
-                            fontSize: 14,
-                            color:
-                                CommentColors.textHint),
+                        hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: colors.textDisabled,
+                        ),
                         border: InputBorder.none,
                         isDense: true,
                         contentPadding: EdgeInsets.zero,
@@ -1061,16 +1182,26 @@ class _InputBar extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 // Send button
-                GestureDetector(
-                  onTap: onSend,
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                        color: accent,
-                        shape: BoxShape.circle),
-                    child: const Icon(Icons.send_rounded,
-                        size: 18, color: Colors.white),
+                ScaleTransition(
+                  scale: Tween<double>(begin: 1, end: 1.08).animate(
+                    CurvedAnimation(
+                      parent: sendAnimation,
+                      curve: AuroraMotion.microCurve,
+                    ),
+                  ),
+                  child: Material(
+                    color: colors.brandViolet,
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: onSend,
+                      child: SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: Icon(Icons.send_rounded,
+                            size: 18, color: colors.onBrandViolet),
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -1084,25 +1215,29 @@ class _InputBar extends StatelessWidget {
 
 class _Btn extends StatelessWidget {
   final IconData icon;
+  final String tooltip;
   final Color color;
   final VoidCallback onTap;
-  const _Btn(
-      {required this.icon,
-      required this.color,
-      required this.onTap});
+
+  const _Btn({
+    required this.icon,
+    required this.tooltip,
+    required this.color,
+    required this.onTap,
+  });
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 36,
-          height: 36,
-          decoration: const BoxDecoration(
-              color: CommentColors.inputBackground,
-              shape: BoxShape.circle),
-          child: Icon(icon, size: 18, color: color),
-        ),
-      );
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onTap,
+      iconSize: 20,
+      visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+      splashRadius: 22,
+      icon: Icon(icon, color: color),
+    );
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -1124,6 +1259,7 @@ class _MoreSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AuroraColors.ofContext(context);
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -1135,8 +1271,7 @@ class _MoreSheet extends StatelessWidget {
               height: 4,
               margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
-                  color: CommentColors.textSecondary
-                      .withOpacity(0.4),
+                  color: colors.textSecondary.withOpacity(0.4),
                   borderRadius: BorderRadius.circular(2)),
             ),
             _SheetTile(
@@ -1148,20 +1283,20 @@ class _MoreSheet extends StatelessWidget {
               _SheetTile(
                 icon: Icons.delete_outline_rounded,
                 label: 'Delete Comment',
-                color: CommentColors.deleteRed,
+                color: colors.error,
                 onTap: onDelete!,
               ),
             if (!isOwn && onReport != null)
               _SheetTile(
                 icon: Icons.flag_outlined,
                 label: 'Report Comment',
-                color: CommentColors.deleteRed,
+                color: colors.error,
                 onTap: onReport!,
               ),
             _SheetTile(
               icon: Icons.block_rounded,
               label: 'Block User',
-              color: CommentColors.deleteRed,
+              color: colors.error,
               onTap: () => Navigator.pop(context),
             ),
             _SheetTile(
@@ -1182,6 +1317,7 @@ class _ReportSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AuroraColors.ofContext(context);
     final reasons = [
       'Spam',
       'Harassment or bullying',
@@ -1202,26 +1338,26 @@ class _ReportSheet extends StatelessWidget {
               height: 4,
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
-                  color: CommentColors.textSecondary
-                      .withOpacity(0.4),
+                  color: colors.textSecondary.withOpacity(0.4),
                   borderRadius: BorderRadius.circular(2)),
             ),
-            const Padding(
+            Padding(
               padding:
                   EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text('Report Comment',
                     style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                        color: CommentColors.deleteRed)),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: colors.error,
+                    )),
               ),
             ),
             ...reasons.map((r) => _SheetTile(
                   icon: Icons.flag_outlined,
                   label: r,
-                  color: CommentColors.textPrimary,
+                  color: colors.textPrimary,
                   onTap: () => onReport(r),
                 )),
           ],
@@ -1234,24 +1370,25 @@ class _ReportSheet extends StatelessWidget {
 class _SheetTile extends StatelessWidget {
   final IconData icon;
   final String label;
-  final Color color;
+  final Color? color;
   final VoidCallback onTap;
 
   const _SheetTile({
     required this.icon,
     required this.label,
     required this.onTap,
-    this.color = CommentColors.textPrimary,
+    this.color,
   });
 
   @override
   Widget build(BuildContext context) {
+    final tileColor = color ?? AuroraColors.ofContext(context).textPrimary;
     return ListTile(
-      leading: Icon(icon, color: color, size: 22),
+      leading: Icon(icon, color: tileColor, size: 22),
       title: Text(label,
           style: TextStyle(
               fontSize: 14,
-              color: color,
+              color: tileColor,
               fontWeight: FontWeight.w500)),
       onTap: onTap,
       dense: true,
@@ -1264,19 +1401,21 @@ class _DeletedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final muted = AuroraColors.ofContext(context).textSecondary;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
-        children: const [
-          Icon(Icons.remove_circle_outline,
-              size: 14,
-              color: CommentColors.textSecondary),
-          SizedBox(width: 6),
-          Text('Comment deleted.',
-              style: TextStyle(
-                  fontSize: 12,
-                  color: CommentColors.textSecondary,
-                  fontStyle: FontStyle.italic)),
+        children: [
+          Icon(Icons.remove_circle_outline, size: 14, color: muted),
+          const SizedBox(width: 6),
+          Text(
+            'Comment deleted.',
+            style: TextStyle(
+              fontSize: 12,
+              color: muted,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
         ],
       ),
     );
@@ -1285,27 +1424,38 @@ class _DeletedCard extends StatelessWidget {
 
 class _EmptyState extends StatelessWidget {
   final Color accent;
-  const _EmptyState({required this.accent});
+  const _EmptyState({super.key, required this.accent});
 
   @override
   Widget build(BuildContext context) {
+    final colors = AuroraColors.ofContext(context);
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.chat_bubble_outline_rounded,
-              size: 56, color: accent.withOpacity(0.25)),
+          TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: reduceMotion ? 1 : 0.94, end: 1),
+            duration: reduceMotion ? Duration.zero : AuroraMotion.standard,
+            curve: AuroraMotion.standardCurve,
+            child: Icon(Icons.chat_bubble_outline_rounded,
+                size: 56, color: accent.withOpacity(0.25)),
+            builder: (context, scale, child) => Transform.scale(
+              scale: scale,
+              child: child,
+            ),
+          ),
           const SizedBox(height: 12),
-          const Text('No comments yet',
-              style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: CommentColors.textSecondary)),
+          Text('No comments yet',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: colors.textSecondary,
+                fontWeight: FontWeight.w700,
+              )),
           const SizedBox(height: 4),
-          const Text('Be the first to comment!',
-              style: TextStyle(
-                  fontSize: 13,
-                  color: CommentColors.textHint)),
+          Text('Be the first to comment!',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: colors.textDisabled,
+              )),
         ],
       ),
     );

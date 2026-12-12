@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_motion.dart';
 import '../models/comment_thread_node.dart';
 
 typedef CommentThreadNodeCallback = void Function(CommentThreadNode node);
@@ -155,6 +157,7 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
   Widget build(BuildContext context) {
     final node = widget.node;
     final theme = Theme.of(context);
+    final colors = AuroraColors.ofContext(context);
 
     // IntrinsicHeight lets the connector painter span the whole reply subtree.
     // Comment lists should still be paginated; do not mount an unlimited tree.
@@ -162,13 +165,12 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final dragProgress =
         (_horizontalDragDelta / 76).clamp(-1.0, 1.0).toDouble();
-    final swipeColor = dragProgress >= 0
-        ? theme.colorScheme.error
-        : theme.colorScheme.primary;
+    // Swipe-right is Like, not Error; swipe-left opens More actions.
+    final swipeColor = dragProgress >= 0 ? colors.like : colors.secondary;
     final reduceMotion = MediaQuery.of(context).disableAnimations;
     final entranceDuration = reduceMotion
         ? Duration.zero
-        : const Duration(milliseconds: 240);
+        : AuroraMotion.passiveMount;
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onLongPressStart: widget.onLongPress == null
@@ -256,29 +258,28 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
             ),
             duration: _isHorizontalDragging || reduceMotion
                 ? Duration.zero
-                : const Duration(milliseconds: 190),
-            curve: Curves.easeOutCubic,
+                : AuroraMotion.standard,
+            curve: AuroraMotion.standardCurve,
             child: AnimatedScale(
               scale: _isLongPressed ? 1.018 : 1,
               duration: reduceMotion
                   ? Duration.zero
-                  : const Duration(milliseconds: 150),
-              curve: Curves.easeOutBack,
+                  : AuroraMotion.micro,
+              curve: AuroraMotion.microCurve,
               child: AnimatedContainer(
                 duration: reduceMotion
                     ? Duration.zero
-                    : const Duration(milliseconds: 150),
-                curve: Curves.easeOutCubic,
+                    : AuroraMotion.micro,
+                curve: AuroraMotion.microCurve,
                 decoration: BoxDecoration(
                   color: _isLongPressed
-                      ? theme.colorScheme.surfaceContainerHighest
-                          .withOpacity(0.48)
+                      ? colors.surfaceVariant.withOpacity(0.48)
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: _isLongPressed
                       ? [
                           BoxShadow(
-                            color: theme.colorScheme.primary.withOpacity(0.10),
+                            color: colors.brandViolet.withOpacity(0.10),
                             blurRadius: 18,
                             spreadRadius: 1,
                           ),
@@ -288,18 +289,18 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
                 child: AnimatedOpacity(
                   opacity: _hasEntered || reduceMotion ? 1 : 0,
                   duration: entranceDuration,
-                  curve: Curves.easeOutCubic,
+                  curve: AuroraMotion.passiveMountCurve,
                   child: AnimatedSlide(
                     offset: _hasEntered || reduceMotion
                         ? Offset.zero
                         : const Offset(0, 0.035),
                     duration: entranceDuration,
-                    curve: Curves.easeOutCubic,
+                    curve: AuroraMotion.passiveMountCurve,
                     child: IntrinsicHeight(
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _buildLeading(context, theme),
+                          _buildLeading(context),
                           Expanded(
                             child: Padding(
                               padding: const EdgeInsets.only(top: 8, bottom: 12),
@@ -318,7 +319,7 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
                                       child: Text(
                                         'This comment was deleted',
                                         style: theme.textTheme.bodyMedium?.copyWith(
-                                          color: theme.colorScheme.onSurfaceVariant,
+                                          color: colors.textSecondary,
                                           fontStyle: FontStyle.italic,
                                         ),
                                       ),
@@ -331,13 +332,13 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
                                         textAlign: TextAlign.start,
                                         style: theme.textTheme.bodyMedium?.copyWith(
                                           height: 1.45,
-                                          color: theme.colorScheme.onSurface,
+                                          color: colors.textPrimary,
                                         ),
                                       ),
                                     ),
                                   if (!node.isDeleted) ...[
                                     const SizedBox(height: 7),
-                                    _buildActions(theme),
+                                    _buildActions(),
                                   ],
                                   if (node.replies.isNotEmpty ||
                                       (node.effectiveReplyCount > 0 &&
@@ -348,8 +349,8 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
                                       child: AnimatedSize(
                                         duration: reduceMotion
                                             ? Duration.zero
-                                            : const Duration(milliseconds: 270),
-                                        curve: Curves.easeInOutCubic,
+                                            : AuroraMotion.standard,
+                                        curve: AuroraMotion.standardCurve,
                                         alignment: Alignment.topCenter,
                                         clipBehavior: Clip.hardEdge,
                                         child: _buildReplies(context),
@@ -373,8 +374,10 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
     );
   }
 
-  Widget _buildLeading(BuildContext context, ThemeData theme) {
-    final connectorColor = theme.dividerColor.withOpacity(0.85);
+  Widget _buildLeading(BuildContext context) {
+    final colors = AuroraColors.ofContext(context);
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    final connectorColor = colors.divider.withOpacity(0.85);
     if (widget.isRoot) {
       final hasReplies =
           widget.node.effectiveReplyCount > 0 || widget.node.replies.isNotEmpty;
@@ -382,10 +385,8 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
         width: _commentThreadRailWidth,
         child: TweenAnimationBuilder<double>(
           tween: Tween<double>(begin: hasReplies ? 0 : 1, end: hasReplies ? 1 : 0),
-          duration: MediaQuery.of(context).disableAnimations
-              ? Duration.zero
-              : const Duration(milliseconds: 280),
-          curve: Curves.easeOutCubic,
+          duration: reduceMotion ? Duration.zero : AuroraMotion.standard,
+          curve: AuroraMotion.standardCurve,
           builder: (context, progress, child) => CustomPaint(
             painter: hasReplies
                 ? _RootConnectorPainter(
@@ -413,10 +414,8 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
       width: _commentThreadRailWidth,
       child: TweenAnimationBuilder<double>(
         tween: Tween<double>(begin: 0, end: 1),
-        duration: MediaQuery.of(context).disableAnimations
-            ? Duration.zero
-            : const Duration(milliseconds: 260),
-        curve: Curves.easeOutCubic,
+        duration: reduceMotion ? Duration.zero : AuroraMotion.standard,
+        curve: AuroraMotion.standardCurve,
         builder: (context, progress, child) => CustomPaint(
           painter: _ReplyConnectorPainter(
             color: connectorColor,
@@ -447,11 +446,12 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
     final fallback = author.displayName.trim().isNotEmpty
         ? String.fromCharCode(author.displayName.trim().runes.first).toUpperCase()
         : '?';
+    final colors = AuroraColors.ofContext(context);
 
     Widget fallbackAvatar() {
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          color: colors.surfaceVariant,
         ),
         child: Center(
           child: Text(
@@ -496,7 +496,8 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
   Widget _buildHeader(BuildContext context, ThemeData theme) {
     final author = widget.node.author;
     final handle = author.handle;
-    final muted = theme.colorScheme.onSurfaceVariant;
+    final colors = AuroraColors.ofContext(context);
+    final muted = colors.textSecondary;
 
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -512,7 +513,7 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
             author.displayName,
             style: theme.textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w700,
-              color: theme.colorScheme.onSurface,
+              color: colors.textPrimary,
             ),
           ),
         ),
@@ -520,20 +521,20 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
           Icon(
             Icons.verified_rounded,
             size: 14,
-            color: theme.colorScheme.primary,
+            color: colors.brandViolet,
             semanticLabel: 'Verified account',
           ),
         if (author.isContentOwner)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: theme.colorScheme.primaryContainer,
+              color: colors.brandViolet.withOpacity(0.14),
               borderRadius: BorderRadius.circular(5),
             ),
             child: Text(
               'Author',
               style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onPrimaryContainer,
+                color: colors.brandViolet,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -558,6 +559,7 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
   }
 
   Widget _buildReplyContext(ThemeData theme) {
+    final colors = AuroraColors.ofContext(context);
     final handle = widget.node.replyToUsername!.trim();
     final normalized = handle.startsWith('@') ? handle : '@$handle';
     return Row(
@@ -565,22 +567,23 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
         Icon(
           Icons.subdirectory_arrow_right_rounded,
           size: 13,
-          color: theme.colorScheme.onSurfaceVariant,
+          color: colors.textSecondary,
         ),
         const SizedBox(width: 4),
         Text(
           'Replying to $normalized',
           style: theme.textTheme.labelSmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+            color: colors.textSecondary,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildActions(ThemeData theme) {
+  Widget _buildActions() {
     final node = widget.node;
-    final secondary = theme.colorScheme.onSurfaceVariant;
+    final colors = AuroraColors.ofContext(context);
+    final secondary = colors.textSecondary;
     return Wrap(
       spacing: 16,
       runSpacing: 4,
@@ -589,7 +592,7 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
         _ThreadAction(
           icon: node.isLiked ? Icons.favorite_rounded : Icons.favorite_border,
           label: node.likeCount > 0 ? _formatCount(node.likeCount) : 'Like',
-          color: node.isLiked ? theme.colorScheme.error : secondary,
+          color: node.isLiked ? colors.like : secondary,
           onTap: widget.onLike == null ? null : () => widget.onLike!(node),
         ),
         _ThreadAction(
@@ -602,7 +605,7 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
           _ThreadAction(
             icon: node.isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
             label: node.isSaved ? 'Saved' : 'Save',
-            color: node.isSaved ? theme.colorScheme.primary : secondary,
+            color: node.isSaved ? colors.brandViolet : secondary,
             onTap: () => widget.onSave!(node),
           ),
         if (widget.onShare != null)
@@ -726,6 +729,7 @@ class _ThreadAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
     return TextButton(
       onPressed: onTap,
       style: TextButton.styleFrom(
@@ -738,7 +742,19 @@ class _ThreadAction extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 15),
+          AnimatedSwitcher(
+            duration: reduceMotion ? Duration.zero : AuroraMotion.micro,
+            switchInCurve: AuroraMotion.microCurve,
+            transitionBuilder: (child, animation) => ScaleTransition(
+              scale: animation,
+              child: FadeTransition(opacity: animation, child: child),
+            ),
+            child: Icon(
+              icon,
+              key: ValueKey(icon.codePoint),
+              size: 15,
+            ),
+          ),
           const SizedBox(width: 4),
           Text(label, style: Theme.of(context).textTheme.labelMedium),
         ],
