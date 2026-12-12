@@ -5,6 +5,7 @@ import 'live_wallet_screen.dart';
 import 'game_live_screen.dart';
 import 'audio_rooms_feed_screen.dart';
 import 'following_streamers_screen.dart';
+import '../controllers/coin_controller.dart';
 import '../controllers/follow_controller.dart';
 
 class LiveMainTabScreen extends StatefulWidget {
@@ -18,18 +19,21 @@ class _LiveMainTabScreenState extends State<LiveMainTabScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabCtrl;
   late final FollowController _followCtrl;
+  late final CoinController _coinCtrl;
 
   @override
   void initState() {
     super.initState();
     _tabCtrl = TabController(length: 4, vsync: this);
     _followCtrl = FollowController();
+    _coinCtrl = CoinController();
   }
 
   @override
   void dispose() {
     _tabCtrl.dispose();
     _followCtrl.dispose();
+    _coinCtrl.dispose();
     super.dispose();
   }
 
@@ -56,13 +60,14 @@ class _LiveMainTabScreenState extends State<LiveMainTabScreen>
                   ),
                   const Spacer(),
                   _HeaderAction(
-                    tooltip: 'كل البثوث',
-                    icon: Icons.grid_view_rounded,
+                    tooltip: 'المحفظة',
+                    icon: Icons.account_balance_wallet_rounded,
                     foreground: colors.textPrimary,
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const LiveAllScreen(),
+                        builder: (_) =>
+                            LiveWalletScreen(coinController: _coinCtrl),
                       ),
                     ),
                   ),
