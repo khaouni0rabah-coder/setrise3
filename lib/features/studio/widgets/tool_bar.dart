@@ -10,6 +10,7 @@ class ToolBar extends StatelessWidget {
     required this.selectedLayerId,
     required this.onAddText,
     required this.onAddSticker,
+    required this.onAddAudio,
     required this.onSplit,
     required this.onDelete,
     required this.onUndo,
@@ -21,6 +22,7 @@ class ToolBar extends StatelessWidget {
   final String? selectedLayerId;
   final VoidCallback onAddText;
   final VoidCallback onAddSticker;
+  final VoidCallback onAddAudio;
   final VoidCallback onSplit;
   final VoidCallback onDelete;
   final VoidCallback onUndo;
@@ -60,6 +62,11 @@ class ToolBar extends StatelessWidget {
               icon: Icons.emoji_emotions_outlined,
               label: 'Sticker',
               onPressed: onAddSticker),
+          _ToolButton(
+              icon: Icons.music_note,
+              label: 'Audio',
+              onPressed: onAddAudio,
+              accent: true),
           _ToolButton(
               icon: Icons.content_cut,
               label: 'Split',

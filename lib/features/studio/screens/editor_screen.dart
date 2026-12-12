@@ -131,6 +131,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
               selectedLayerId: session.selectedLayerId,
               onAddText: _addTextLayer,
               onAddSticker: _addStickerLayer,
+              onAddAudio: () => context.push('/audio'),
               onSplit: _splitSelected,
               onDelete: _deleteSelected,
               onUndo: ref.read(studioSessionProvider.notifier).undo,
