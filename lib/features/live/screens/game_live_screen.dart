@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
+import '../../../core/theme/app_colors.dart';
 import '../data/mock_live_rooms.dart';
 import 'live_room_screen.dart';
 
@@ -9,50 +9,102 @@ class GameLiveScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AuroraColors.ofContext(context);
     final gameRooms = mockLiveRooms
-        .where((r) => r.isLive && r.category?.contains('ألعاب') == true)
+        .where((room) => room.isLive && room.category?.contains('ألعاب') == true)
         .toList();
+
     return Scaffold(
-      backgroundColor: LiveColors.bg,
-      body: SafeArea(
-        child: gameRooms.isEmpty
-            ? const Center(child: Text('لا توجد بثوث ألعاب الآن',
-                style: TextStyle(color: LiveColors.text2)))
-            : ListView.separated(
-                padding: const EdgeInsets.all(16),
-                itemCount: gameRooms.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
-                itemBuilder: (_, i) {
-                  final r = gameRooms[i];
-                  return GestureDetector(
-                    onTap: () => Navigator.push(context,
-                        MaterialPageRoute(builder: (_) => LiveRoomScreen(room: r))),
+      backgroundColor: colors.background,
+      body: gameRooms.isEmpty
+          ? Center(
+              child: Text(
+                'لا توجد بثوث ألعاب الآن',
+                style: Theme.of(context)
+                    .textTheme
+                    .bodyLarge
+                    ?.copyWith(color: colors.textSecondary),
+              ),
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: gameRooms.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              itemBuilder: (context, index) {
+                final room = gameRooms[index];
+                return Material(
+                  color: colors.surfaceVariant,
+                  borderRadius: BorderRadius.circular(18),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => LiveRoomScreen(room: room),
+                      ),
+                    ),
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: LiveColors.surface, borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: LiveColors.border),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: colors.divider),
                       ),
-                      child: Row(children: [
-                        Text(r.thumbnailEmoji ?? '🎮', style: const TextStyle(fontSize: 32)),
-                        const SizedBox(width: 12),
-                        Expanded(child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(r.title, style: const TextStyle(
-                                color: LiveColors.text, fontSize: 15, fontWeight: FontWeight.w700)),
-                            const SizedBox(height: 4),
-                            Text('${r.hostName} · ${r.viewerCount} مشاهد',
-                                style: const TextStyle(color: LiveColors.text2, fontSize: 12)),
-                          ],
-                        )),
-                        const Icon(Icons.play_circle_fill, color: LiveColors.accent, size: 32),
-                      ]),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 54,
+                            height: 54,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: colors.brandViolet.withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            child: Text(
+                              room.thumbnailEmoji ?? '🎮',
+                              style: const TextStyle(fontSize: 29),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  room.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleSmall
+                                      ?.copyWith(
+                                        color: colors.textPrimary,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  '${room.hostName} · ${room.viewerCount} مشاهد',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(color: colors.textSecondary),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Icon(
+                            Icons.play_circle_fill_rounded,
+                            color: colors.secondary,
+                            size: 32,
+                          ),
+                        ],
+                      ),
                     ),
-                  );
-                },
-              ),
-      ),
+                  ),
+                );
+              },
+            ),
     );
   }
 }

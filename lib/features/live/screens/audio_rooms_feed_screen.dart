@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
+import '../../../core/theme/app_colors.dart';
 import '../models/live_audio_room_model.dart';
 import '../data/mock_audio_rooms.dart';
 import 'live_audio_room_screen.dart';
@@ -9,24 +9,31 @@ class AudioRoomsFeedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rooms = mockAudioRooms.where((r) => r.isLive).toList();
+    final colors = AuroraColors.ofContext(context);
+    final rooms = mockAudioRooms.where((room) => room.isLive).toList();
 
     return Scaffold(
-      backgroundColor: LiveColors.bg,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: Column(
           children: [
-            _buildTopBar(context),
+            _buildTopBar(context, colors),
             Expanded(
               child: rooms.isEmpty
-                  ? const Center(child: Text('لا توجد غرف صوتية', style: TextStyle(color: LiveColors.text2)))
+                  ? Center(
+                      child: Text(
+                        'لا توجد غرف صوتية الآن',
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyLarge
+                            ?.copyWith(color: colors.textSecondary),
+                      ),
+                    )
                   : ListView.builder(
                       padding: const EdgeInsets.all(16),
                       itemCount: rooms.length,
-                      itemBuilder: (_, i) {
-                        final room = rooms[i];
-                        return _buildRoomCard(context, room);
-                      },
+                      itemBuilder: (context, index) =>
+                          _buildRoomCard(context, rooms[index], colors),
                     ),
             ),
           ],
@@ -35,97 +42,152 @@ class AudioRoomsFeedScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildRoomCard(BuildContext context, LiveAudioRoomModel room) {
-    return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => LiveAudioRoomScreen(room: room)),
-      ),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: LiveColors.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: LiveColors.border.withOpacity(0.5)),
-        ),
-        child: Row(
-          children: [
-            // صورة المضيف
-            Stack(
-              children: [
-                CircleAvatar(
-                  radius: 28,
-                  backgroundColor: LiveColors.accent.withOpacity(0.15),
-                  child: Text(room.hostAvatar, style: const TextStyle(fontSize: 24)),
-                ),
-                Positioned(
-                  bottom: 0,
-                  right: 0,
-                  child: Container(
-                    width: 14, height: 14,
-                    decoration: const BoxDecoration(color: LiveColors.online, shape: BoxShape.circle),
-                  ),
-                ),
-              ],
+  Widget _buildRoomCard(
+    BuildContext context,
+    LiveAudioRoomModel room,
+    AuroraColorTokens colors,
+  ) {
+    final arrow = Directionality.of(context) == TextDirection.rtl
+        ? Icons.chevron_left_rounded
+        : Icons.chevron_right_rounded;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: colors.surfaceVariant,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => LiveAudioRoomScreen(room: room),
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(room.title, style: const TextStyle(color: LiveColors.text, fontWeight: FontWeight.w700, fontSize: 16)),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Text(room.hostName, style: const TextStyle(color: LiveColors.text2, fontSize: 13)),
-                      const Spacer(),
-                      const Icon(Icons.headphones, color: LiveColors.text2, size: 14),
-                      const SizedBox(width: 4),
-                      Text('${room.listenerCount}', style: const TextStyle(color: LiveColors.text2, fontSize: 13)),
-                    ],
-                  ),
-                  if (room.speakers.length > 1) ...[
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        const Icon(Icons.people, color: LiveColors.text2, size: 14),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${room.speakers.length} متحدثين',
-                          style: const TextStyle(color: LiveColors.text2, fontSize: 12),
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: colors.divider),
+            ),
+            child: Row(
+              children: [
+                Stack(
+                  children: [
+                    CircleAvatar(
+                      radius: 28,
+                      backgroundColor: colors.brandViolet.withOpacity(0.14),
+                      foregroundColor: colors.textPrimary,
+                      child: Text(
+                        room.hostAvatar,
+                        style: const TextStyle(fontSize: 24),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 0,
+                      end: 0,
+                      child: Container(
+                        width: 13,
+                        height: 13,
+                        decoration: BoxDecoration(
+                          color: colors.success,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: colors.surfaceVariant, width: 2),
                         ),
-                      ],
+                      ),
                     ),
                   ],
-                ],
-              ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        room.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                              color: colors.textPrimary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              room.hostName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(color: colors.textSecondary),
+                            ),
+                          ),
+                          const Spacer(),
+                          Icon(
+                            Icons.headphones_rounded,
+                            color: colors.textSecondary,
+                            size: 14,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${room.listenerCount}',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(color: colors.textSecondary),
+                          ),
+                        ],
+                      ),
+                      if (room.speakers.length > 1) ...[
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.people_alt_outlined,
+                              color: colors.textSecondary,
+                              size: 14,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${room.speakers.length} متحدثين',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(color: colors.textSecondary),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(arrow, color: colors.secondary, size: 23),
+              ],
             ),
-            // أيقونة الدخول
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: LiveColors.accent.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.arrow_forward_ios, color: LiveColors.accent, size: 16),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildTopBar(BuildContext context) => Padding(
-        padding: const EdgeInsets.all(16),
+  Widget _buildTopBar(BuildContext context, AuroraColorTokens colors) => Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 16, 8),
         child: Row(
           children: [
-            GestureDetector(
-              onTap: () => Navigator.pop(context),
-              child: const Icon(Icons.arrow_back, color: LiveColors.text),
+            BackButton(color: colors.textPrimary),
+            const SizedBox(width: 4),
+            Text(
+              'الغرف الصوتية',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: colors.textPrimary,
+                    fontWeight: FontWeight.w800,
+                  ),
             ),
-            const SizedBox(width: 12),
-            const Text('الغرف الصوتية', style: TextStyle(color: LiveColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
           ],
         ),
       );

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
+import '../../../core/theme/app_colors.dart';
 import '../data/mock_live_rooms.dart';
 import '../widgets/live_room_preview.dart';
 import 'live_room_screen.dart';
@@ -9,24 +9,50 @@ class AiRecommendationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // محاكاة توصيات
-    final recommended = mockLiveRooms.where((r) => r.isLive).toList();
+    final colors = AuroraColors.ofContext(context);
+    // Recommendations are currently derived from the local live-room seed.
+    final recommended = mockLiveRooms.where((room) => room.isLive).toList();
+
     return Scaffold(
-      backgroundColor: LiveColors.bg,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: Column(
           children: [
-            _buildTopBar(context),
+            _buildTopBar(context, colors),
             Expanded(
-              child: GridView.builder(
-                padding: const EdgeInsets.all(16),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 0.7),
-                itemCount: recommended.length,
-                itemBuilder: (_, i) => LiveRoomPreview(
-                  room: recommended[i],
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LiveRoomScreen(room: recommended[i]))),
-                ),
-              ),
+              child: recommended.isEmpty
+                  ? Center(
+                      child: Text(
+                        'لا توجد توصيات متاحة الآن',
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyLarge
+                            ?.copyWith(color: colors.textSecondary),
+                      ),
+                    )
+                  : GridView.builder(
+                      padding: const EdgeInsets.all(16),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 10,
+                        mainAxisSpacing: 10,
+                        childAspectRatio: 0.7,
+                      ),
+                      itemCount: recommended.length,
+                      itemBuilder: (context, index) {
+                        final room = recommended[index];
+                        return LiveRoomPreview(
+                          room: room,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => LiveRoomScreen(room: room),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
             ),
           ],
         ),
@@ -34,12 +60,21 @@ class AiRecommendationsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTopBar(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(16),
-    child: Row(children: [
-      GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: LiveColors.text)),
-      const SizedBox(width: 12),
-      const Text('موصى بها', style: TextStyle(color: LiveColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
-    ]),
-  );
+  Widget _buildTopBar(BuildContext context, AuroraColorTokens colors) =>
+      Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 16, 8),
+        child: Row(
+          children: [
+            BackButton(color: colors.textPrimary),
+            const SizedBox(width: 4),
+            Text(
+              'موصى بها',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: colors.textPrimary,
+                    fontWeight: FontWeight.w800,
+                  ),
+            ),
+          ],
+        ),
+      );
 }

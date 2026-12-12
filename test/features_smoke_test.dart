@@ -16,11 +16,14 @@ import 'package:setrise/features/news/screens/rize_lists_screen.dart';
 import 'package:setrise/features/news/screens/voice_rize_screen.dart';
 import 'package:setrise/features/live/controllers/follow_controller.dart';
 import 'package:setrise/features/live/screens/coin_shop_screen.dart';
+import 'package:setrise/features/live/screens/audio_rooms_feed_screen.dart';
+import 'package:setrise/features/live/screens/ai_recommendations_screen.dart';
 import 'package:setrise/features/live/screens/following_streamers_screen.dart';
 import 'package:setrise/features/live/screens/game_live_screen.dart';
 import 'package:setrise/features/live/screens/gift_bundle_shop_screen.dart';
 import 'package:setrise/features/live/screens/gift_collection_screen.dart';
 import 'package:setrise/features/live/screens/live_feed_screen.dart';
+import 'package:setrise/features/live/screens/live_main_tab_screen.dart';
 import 'package:setrise/features/live/screens/live_map_integration_screen.dart';
 import 'package:setrise/features/live/screens/map_discovery_screen.dart';
 
@@ -49,6 +52,9 @@ void main() {
     'GiftBundleShopScreen': () => const GiftBundleShopScreen(),
     'GiftCollectionScreen': () => const GiftCollectionScreen(),
     'LiveFeedScreen': () => const LiveFeedScreen(),
+    'AudioRoomsFeedScreen': () => const AudioRoomsFeedScreen(),
+    'AiRecommendationsScreen': () => const AiRecommendationsScreen(),
+    'LiveMainTabScreen': () => const LiveMainTabScreen(),
     'LiveMapIntegrationScreen': () => const LiveMapIntegrationScreen(),
     'MapDiscoveryScreen': () => const MapDiscoveryScreen(),
   };
