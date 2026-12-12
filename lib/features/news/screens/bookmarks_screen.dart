@@ -17,38 +17,76 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
   @override
   void initState() {
     super.initState();
-    _bookmarkedPosts = generateMockRizePosts().where((p) => p.isBookmarked).toList();
+    _bookmarkedPosts = generateMockRizePosts().where((post) => post.isBookmarked).toList();
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = NewsAuroraPalette.of(context);
     return Scaffold(
-      backgroundColor: NewsColors.background,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: Column(
           children: [
-            _buildTopBar(),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 16, 8),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Go back',
+                    onPressed: () => Navigator.maybePop(context),
+                    icon: Icon(Icons.arrow_back_rounded, color: colors.textPrimary),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Bookmarks',
+                    style: TextStyle(
+                      color: colors.textPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             Expanded(
               child: _bookmarkedPosts.isEmpty
-                  ? const Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.bookmark_border, color: NewsColors.textSecondary, size: 48),
-                          SizedBox(height: 12),
-                          Text('No bookmarks yet', style: TextStyle(color: NewsColors.textSecondary)),
-                        ],
-                      ),
+                  ? ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        const SizedBox(height: 92),
+                        Icon(Icons.bookmark_border_rounded,
+                            color: colors.textHint, size: 48),
+                        const SizedBox(height: 12),
+                        Center(
+                          child: Text(
+                            'No bookmarks yet',
+                            style: TextStyle(color: colors.textSecondary),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Center(
+                          child: Text(
+                            'Posts you save will appear here.',
+                            style: TextStyle(color: colors.textHint, fontSize: 12),
+                          ),
+                        ),
+                      ],
                     )
                   : ListView.builder(
                       itemCount: _bookmarkedPosts.length,
                       itemBuilder: (context, index) => RizePostCard(
+                        key: ValueKey(_bookmarkedPosts[index].id),
                         post: _bookmarkedPosts[index],
                         onUpdate: (updated) {
                           setState(() {
-                            _bookmarkedPosts[index] = updated;
+                            final currentIndex = _bookmarkedPosts
+                                .indexWhere((post) => post.id == updated.id);
+                            if (currentIndex < 0) return;
                             if (!updated.isBookmarked) {
-                              _bookmarkedPosts.removeAt(index);
+                              _bookmarkedPosts.removeAt(currentIndex);
+                            } else {
+                              _bookmarkedPosts[currentIndex] = updated;
                             }
                           });
                         },
@@ -57,29 +95,6 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildTopBar() {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () => Navigator.pop(context),
-            child: const Icon(Icons.arrow_back_ios, color: NewsColors.textPrimary, size: 20),
-          ),
-          const SizedBox(width: 8),
-          const Text(
-            'Bookmarks',
-            style: TextStyle(
-              color: NewsColors.textPrimary,
-              fontSize: 20,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-        ],
       ),
     );
   }

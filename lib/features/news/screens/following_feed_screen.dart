@@ -17,61 +17,67 @@ class _FollowingFeedScreenState extends State<FollowingFeedScreen> {
   @override
   void initState() {
     super.initState();
-    _posts = generateMockRizePosts().sublist(0, 5);
+    _posts = generateMockRizePosts().take(5).toList();
+  }
+
+  void _updatePost(RizePostModel updated) {
+    final index = _posts.indexWhere((post) => post.id == updated.id);
+    if (index < 0 || !mounted) return;
+    setState(() => _posts[index] = updated);
+  }
+
+  Future<void> _refresh() async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    if (!mounted) return;
+    setState(() => _posts = generateMockRizePosts());
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = NewsAuroraPalette.of(context);
     return Scaffold(
-      backgroundColor: NewsColors.background,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: Column(
           children: [
-            _buildTopBar(),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 16, 8),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Go back',
+                    onPressed: () => Navigator.maybePop(context),
+                    icon: Icon(Icons.arrow_back_rounded, color: colors.textPrimary),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Following',
+                    style: TextStyle(
+                      color: colors.textPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             Expanded(
               child: RefreshIndicator(
-                onRefresh: () async {
-                  await Future.delayed(const Duration(seconds: 1));
-                  setState(() {
-                    _posts = generateMockRizePosts();
-                  });
-                },
+                color: colors.accent,
+                onRefresh: _refresh,
                 child: ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
                   itemCount: _posts.length,
                   itemBuilder: (context, index) => RizePostCard(
+                    key: ValueKey(_posts[index].id),
                     post: _posts[index],
-                    onUpdate: (updated) {
-                      setState(() => _posts[index] = updated);
-                    },
+                    onUpdate: _updatePost,
                   ),
                 ),
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildTopBar() {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () => Navigator.pop(context),
-            child: const Icon(Icons.arrow_back_ios, color: NewsColors.textPrimary, size: 20),
-          ),
-          const SizedBox(width: 8),
-          const Text(
-            'Following',
-            style: TextStyle(
-              color: NewsColors.textPrimary,
-              fontSize: 20,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-        ],
       ),
     );
   }

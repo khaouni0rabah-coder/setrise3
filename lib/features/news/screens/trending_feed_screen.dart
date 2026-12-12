@@ -21,27 +21,51 @@ class _TrendingFeedScreenState extends State<TrendingFeedScreen> {
     _posts = generateMockRizePosts();
   }
 
+  void _updatePost(RizePostModel updated) {
+    final index = _posts.indexWhere((post) => post.id == updated.id);
+    if (index < 0 || !mounted) return;
+    setState(() => _posts[index] = updated);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final colors = NewsAuroraPalette.of(context);
     return Scaffold(
-      backgroundColor: NewsColors.background,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: Column(
           children: [
-            _buildTopBar(),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 16, 8),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Go back',
+                    onPressed: () => Navigator.maybePop(context),
+                    icon: Icon(Icons.arrow_back_rounded, color: colors.textPrimary),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Trending',
+                    style: TextStyle(
+                      color: colors.textPrimary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
             Expanded(
               child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 children: [
-                  _buildTrendingTopics(),
-                  const Divider(color: NewsColors.divider),
+                  _buildTrendingTopics(colors),
+                  Divider(color: colors.divider, height: 1),
                   ..._posts.map((post) => RizePostCard(
+                        key: ValueKey(post.id),
                         post: post,
-                        onUpdate: (updated) {
-                          setState(() {
-                            final index = _posts.indexWhere((p) => p.id == updated.id);
-                            if (index != -1) _posts[index] = updated;
-                          });
-                        },
+                        onUpdate: _updatePost,
                       )),
                 ],
               ),
@@ -52,39 +76,16 @@ class _TrendingFeedScreenState extends State<TrendingFeedScreen> {
     );
   }
 
-  Widget _buildTopBar() {
+  Widget _buildTrendingTopics(NewsAuroraPalette colors) {
     return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () => Navigator.pop(context),
-            child: const Icon(Icons.arrow_back_ios, color: NewsColors.textPrimary, size: 20),
-          ),
-          const SizedBox(width: 8),
-          const Text(
-            'Trending',
-            style: TextStyle(
-              color: NewsColors.textPrimary,
-              fontSize: 20,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTrendingTopics() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Trending Topics',
+          Text(
+            'Trending topics',
             style: TextStyle(
-              color: NewsColors.textPrimary,
+              color: colors.textPrimary,
               fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
@@ -94,9 +95,9 @@ class _TrendingFeedScreenState extends State<TrendingFeedScreen> {
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: NewsColors.surface,
+                  color: colors.surface,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: NewsColors.border),
+                  border: Border.all(color: colors.border),
                 ),
                 child: Row(
                   children: [
@@ -106,8 +107,8 @@ class _TrendingFeedScreenState extends State<TrendingFeedScreen> {
                         children: [
                           Text(
                             topic.title,
-                            style: const TextStyle(
-                              color: NewsColors.textPrimary,
+                            style: TextStyle(
+                              color: colors.textPrimary,
                               fontWeight: FontWeight.w700,
                               fontSize: 15,
                             ),
@@ -115,24 +116,25 @@ class _TrendingFeedScreenState extends State<TrendingFeedScreen> {
                           const SizedBox(height: 4),
                           Text(
                             '${_formatNumber(topic.postsCount)} posts',
-                            style: const TextStyle(
-                              color: NewsColors.textSecondary,
-                              fontSize: 12,
-                            ),
+                            style: TextStyle(color: colors.textSecondary, fontSize: 12),
                           ),
                         ],
                       ),
                     ),
                     if (topic.hashtag != null)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                         decoration: BoxDecoration(
-                          color: NewsColors.accent.withOpacity(0.1),
+                          color: colors.accent.withOpacity(0.10),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           topic.hashtag!,
-                          style: const TextStyle(color: NewsColors.accent, fontSize: 12),
+                          style: TextStyle(
+                            color: colors.accent,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                   ],
@@ -143,8 +145,9 @@ class _TrendingFeedScreenState extends State<TrendingFeedScreen> {
     );
   }
 
-  String _formatNumber(int n) {
-    if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}K';
-    return '$n';
+  String _formatNumber(int count) {
+    if (count >= 1000000) return '${(count / 1000000).toStringAsFixed(1)}M';
+    if (count >= 1000) return '${(count / 1000).toStringAsFixed(1)}K';
+    return '$count';
   }
 }

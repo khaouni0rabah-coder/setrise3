@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:setrise/core/theme/aurora.dart';
+
 import '../theme/app_colors.dart';
 import '../models/rize_reply_model.dart';
 import '../../user/screens/user_preview_sheet.dart';
 
-class RizeReplyCard extends StatelessWidget {
+class RizeReplyCard extends StatefulWidget {
   final RizeReplyModel reply;
   final int depth;
 
@@ -14,106 +17,115 @@ class RizeReplyCard extends StatelessWidget {
   });
 
   @override
+  State<RizeReplyCard> createState() => _RizeReplyCardState();
+}
+
+class _RizeReplyCardState extends State<RizeReplyCard> {
+  void _toggleLike() {
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (widget.reply.isLiked) {
+        widget.reply.isLiked = false;
+        widget.reply.likes = (widget.reply.likes - 1).clamp(0, 1 << 31).toInt();
+      } else {
+        widget.reply.isLiked = true;
+        widget.reply.likes += 1;
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final colors = NewsAuroraPalette.of(context);
+    final displayName = widget.reply.userName.trim().isEmpty
+        ? 'SetRise user'
+        : widget.reply.userName.trim();
+    final initial = displayName.substring(0, 1).toUpperCase();
+
     return Padding(
-      padding: EdgeInsets.only(left: depth * 40.0),
+      padding: EdgeInsetsDirectional.only(start: widget.depth * 28.0),
       child: Container(
         decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(color: NewsColors.divider),
-          ),
+          border: Border(bottom: BorderSide(color: colors.divider)),
         ),
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            GestureDetector(
-              onTap: () => _openUser(context),
-              child: CircleAvatar(
-                radius: 14,
-                backgroundColor: NewsColors.accent.withOpacity(0.1),
-                child: Text(
-                  reply.userName[0].toUpperCase(),
-                  style: const TextStyle(
-                    color: NewsColors.accent,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
+            Semantics(
+              button: true,
+              label: 'Open $displayName profile',
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => _openUser(context, colors),
+                child: CircleAvatar(
+                  radius: 15,
+                  backgroundColor: colors.accent.withOpacity(0.12),
+                  child: Text(
+                    initial,
+                    style: TextStyle(
+                      color: colors.accent,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 9),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 6,
+                    runSpacing: 2,
                     children: [
-                      GestureDetector(
-                        onTap: () => _openUser(context),
+                      InkWell(
+                        onTap: () => _openUser(context, colors),
+                        borderRadius: BorderRadius.circular(4),
                         child: Text(
-                          reply.userName,
-                          style: const TextStyle(
-                            color: NewsColors.textPrimary,
+                          displayName,
+                          style: TextStyle(
+                            color: colors.textPrimary,
                             fontWeight: FontWeight.w700,
                             fontSize: 13,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 4),
                       Text(
-                        reply.username,
-                        style: const TextStyle(
-                          color: NewsColors.textSecondary,
-                          fontSize: 12,
-                        ),
+                        widget.reply.username,
+                        style: TextStyle(color: colors.textSecondary, fontSize: 11),
                       ),
-                      const SizedBox(width: 6),
                       Text(
-                        _timeAgo(reply.createdAt),
-                        style: const TextStyle(
-                          color: NewsColors.textSecondary,
-                          fontSize: 11,
-                        ),
+                        _timeAgo(widget.reply.createdAt),
+                        style: TextStyle(color: colors.textHint, fontSize: 11),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 5),
                   Text(
-                    reply.text,
-                    style: const TextStyle(
-                      color: NewsColors.textPrimary,
+                    widget.reply.text,
+                    style: TextStyle(
+                      color: colors.textPrimary,
                       fontSize: 14,
-                      height: 1.4,
+                      height: 1.45,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      _ActionBtn(
-                        icon: reply.isLiked
-                            ? Icons.favorite
-                            : Icons.favorite_border,
-                        label: _formatCount(reply.likes),
-                        color: reply.isLiked
-                            ? NewsColors.likeActive
-                            : NewsColors.textSecondary,
-                        onTap: () {},
-                      ),
-                      const SizedBox(width: 16),
-                      _ActionBtn(
-                        icon: Icons.reply,
-                        label: 'Reply',
-                        color: NewsColors.textSecondary,
-                        onTap: () {},
-                      ),
-                    ],
+                  const SizedBox(height: 6),
+                  _ReplyLikeButton(
+                    isLiked: widget.reply.isLiked,
+                    likes: widget.reply.likes,
+                    color: widget.reply.isLiked ? colors.likeActive : colors.textSecondary,
+                    onTap: _toggleLike,
                   ),
-                  if (reply.replies.isNotEmpty)
-                    ...reply.replies.map(
-                      (r) => RizeReplyCard(
-                        reply: r,
-                        depth: depth + 1,
+                  if (widget.reply.replies.isNotEmpty)
+                    ...widget.reply.replies.map(
+                      (reply) => RizeReplyCard(
+                        key: ValueKey(reply.id),
+                        reply: reply,
+                        depth: widget.depth + 1,
                       ),
                     ),
                 ],
@@ -125,60 +137,78 @@ class RizeReplyCard extends StatelessWidget {
     );
   }
 
-  void _openUser(BuildContext context) {
+  void _openUser(BuildContext context, NewsAuroraPalette colors) {
     showUserPreviewSheet(
       context,
-      userId: reply.userId,
-      userName: reply.userName,
-      username: reply.username,
-      accent: NewsColors.accent,
+      userId: widget.reply.userId,
+      userName: widget.reply.userName,
+      username: widget.reply.username,
+      accent: colors.accent,
     );
   }
 
-  String _timeAgo(DateTime d) {
-    final diff = DateTime.now().difference(d);
-    if (diff.inDays > 0) return '${diff.inDays}d';
-    if (diff.inHours > 0) return '${diff.inHours}h';
-    if (diff.inMinutes > 0) return '${diff.inMinutes}m';
+  String _timeAgo(DateTime date) {
+    final difference = DateTime.now().difference(date);
+    if (difference.isNegative) return 'now';
+    if (difference.inDays > 0) return '${difference.inDays}d';
+    if (difference.inHours > 0) return '${difference.inHours}h';
+    if (difference.inMinutes > 0) return '${difference.inMinutes}m';
     return 'now';
-  }
-
-  String _formatCount(int n) {
-    if (n <= 0) return '';
-    if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}k';
-    return '$n';
   }
 }
 
-class _ActionBtn extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _ActionBtn({
-    required this.icon,
-    required this.label,
+class _ReplyLikeButton extends StatelessWidget {
+  const _ReplyLikeButton({
+    required this.isLiked,
+    required this.likes,
     required this.color,
     required this.onTap,
   });
 
+  final bool isLiked;
+  final int likes;
+  final Color color;
+  final VoidCallback onTap;
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: color, size: 16),
-          if (label.isNotEmpty) ...[
-            const SizedBox(width: 3),
-            Text(
-              label,
-              style: TextStyle(color: color, fontSize: 11),
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    return Semantics(
+      button: true,
+      label: isLiked ? 'Unlike reply' : 'Like reply',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(9),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 40, minWidth: 44),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8, top: 4, bottom: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedScale(
+                    scale: isLiked ? 1.10 : 1,
+                    duration: reduceMotion ? Duration.zero : AuroraMotion.micro,
+                    child: Icon(
+                      isLiked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                      color: color,
+                      size: 16,
+                    ),
+                  ),
+                  if (likes > 0) ...[
+                    const SizedBox(width: 4),
+                    Text(
+                      '$likes',
+                      style: TextStyle(color: color, fontSize: 11),
+                    ),
+                  ],
+                ],
+              ),
             ),
-          ],
-        ],
+          ),
+        ),
       ),
     );
   }
