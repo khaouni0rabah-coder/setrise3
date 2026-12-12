@@ -18,14 +18,14 @@ class VideoReviewCard extends StatelessWidget {
     return Container(
       width: 160,
       margin: const EdgeInsets.only(right: 12),
-      decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(14)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             height: 120,
             decoration: BoxDecoration(
-              color: ShopColors.accent.withOpacity(0.1),
+              color: context.shopColors.brandViolet.withOpacity(0.1),
               borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
             ),
             child: Stack(
@@ -38,7 +38,7 @@ class VideoReviewCard extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.all(10),
-            child: Text(userName, style: const TextStyle(color: ShopColors.text, fontWeight: FontWeight.w600)),
+            child: Text(userName, style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w600)),
           ),
         ],
       ),

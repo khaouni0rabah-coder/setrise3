@@ -8,7 +8,7 @@ class CartWithInstallments extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -18,12 +18,12 @@ class CartWithInstallments extends StatelessWidget {
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(14)),
                 child: Column(children: [
-                  const Row(children: [
-                    Text('الإجمالي', style: TextStyle(color: ShopColors.text, fontWeight: FontWeight.w600)),
+                  Row(children: [
+                    Text('الإجمالي', style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w600)),
                     Spacer(),
-                    Text('\$1200', style: TextStyle(color: ShopColors.accent, fontWeight: FontWeight.w800)),
+                    Text('\$1200', style: TextStyle(color: context.shopColors.brandViolet, fontWeight: FontWeight.w800)),
                   ]),
                   const SizedBox(height: 12),
                   Row(children: [
@@ -31,8 +31,8 @@ class CartWithInstallments extends StatelessWidget {
                       onTap: () {},
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                        decoration: BoxDecoration(color: ShopColors.accent, borderRadius: BorderRadius.circular(14)),
-                        child: const Text('ادفع الآن', style: TextStyle(color: Colors.white)),
+                        decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)),
+                        child: Text('ادفع الآن', style: TextStyle(color: context.shopColors.onBrandViolet)),
                       ),
                     ),
                     const Spacer(),
@@ -40,8 +40,8 @@ class CartWithInstallments extends StatelessWidget {
                       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => InstallmentPaymentScreen(totalAmount: 1200))),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                        decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: ShopColors.accent)),
-                        child: const Text('تقسيط', style: TextStyle(color: ShopColors.accent)),
+                        decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: context.shopColors.brandViolet)),
+                        child: Text('تقسيط', style: TextStyle(color: context.shopColors.brandViolet)),
                       ),
                     ),
                   ]),
@@ -57,9 +57,9 @@ class CartWithInstallments extends StatelessWidget {
   Widget _buildTopBar(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
     child: Row(children: [
-      GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+      GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
       const SizedBox(width: 12),
-      const Text('السلة والتقسيط', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+      Text('السلة والتقسيط', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
     ]),
   );
 }

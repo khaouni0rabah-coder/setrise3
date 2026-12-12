@@ -8,7 +8,7 @@ class SearchHistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -18,9 +18,9 @@ class SearchHistoryScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 itemCount: mockSearchHistory.length,
                 itemBuilder: (_, i) => ListTile(
-                  leading: const Icon(Icons.history, color: ShopColors.text2),
-                  title: Text(mockSearchHistory[i], style: const TextStyle(color: ShopColors.text)),
-                  trailing: const Icon(Icons.close, color: ShopColors.text2),
+                  leading: Icon(Icons.history, color: context.shopColors.textSecondary),
+                  title: Text(mockSearchHistory[i], style: TextStyle(color: context.shopColors.textPrimary)),
+                  trailing: Icon(Icons.close, color: context.shopColors.textSecondary),
                   onTap: () {},
                 ),
               ),
@@ -34,9 +34,9 @@ class SearchHistoryScreen extends StatelessWidget {
   Widget _buildTopBar(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
     child: Row(children: [
-      GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+      GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
       const SizedBox(width: 12),
-      const Text('سجل البحث', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+      Text('سجل البحث', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
     ]),
   );
 }

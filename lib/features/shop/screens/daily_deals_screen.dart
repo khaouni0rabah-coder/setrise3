@@ -10,15 +10,15 @@ class DailyDealsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // استخدام نفس المنتجات مع خصومات إضافية
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
             _buildTopBar(context),
             const SizedBox(height: 10),
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text('⚡ عروض اليوم - لفترة محدودة', style: TextStyle(color: ShopColors.accent, fontSize: 16, fontWeight: FontWeight.w700)),
+              child: Text('⚡ عروض اليوم - لفترة محدودة', style: TextStyle(color: context.shopColors.brandViolet, fontSize: 16, fontWeight: FontWeight.w700)),
             ),
             Expanded(
               child: GridView.builder(
@@ -37,9 +37,9 @@ class DailyDealsScreen extends StatelessWidget {
   Widget _buildTopBar(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
     child: Row(children: [
-      GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+      GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
       const SizedBox(width: 12),
-      const Text('عروض اليوم', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+      Text('عروض اليوم', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
     ]),
   );
 }

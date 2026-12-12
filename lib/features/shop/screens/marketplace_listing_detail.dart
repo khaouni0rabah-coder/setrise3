@@ -11,25 +11,25 @@ class MarketplaceListingDetail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _buildTopBar(context),
             const SizedBox(height: 16),
-            Text(listing.title, style: const TextStyle(color: ShopColors.text, fontSize: 22, fontWeight: FontWeight.w800)),
+            Text(listing.title, style: TextStyle(color: context.shopColors.textPrimary, fontSize: 22, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
-            Text('\$${listing.price}', style: const TextStyle(color: ShopColors.accent, fontSize: 24, fontWeight: FontWeight.w900)),
+            Text('\$${listing.price}', style: TextStyle(color: context.shopColors.brandViolet, fontSize: 24, fontWeight: FontWeight.w900)),
             const SizedBox(height: 8),
-            Text(listing.description, style: const TextStyle(color: ShopColors.text2)),
+            Text(listing.description, style: TextStyle(color: context.shopColors.textSecondary)),
             const SizedBox(height: 12),
             Row(children: [
-              const Icon(Icons.person, color: ShopColors.text2, size: 16),
+              Icon(Icons.person, color: context.shopColors.textSecondary, size: 16),
               const SizedBox(width: 4),
-              Text(listing.sellerName, style: const TextStyle(color: ShopColors.text2)),
+              Text(listing.sellerName, style: TextStyle(color: context.shopColors.textSecondary)),
               const Spacer(),
-              Text(listing.location, style: const TextStyle(color: ShopColors.text2)),
+              Text(listing.location, style: TextStyle(color: context.shopColors.textSecondary)),
             ]),
             const Spacer(),
             GestureDetector(
@@ -44,8 +44,8 @@ class MarketplaceListingDetail extends StatelessWidget {
               },
               child: Container(
                 width: double.infinity, height: 52,
-                decoration: BoxDecoration(color: ShopColors.accent, borderRadius: BorderRadius.circular(14)),
-                child: const Center(child: Text('مراسلة البائع', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
+                decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)),
+                child: Center(child: Text('مراسلة البائع', style: TextStyle(color: context.shopColors.onBrandViolet, fontWeight: FontWeight.w800))),
               ),
             ),
           ]),
@@ -55,6 +55,6 @@ class MarketplaceListingDetail extends StatelessWidget {
   }
 
   Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+    GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
   ]);
 }

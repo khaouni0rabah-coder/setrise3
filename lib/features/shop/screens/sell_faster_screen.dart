@@ -7,7 +7,7 @@ class SellFasterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -15,9 +15,9 @@ class SellFasterScreen extends StatelessWidget {
             children: [
               _buildTopBar(context),
               const SizedBox(height: 20),
-              _buildTip('صور واضحة', 'استخدم صورًا عالية الجودة لمنتجك.'),
-              _buildTip('وصف دقيق', 'اكتب وصفًا مفصلاً يجيب على أسئلة المشتري.'),
-              _buildTip('سعر منافس', 'حدد سعرًا معقولاً مقارنة بالمنتجات المشابهة.'),
+              _buildTip(context, 'صور واضحة', 'استخدم صورًا عالية الجودة لمنتجك.'),
+              _buildTip(context, 'وصف دقيق', 'اكتب وصفًا مفصلاً يجيب على أسئلة المشتري.'),
+              _buildTip(context, 'سعر منافس', 'حدد سعرًا معقولاً مقارنة بالمنتجات المشابهة.'),
             ],
           ),
         ),
@@ -25,19 +25,19 @@ class SellFasterScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTip(String title, String description) => Container(
+  Widget _buildTip(BuildContext context, String title, String description) => Container(
     margin: const EdgeInsets.only(bottom: 12),
     padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(14)),
+    decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(14)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title, style: const TextStyle(color: ShopColors.accent, fontWeight: FontWeight.w700)),
-      Text(description, style: const TextStyle(color: ShopColors.text2)),
+      Text(title, style: TextStyle(color: context.shopColors.brandViolet, fontWeight: FontWeight.w700)),
+      Text(description, style: TextStyle(color: context.shopColors.textSecondary)),
     ]),
   );
 
   Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+    GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
     const SizedBox(width: 12),
-    const Text('نصائح للبيع', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+    Text('نصائح للبيع', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
   ]);
 }

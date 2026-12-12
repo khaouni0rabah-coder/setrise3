@@ -7,7 +7,7 @@ class LoyaltyProgramScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -15,26 +15,26 @@ class LoyaltyProgramScreen extends StatelessWidget {
             children: [
               _buildTopBar(context),
               const SizedBox(height: 20),
-              const Icon(Icons.card_giftcard, size: 80, color: ShopColors.accent),
+              Icon(Icons.card_giftcard, size: 80, color: context.shopColors.brandViolet),
               const SizedBox(height: 16),
-              const Text('برنامج الولاء', style: TextStyle(color: ShopColors.text, fontSize: 24, fontWeight: FontWeight.w900)),
+              Text('برنامج الولاء', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 24, fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
-              const Text('لديك 250 نقطة', style: TextStyle(color: ShopColors.accent, fontSize: 18, fontWeight: FontWeight.w800)),
+              Text('لديك 250 نقطة', style: TextStyle(color: context.shopColors.brandViolet, fontSize: 18, fontWeight: FontWeight.w800)),
               const SizedBox(height: 10),
-              LinearProgressIndicator(value: 0.5, color: ShopColors.accent, backgroundColor: ShopColors.surface),
+              LinearProgressIndicator(value: 0.5, color: context.shopColors.brandViolet, backgroundColor: context.shopColors.surface),
               const SizedBox(height: 20),
-              const Text('استبدل نقاطك:', style: TextStyle(color: ShopColors.text, fontWeight: FontWeight.w600)),
+              Text('استبدل نقاطك:', style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w600)),
               const SizedBox(height: 12),
               ListTile(
-                leading: const Icon(Icons.discount, color: ShopColors.accent),
-                title: const Text('خصم \$5', style: TextStyle(color: ShopColors.text)),
-                subtitle: const Text('100 نقطة', style: TextStyle(color: ShopColors.text2)),
+                leading: Icon(Icons.discount, color: context.shopColors.brandViolet),
+                title: Text('خصم \$5', style: TextStyle(color: context.shopColors.textPrimary)),
+                subtitle: Text('100 نقطة', style: TextStyle(color: context.shopColors.textSecondary)),
                 onTap: () {},
               ),
               ListTile(
-                leading: const Icon(Icons.discount, color: ShopColors.accent),
-                title: const Text('خصم \$15', style: TextStyle(color: ShopColors.text)),
-                subtitle: const Text('250 نقطة', style: TextStyle(color: ShopColors.text2)),
+                leading: Icon(Icons.discount, color: context.shopColors.brandViolet),
+                title: Text('خصم \$15', style: TextStyle(color: context.shopColors.textPrimary)),
+                subtitle: Text('250 نقطة', style: TextStyle(color: context.shopColors.textSecondary)),
                 onTap: () {},
               ),
             ],
@@ -45,8 +45,8 @@ class LoyaltyProgramScreen extends StatelessWidget {
   }
 
   Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+    GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
     const SizedBox(width: 12),
-    const Text('برنامج الولاء', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+    Text('برنامج الولاء', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
   ]);
 }

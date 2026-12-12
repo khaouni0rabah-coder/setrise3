@@ -8,11 +8,11 @@ class EmptyCart extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        const Icon(Icons.shopping_cart_outlined, color: ShopColors.text2, size: 64),
+        Icon(Icons.shopping_cart_outlined, color: context.shopColors.textSecondary, size: 64),
         const SizedBox(height: 16),
-        const Text('سلتك فارغة', style: TextStyle(color: ShopColors.text, fontSize: 18, fontWeight: FontWeight.w600)),
+        Text('سلتك فارغة', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
-        const Text('ابدأ بالتسوق وأضف منتجات', style: TextStyle(color: ShopColors.text2)),
+        Text('ابدأ بالتسوق وأضف منتجات', style: TextStyle(color: context.shopColors.textSecondary)),
       ]),
     );
   }

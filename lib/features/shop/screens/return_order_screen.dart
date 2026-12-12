@@ -14,7 +14,7 @@ class _ReturnOrderScreenState extends State<ReturnOrderScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -22,7 +22,7 @@ class _ReturnOrderScreenState extends State<ReturnOrderScreen> {
             children: [
               _buildTopBar(context),
               const SizedBox(height: 20),
-              const Text('سبب الإرجاع', style: TextStyle(color: ShopColors.text, fontWeight: FontWeight.w600)),
+              Text('سبب الإرجاع', style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w600)),
               const SizedBox(height: 12),
               _buildReason('تالف'),
               _buildReason('خاطئ'),
@@ -32,8 +32,8 @@ class _ReturnOrderScreenState extends State<ReturnOrderScreen> {
                 onTap: () {},
                 child: Container(
                   width: double.infinity, height: 52,
-                  decoration: BoxDecoration(color: ShopColors.accent, borderRadius: BorderRadius.circular(14)),
-                  child: const Center(child: Text('تقديم طلب الإرجاع', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
+                  decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)),
+                  child: Center(child: Text('تقديم طلب الإرجاع', style: TextStyle(color: context.shopColors.onBrandViolet, fontWeight: FontWeight.w800))),
                 ),
               ),
             ],
@@ -49,17 +49,17 @@ class _ReturnOrderScreenState extends State<ReturnOrderScreen> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: _reason == r ? ShopColors.accent.withOpacity(0.1) : ShopColors.surface,
+        color: _reason == r ? context.shopColors.brandViolet.withOpacity(0.1) : context.shopColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _reason == r ? ShopColors.accent : ShopColors.border),
+        border: Border.all(color: _reason == r ? context.shopColors.brandViolet : context.shopColors.divider),
       ),
-      child: Text(r, style: TextStyle(color: _reason == r ? ShopColors.accent : ShopColors.text)),
+      child: Text(r, style: TextStyle(color: _reason == r ? context.shopColors.brandViolet : context.shopColors.textPrimary)),
     ),
   );
 
   Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+    GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
     const SizedBox(width: 12),
-    const Text('طلب إرجاع', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+    Text('طلب إرجاع', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
   ]);
 }

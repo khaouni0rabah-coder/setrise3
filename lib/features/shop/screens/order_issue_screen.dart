@@ -7,7 +7,7 @@ class OrderIssueScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -15,9 +15,9 @@ class OrderIssueScreen extends StatelessWidget {
             children: [
               _buildTopBar(context),
               const SizedBox(height: 20),
-              _buildOption('لم يتم التسليم'),
-              _buildOption('منتج تالف'),
-              _buildOption('منتج خاطئ'),
+              _buildOption(context, 'لم يتم التسليم'),
+              _buildOption(context, 'منتج تالف'),
+              _buildOption(context, 'منتج خاطئ'),
             ],
           ),
         ),
@@ -25,20 +25,20 @@ class OrderIssueScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildOption(String label) => Container(
+  Widget _buildOption(BuildContext context, String label) => Container(
     margin: const EdgeInsets.only(bottom: 10),
     padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(14)),
+    decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(14)),
     child: Row(children: [
-      Text(label, style: const TextStyle(color: ShopColors.text)),
+      Text(label, style: TextStyle(color: context.shopColors.textPrimary)),
       const Spacer(),
-      const Icon(Icons.chevron_right, color: ShopColors.text2),
+      Icon(Icons.chevron_right, color: context.shopColors.textSecondary),
     ]),
   );
 
   Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+    GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
     const SizedBox(width: 12),
-    const Text('مشكلة في الطلب', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+    Text('مشكلة في الطلب', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
   ]);
 }

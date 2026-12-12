@@ -61,18 +61,18 @@ class _AuctionCountdownState extends State<AuctionCountdown> {
   @override
   Widget build(BuildContext context) {
     if (_ended) {
-      return const Row(
+      return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.timer_off, color: ShopColors.red, size: 14),
+          Icon(Icons.timer_off, color: context.shopColors.error, size: 14),
           SizedBox(width: 4),
           Text('انتهى المزاد',
-            style: TextStyle(color: ShopColors.red, fontWeight: FontWeight.w700, fontSize: 13)),
+            style: TextStyle(color: context.shopColors.error, fontWeight: FontWeight.w700, fontSize: 13)),
         ],
       );
     }
 
-    final color = _left.inMinutes < 60 ? ShopColors.red : ShopColors.accent;
+    final color = _left.inMinutes < 60 ? context.shopColors.error : context.shopColors.brandViolet;
 
     return Row(
       mainAxisSize: MainAxisSize.min,

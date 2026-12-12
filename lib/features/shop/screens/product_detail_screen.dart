@@ -4,6 +4,8 @@ import '../models/product_model.dart';
 import '../theme/app_colors.dart';
 import '../widgets/share_product_button.dart';
 import '../widgets/wishlist_button.dart';
+import '../widgets/shop_product_image.dart';
+import '../services/cart_service.dart';
 import '../../comment/screens/comments_screen.dart';
 
 class ProductDetailScreen extends StatelessWidget {
@@ -13,7 +15,7 @@ class ProductDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
@@ -22,12 +24,14 @@ class ProductDetailScreen extends StatelessWidget {
               Container(
                 height: 350,
                 width: double.infinity,
-                decoration: BoxDecoration(color: ShopColors.surface),
-                child: Center(
-                  child: Text(
-                    product.images.isNotEmpty ? product.images.first : '🛍️',
-                    style: const TextStyle(fontSize: 120),
-                  ),
+                decoration: BoxDecoration(color: context.shopColors.surface),
+                child: ShopProductImage(
+                  source: product.images.isNotEmpty ? product.images.first : null,
+                  fit: BoxFit.contain,
+                  fallbackFontSize: 96,
+                  fallbackColor: context.shopColors.surface,
+                  width: double.infinity,
+                  height: 350,
                 ),
               ),
               Padding(
@@ -37,8 +41,8 @@ class ProductDetailScreen extends StatelessWidget {
                   children: [
                     Text(
                       product.name,
-                      style: const TextStyle(
-                        color: ShopColors.text,
+                      style: TextStyle(
+                        color: context.shopColors.textPrimary,
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                       ),
@@ -48,8 +52,8 @@ class ProductDetailScreen extends StatelessWidget {
                       children: [
                         Text(
                           '\$${product.price}',
-                          style: const TextStyle(
-                            color: ShopColors.accent,
+                          style: TextStyle(
+                            color: context.shopColors.brandViolet,
                             fontSize: 24,
                             fontWeight: FontWeight.w900,
                           ),
@@ -58,8 +62,8 @@ class ProductDetailScreen extends StatelessWidget {
                           const SizedBox(width: 8),
                           Text(
                             '\$${product.oldPrice}',
-                            style: const TextStyle(
-                              color: ShopColors.text2,
+                            style: TextStyle(
+                              color: context.shopColors.textSecondary,
                               decoration: TextDecoration.lineThrough,
                             ),
                           ),
@@ -70,18 +74,18 @@ class ProductDetailScreen extends StatelessWidget {
                     Text(
                       product.description,
                       style:
-                          const TextStyle(color: ShopColors.text2, height: 1.5),
+                          TextStyle(color: context.shopColors.textSecondary, height: 1.5),
                     ),
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        const Icon(Icons.store,
-                            color: ShopColors.text2, size: 16),
+                        Icon(Icons.store,
+                            color: context.shopColors.textSecondary, size: 16),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
                             product.sellerName,
-                            style: const TextStyle(color: ShopColors.text2),
+                            style: TextStyle(color: context.shopColors.textSecondary),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -92,12 +96,12 @@ class ProductDetailScreen extends StatelessWidget {
                               builder: (_) => CommentsScreen(
                                 contextId: product.id,
                                 contextName: product.name,
-                                accent: ShopColors.accent,
+                                accent: context.shopColors.brandViolet,
                               ),
                             ),
                           ),
-                          child: const Icon(Icons.comment,
-                              color: ShopColors.accent),
+                          child: Icon(Icons.comment,
+                              color: context.shopColors.brandViolet),
                         ),
                         const SizedBox(width: 12),
                         WishlistButton(isInWishlist: false, onToggle: () {}),
@@ -114,18 +118,29 @@ class ProductDetailScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           child: GestureDetector(
-                            onTap: () {},
+                            onTap: () {
+                              if (product.stock <= 0) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('هذا المنتج غير متوفر حالياً')),
+                                );
+                                return;
+                              }
+                              CartService().addItem(product);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('تمت إضافة ${product.name} إلى السلة')),
+                              );
+                            },
                             child: Container(
                               height: 50,
                               decoration: BoxDecoration(
-                                color: ShopColors.accent,
+                                color: context.shopColors.brandViolet,
                                 borderRadius: BorderRadius.circular(14),
                               ),
-                              child: const Center(
+                              child: Center(
                                 child: Text(
                                   'أضف للسلة',
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: context.shopColors.onBrandViolet,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
@@ -140,14 +155,14 @@ class ProductDetailScreen extends StatelessWidget {
                             child: Container(
                               height: 50,
                               decoration: BoxDecoration(
-                                color: ShopColors.green,
+                                color: context.shopColors.success,
                                 borderRadius: BorderRadius.circular(14),
                               ),
-                              child: const Center(
+                              child: Center(
                                 child: Text(
                                   'اشتري الآن',
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: context.shopColors.onPrimary,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
@@ -162,18 +177,18 @@ class ProductDetailScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: ShopColors.green.withOpacity(0.1),
+                          color: context.shopColors.success.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Row(
+                        child: Row(
                           children: [
                             Icon(Icons.handshake,
-                                color: ShopColors.green, size: 18),
+                                color: context.shopColors.success, size: 18),
                             SizedBox(width: 8),
                             Text(
                               'الدفع عند الاستلام متاح',
                               style: TextStyle(
-                                color: ShopColors.green,
+                                color: context.shopColors.success,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),

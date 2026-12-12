@@ -28,6 +28,9 @@ workflows:
       - name: Restore Android icons
         script: bash tool/restore_android_binaries.sh
 
+      - name: Restore shop images
+        script: bash tool/restore_shop_images.sh
+
       - name: Resolve Flutter dependencies
         script: flutter pub get
 

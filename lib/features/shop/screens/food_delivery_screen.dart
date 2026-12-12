@@ -7,7 +7,7 @@ class FoodDeliveryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -19,12 +19,12 @@ class FoodDeliveryScreen extends StatelessWidget {
                 itemBuilder: (_, i) => Container(
                   margin: const EdgeInsets.only(bottom: 10),
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(16)),
+                  decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(16)),
                   child: Row(children: [
                     Text(['🍕', '🍔', '🍣', '🥗', '🍰', '☕'][i], style: const TextStyle(fontSize: 40)),
                     const SizedBox(width: 12),
-                    Expanded(child: Text(['بيتزا', 'برغر', 'سوشي', 'سلطة', 'كيك', 'قهوة'][i], style: const TextStyle(color: ShopColors.text, fontWeight: FontWeight.w700))),
-                    const Text('25 دقيقة', style: TextStyle(color: ShopColors.text2)),
+                    Expanded(child: Text(['بيتزا', 'برغر', 'سوشي', 'سلطة', 'كيك', 'قهوة'][i], style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w700))),
+                    Text('25 دقيقة', style: TextStyle(color: context.shopColors.textSecondary)),
                   ]),
                 ),
               ),
@@ -43,9 +43,9 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
     child: Row(children: [
-      GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+      GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
       const SizedBox(width: 12),
-      const Text('الطعام والتوصيل', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+      Text('الطعام والتوصيل', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
     ]),
   );
 }

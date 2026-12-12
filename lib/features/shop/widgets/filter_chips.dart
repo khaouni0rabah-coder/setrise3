@@ -17,11 +17,11 @@ class FilterChips extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: selected == o ? ShopColors.accent : ShopColors.surface,
+            color: selected == o ? context.shopColors.brandViolet : context.shopColors.surface,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: selected == o ? ShopColors.accent : ShopColors.border),
+            border: Border.all(color: selected == o ? context.shopColors.brandViolet : context.shopColors.divider),
           ),
-          child: Text(o, style: TextStyle(color: selected == o ? Colors.white : ShopColors.text, fontSize: 12)),
+          child: Text(o, style: TextStyle(color: selected == o ? context.shopColors.onBrandViolet : context.shopColors.textPrimary, fontSize: 12)),
         ),
       )).toList(),
     );

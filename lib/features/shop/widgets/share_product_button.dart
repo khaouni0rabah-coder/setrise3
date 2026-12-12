@@ -24,11 +24,11 @@ class ShareProductButton extends StatelessWidget {
           id: productId,
           title: productName,
           subtitle: description,
-          accentColor: ShopColors.accent,
+          accentColor: context.shopColors.brandViolet,
           link: 'https://setrise.app/shop/$productId',
         ),
       ),
-      child: const Icon(Icons.share, color: ShopColors.accent),
+      child: Icon(Icons.share, color: context.shopColors.brandViolet),
     );
   }
 }

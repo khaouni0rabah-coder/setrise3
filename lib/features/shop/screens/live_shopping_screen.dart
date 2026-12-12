@@ -12,7 +12,7 @@ class _LiveShoppingScreenState extends State<LiveShoppingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -20,23 +20,23 @@ class _LiveShoppingScreenState extends State<LiveShoppingScreen> {
             Expanded(
               child: Stack(
                 children: [
-                  Container(color: ShopColors.surface, child: const Center(child: Icon(Icons.live_tv, size: 120, color: ShopColors.accent))),
+                  Container(color: context.shopColors.surface, child: Center(child: Icon(Icons.live_tv, size: 120, color: context.shopColors.brandViolet))),
                   Positioned(
                     bottom: 16, left: 16, right: 16,
                     child: Container(
                       padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(color: ShopColors.bg.withOpacity(0.8), borderRadius: BorderRadius.circular(14)),
+                      decoration: BoxDecoration(color: context.shopColors.background.withOpacity(0.8), borderRadius: BorderRadius.circular(14)),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Row(children: [
-                          Container(width: 8, height: 8, decoration: const BoxDecoration(color: Colors.red, shape: BoxShape.circle)),
+                          Container(width: 8, height: 8, decoration: BoxDecoration(color: context.shopColors.social, shape: BoxShape.circle)),
                           const SizedBox(width: 6),
-                          const Text('بث مباشر', style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
+                          Text('بث مباشر', style: TextStyle(color: context.shopColors.social, fontWeight: FontWeight.w600)),
                           const Spacer(),
-                          const Text('1.2K مشاهدة', style: TextStyle(color: ShopColors.text2)),
+                          Text('1.2K مشاهدة', style: TextStyle(color: context.shopColors.textSecondary)),
                         ]),
                         const SizedBox(height: 8),
-                        const Text('منتج اليوم: ساعة ذكية', style: TextStyle(color: ShopColors.text, fontWeight: FontWeight.w700)),
-                        const Text('\$199 فقط اليوم', style: TextStyle(color: ShopColors.accent)),
+                        Text('منتج اليوم: ساعة ذكية', style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w700)),
+                        Text('\$199 فقط اليوم', style: TextStyle(color: context.shopColors.brandViolet)),
                       ]),
                     ),
                   ),
@@ -52,9 +52,9 @@ class _LiveShoppingScreenState extends State<LiveShoppingScreen> {
   Widget _buildTopBar(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
     child: Row(children: [
-      GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+      GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
       const SizedBox(width: 12),
-      const Text('تسوق مباشر', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+      Text('تسوق مباشر', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
     ]),
   );
 }

@@ -11,12 +11,12 @@ class SortBySelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(12)),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: selected,
-          dropdownColor: ShopColors.surface,
-          style: const TextStyle(color: ShopColors.text, fontSize: 14),
+          dropdownColor: context.shopColors.surface,
+          style: TextStyle(color: context.shopColors.textPrimary, fontSize: 14),
           items: const [
             DropdownMenuItem(value: 'latest', child: Text('الأحدث')),
             DropdownMenuItem(value: 'price_low', child: Text('السعر: منخفض لمرتفع')),

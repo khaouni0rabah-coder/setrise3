@@ -14,16 +14,16 @@ class CouponCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isActive ? ShopColors.accent.withOpacity(0.1) : ShopColors.surface,
+        color: isActive ? context.shopColors.brandViolet.withOpacity(0.1) : context.shopColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: isActive ? ShopColors.accent : ShopColors.border),
+        border: Border.all(color: isActive ? context.shopColors.brandViolet : context.shopColors.divider),
       ),
       child: Row(children: [
-        const Icon(Icons.card_giftcard, color: ShopColors.accent),
+        Icon(Icons.card_giftcard, color: context.shopColors.brandViolet),
         const SizedBox(width: 10),
-        Text(code, style: const TextStyle(color: ShopColors.text, fontWeight: FontWeight.w600)),
+        Text(code, style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w600)),
         const Spacer(),
-        Text('خصم ${discount.toStringAsFixed(0)}%', style: const TextStyle(color: ShopColors.accent)),
+        Text('خصم ${discount.toStringAsFixed(0)}%', style: TextStyle(color: context.shopColors.brandViolet)),
       ]),
     );
   }

@@ -137,6 +137,7 @@ flutter:
 
   assets:
     - assets/icons/
+    - assets/images/shop/
     - assets/fonts/
     - assets/stickers/
 

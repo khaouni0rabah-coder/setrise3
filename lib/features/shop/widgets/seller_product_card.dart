@@ -23,15 +23,15 @@ class SellerProductCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(14)),
         child: Row(children: [
           Text(imageEmoji, style: const TextStyle(fontSize: 32)),
           const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(productName, style: const TextStyle(color: ShopColors.text, fontWeight: FontWeight.w600)),
-            Text('\$$price', style: const TextStyle(color: ShopColors.accent)),
+            Text(productName, style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w600)),
+            Text('\$$price', style: TextStyle(color: context.shopColors.brandViolet)),
           ])),
-          Text('المخزون: $stock', style: const TextStyle(color: ShopColors.text2, fontSize: 11)),
+          Text('المخزون: $stock', style: TextStyle(color: context.shopColors.textSecondary, fontSize: 11)),
         ]),
       ),
     );

@@ -45,7 +45,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
     final items = _wishlist.items;
 
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -79,13 +79,13 @@ class _WishlistScreenState extends State<WishlistScreen> {
           children: [
             GestureDetector(
               onTap: () => Navigator.pop(context),
-              child: const Icon(Icons.arrow_back, color: ShopColors.text),
+              child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary),
             ),
             const SizedBox(width: 12),
-            const Text(
+            Text(
               'قائمة الأمنيات',
               style: TextStyle(
-                color: ShopColors.text,
+                color: context.shopColors.textPrimary,
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
               ),
@@ -94,15 +94,15 @@ class _WishlistScreenState extends State<WishlistScreen> {
             if (_wishlist.size > 0)
               Text(
                 '(${_wishlist.size})',
-                style: const TextStyle(color: ShopColors.text2, fontSize: 14),
+                style: TextStyle(color: context.shopColors.textSecondary, fontSize: 14),
               ),
             const Spacer(),
             if (_wishlist.size > 0)
               GestureDetector(
                 onTap: () => _wishlist.clear(),
-                child: const Text(
+                child: Text(
                   'تفريغ',
-                  style: TextStyle(color: ShopColors.red, fontSize: 13),
+                  style: TextStyle(color: context.shopColors.error, fontSize: 13),
                 ),
               ),
           ],

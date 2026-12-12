@@ -8,7 +8,7 @@ class FollowedStoresScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -22,15 +22,15 @@ class FollowedStoresScreen extends StatelessWidget {
                   return Container(
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(14)),
+                    decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(14)),
                     child: Row(children: [
-                      CircleAvatar(backgroundColor: ShopColors.accent.withOpacity(0.1), child: Icon(Icons.store, color: ShopColors.accent)),
+                      CircleAvatar(backgroundColor: context.shopColors.brandViolet.withOpacity(0.1), child: Icon(Icons.store, color: context.shopColors.brandViolet)),
                       const SizedBox(width: 12),
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(store['name']!, style: const TextStyle(color: ShopColors.text, fontWeight: FontWeight.w700)),
-                        Text('${store['products']} منتج', style: const TextStyle(color: ShopColors.text2)),
+                        Text(store['name']!, style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w700)),
+                        Text('${store['products']} منتج', style: TextStyle(color: context.shopColors.textSecondary)),
                       ])),
-                      const Icon(Icons.chevron_right, color: ShopColors.text2),
+                      Icon(Icons.chevron_right, color: context.shopColors.textSecondary),
                     ]),
                   );
                 },
@@ -45,9 +45,9 @@ class FollowedStoresScreen extends StatelessWidget {
   Widget _buildTopBar(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
     child: Row(children: [
-      GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+      GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
       const SizedBox(width: 12),
-      const Text('المتاجر المتابعة', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+      Text('المتاجر المتابعة', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
     ]),
   );
 }

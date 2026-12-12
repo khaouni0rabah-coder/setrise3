@@ -12,16 +12,16 @@ class ImageReviewCard extends StatelessWidget {
     return Container(
       width: 100,
       margin: const EdgeInsets.only(right: 8),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: ShopColors.surface),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: context.shopColors.surface),
       child: Column(
         children: [
           Container(
             height: 80,
-            decoration: BoxDecoration(color: ShopColors.accent.withOpacity(0.1), borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: context.shopColors.brandViolet.withOpacity(0.1), borderRadius: BorderRadius.circular(10)),
             child: Center(child: Text(imageEmoji, style: const TextStyle(fontSize: 36))),
           ),
           const SizedBox(height: 4),
-          Text(userName, style: const TextStyle(color: ShopColors.text2, fontSize: 10), textAlign: TextAlign.center),
+          Text(userName, style: TextStyle(color: context.shopColors.textSecondary, fontSize: 10), textAlign: TextAlign.center),
         ],
       ),
     );

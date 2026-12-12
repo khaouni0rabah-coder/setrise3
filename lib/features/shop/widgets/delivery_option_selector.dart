@@ -16,7 +16,7 @@ class _DeliveryOptionSelectorState extends State<DeliveryOptionSelector> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('خيار التوصيل', style: TextStyle(color: ShopColors.text, fontWeight: FontWeight.w800)),
+        Text('خيار التوصيل', style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w800)),
         const SizedBox(height: 12),
         _buildOption('standard', 'توصيل عادي (3-5 أيام)', Icons.local_shipping),
         _buildOption('express', 'توصيل سريع (يوم واحد)', Icons.flash_on),
@@ -30,16 +30,16 @@ class _DeliveryOptionSelectorState extends State<DeliveryOptionSelector> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: _selected == value ? ShopColors.accent.withOpacity(0.1) : ShopColors.surface,
+        color: _selected == value ? context.shopColors.brandViolet.withOpacity(0.1) : context.shopColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _selected == value ? ShopColors.accent : ShopColors.border),
+        border: Border.all(color: _selected == value ? context.shopColors.brandViolet : context.shopColors.divider),
       ),
       child: Row(children: [
-        Icon(icon, color: _selected == value ? ShopColors.accent : ShopColors.text2),
+        Icon(icon, color: _selected == value ? context.shopColors.brandViolet : context.shopColors.textSecondary),
         const SizedBox(width: 12),
-        Text(title, style: TextStyle(color: _selected == value ? ShopColors.accent : ShopColors.text, fontWeight: FontWeight.w600)),
+        Text(title, style: TextStyle(color: _selected == value ? context.shopColors.brandViolet : context.shopColors.textPrimary, fontWeight: FontWeight.w600)),
         const Spacer(),
-        if (_selected == value) const Icon(Icons.check_circle, color: ShopColors.accent),
+        if (_selected == value) Icon(Icons.check_circle, color: context.shopColors.brandViolet),
       ]),
     ),
   );

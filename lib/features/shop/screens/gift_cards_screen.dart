@@ -15,7 +15,7 @@ class _GiftCardsScreenState extends State<GiftCardsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -32,27 +32,27 @@ class _GiftCardsScreenState extends State<GiftCardsScreen> {
                   child: Container(
                     margin: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: _amount == v ? ShopColors.accent : ShopColors.surface,
+                      color: _amount == v ? context.shopColors.brandViolet : context.shopColors.surface,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: _amount == v ? ShopColors.accent : ShopColors.border),
+                      border: Border.all(color: _amount == v ? context.shopColors.brandViolet : context.shopColors.divider),
                     ),
-                    child: Center(child: Text('\$$v', style: TextStyle(color: _amount == v ? Colors.white : ShopColors.text, fontWeight: FontWeight.w800))),
+                    child: Center(child: Text('\$$v', style: TextStyle(color: _amount == v ? context.shopColors.onBrandViolet : context.shopColors.textPrimary, fontWeight: FontWeight.w800))),
                   ),
                 )).toList(),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: _emailCtrl,
-                style: const TextStyle(color: ShopColors.text),
-                decoration: InputDecoration(hintText: 'بريد المستلم', hintStyle: TextStyle(color: ShopColors.text2.withOpacity(0.5)), filled: true, fillColor: ShopColors.surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none)),
+                style: TextStyle(color: context.shopColors.textPrimary),
+                decoration: InputDecoration(hintText: 'بريد المستلم', hintStyle: TextStyle(color: context.shopColors.textSecondary.withOpacity(0.5)), filled: true, fillColor: context.shopColors.surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none)),
               ),
               const SizedBox(height: 20),
               GestureDetector(
                 onTap: () {},
                 child: Container(
                   width: double.infinity, height: 52,
-                  decoration: BoxDecoration(color: ShopColors.accent, borderRadius: BorderRadius.circular(14)),
-                  child: const Center(child: Text('شراء وإرسال', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
+                  decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)),
+                  child: Center(child: Text('شراء وإرسال', style: TextStyle(color: context.shopColors.onBrandViolet, fontWeight: FontWeight.w800))),
                 ),
               ),
             ],
@@ -63,8 +63,8 @@ class _GiftCardsScreenState extends State<GiftCardsScreen> {
   }
 
   Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+    GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
     const SizedBox(width: 12),
-    const Text('بطاقات الهدايا', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+    Text('بطاقات الهدايا', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
   ]);
 }

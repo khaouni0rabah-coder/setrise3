@@ -21,7 +21,7 @@ class _PriceAlertScreenState extends State<PriceAlertScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -29,21 +29,21 @@ class _PriceAlertScreenState extends State<PriceAlertScreen> {
             children: [
               _buildTopBar(context),
               const SizedBox(height: 20),
-              Text('السعر الحالي: \$${widget.currentPrice}', style: const TextStyle(color: ShopColors.text, fontSize: 18)),
+              Text('السعر الحالي: \$${widget.currentPrice}', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 18)),
               const SizedBox(height: 12),
               TextField(
                 controller: _ctrl,
                 keyboardType: TextInputType.number,
-                style: const TextStyle(color: ShopColors.text),
-                decoration: InputDecoration(labelText: 'السعر المطلوب', labelStyle: const TextStyle(color: ShopColors.text2), filled: true, fillColor: ShopColors.surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14))),
+                style: TextStyle(color: context.shopColors.textPrimary),
+                decoration: InputDecoration(labelText: 'السعر المطلوب', labelStyle: TextStyle(color: context.shopColors.textSecondary), filled: true, fillColor: context.shopColors.surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14))),
               ),
               const SizedBox(height: 20),
               GestureDetector(
                 onTap: () { Navigator.pop(context); },
                 child: Container(
                   width: double.infinity, height: 52,
-                  decoration: BoxDecoration(color: ShopColors.accent, borderRadius: BorderRadius.circular(14)),
-                  child: const Center(child: Text('تفعيل التنبيه', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
+                  decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)),
+                  child: Center(child: Text('تفعيل التنبيه', style: TextStyle(color: context.shopColors.onBrandViolet, fontWeight: FontWeight.w800))),
                 ),
               ),
             ],
@@ -54,8 +54,8 @@ class _PriceAlertScreenState extends State<PriceAlertScreen> {
   }
 
   Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+    GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
     const SizedBox(width: 12),
-    const Text('تنبيه السعر', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+    Text('تنبيه السعر', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
   ]);
 }

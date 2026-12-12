@@ -8,7 +8,7 @@ class QnaScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -16,18 +16,18 @@ class QnaScreen extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(16),
-                children: const [
-                  ListTile(leading: Icon(Icons.question_answer, color: ShopColors.accent), title: Text('هل يدعم الشحن الدولي؟', style: TextStyle(color: ShopColors.text)), subtitle: Text('نعم، الشحن متاح لكل الدول.', style: TextStyle(color: ShopColors.text2))),
-                  ListTile(leading: Icon(Icons.question_answer, color: ShopColors.accent), title: Text('ما هي مدة الضمان؟', style: TextStyle(color: ShopColors.text)), subtitle: Text('سنة كاملة ضد عيوب التصنيع.', style: TextStyle(color: ShopColors.text2))),
+                children: [
+                  ListTile(leading: Icon(Icons.question_answer, color: context.shopColors.brandViolet), title: Text('هل يدعم الشحن الدولي؟', style: TextStyle(color: context.shopColors.textPrimary)), subtitle: Text('نعم، الشحن متاح لكل الدول.', style: TextStyle(color: context.shopColors.textSecondary))),
+                  ListTile(leading: Icon(Icons.question_answer, color: context.shopColors.brandViolet), title: Text('ما هي مدة الضمان؟', style: TextStyle(color: context.shopColors.textPrimary)), subtitle: Text('سنة كاملة ضد عيوب التصنيع.', style: TextStyle(color: context.shopColors.textSecondary))),
                 ],
               ),
             ),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Row(children: [
-                Expanded(child: TextField(style: const TextStyle(color: ShopColors.text), decoration: InputDecoration(hintText: 'اسأل عن هذا المنتج...', hintStyle: TextStyle(color: ShopColors.text2.withOpacity(0.5)), filled: true, fillColor: ShopColors.surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none)))),
+                Expanded(child: TextField(style: TextStyle(color: context.shopColors.textPrimary), decoration: InputDecoration(hintText: 'اسأل عن هذا المنتج...', hintStyle: TextStyle(color: context.shopColors.textSecondary.withOpacity(0.5)), filled: true, fillColor: context.shopColors.surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none)))),
                 const SizedBox(width: 10),
-                GestureDetector(onTap: () {}, child: Container(width: 48, height: 48, decoration: BoxDecoration(color: ShopColors.accent, borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.send, color: Colors.white))),
+                GestureDetector(onTap: () {}, child: Container(width: 48, height: 48, decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)), child: Icon(Icons.send, color: context.shopColors.onBrandViolet))),
               ]),
             ),
           ],
@@ -39,9 +39,9 @@ class QnaScreen extends StatelessWidget {
   Widget _buildTopBar(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
     child: Row(children: [
-      GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+      GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
       const SizedBox(width: 12),
-      const Text('الأسئلة والأجوبة', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+      Text('الأسئلة والأجوبة', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
     ]),
   );
 }

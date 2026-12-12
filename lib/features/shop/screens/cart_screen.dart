@@ -47,7 +47,7 @@ class _CartScreenState extends State<CartScreen> {
     final items = _cart.itemsList;
 
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -69,22 +69,22 @@ class _CartScreenState extends State<CartScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: ShopColors.surface,
+                  color: context.shopColors.surface,
                   border: Border(
-                    top: BorderSide(color: ShopColors.border),
+                    top: BorderSide(color: context.shopColors.divider),
                   ),
                 ),
                 child: Row(
                   children: [
-                    const Text(
+                    Text(
                       'الإجمالي: ',
-                      style: TextStyle(color: ShopColors.text, fontSize: 18),
+                      style: TextStyle(color: context.shopColors.textPrimary, fontSize: 18),
                     ),
                     const Spacer(),
                     Text(
                       '\$${_cart.subtotal.toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        color: ShopColors.accent,
+                      style: TextStyle(
+                        color: context.shopColors.brandViolet,
                         fontSize: 22,
                         fontWeight: FontWeight.w900,
                       ),
@@ -101,13 +101,13 @@ class _CartScreenState extends State<CartScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 12),
                         decoration: BoxDecoration(
-                          color: ShopColors.accent,
+                          color: context.shopColors.brandViolet,
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Text(
+                        child: Text(
                           'الدفع',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: context.shopColors.onBrandViolet,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -128,13 +128,13 @@ class _CartScreenState extends State<CartScreen> {
           children: [
             GestureDetector(
               onTap: () => Navigator.pop(context),
-              child: const Icon(Icons.arrow_back, color: ShopColors.text),
+              child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary),
             ),
             const SizedBox(width: 12),
-            const Text(
+            Text(
               'عربة التسوق',
               style: TextStyle(
-                color: ShopColors.text,
+                color: context.shopColors.textPrimary,
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
               ),
@@ -146,9 +146,9 @@ class _CartScreenState extends State<CartScreen> {
                   _cart.clear();
                   _onCartChanged();
                 },
-                child: const Text(
+                child: Text(
                   'تفريغ',
-                  style: TextStyle(color: ShopColors.red, fontSize: 13),
+                  style: TextStyle(color: context.shopColors.error, fontSize: 13),
                 ),
               ),
           ],

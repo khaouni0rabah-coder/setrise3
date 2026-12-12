@@ -17,7 +17,7 @@ class _LiveAuctionScreenState extends State<LiveAuctionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -27,11 +27,11 @@ class _LiveAuctionScreenState extends State<LiveAuctionScreen> {
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Text(auction.image, style: const TextStyle(fontSize: 80)),
                   const SizedBox(height: 16),
-                  Text(auction.productName, style: const TextStyle(color: ShopColors.text, fontSize: 24, fontWeight: FontWeight.w800)),
+                  Text(auction.productName, style: TextStyle(color: context.shopColors.textPrimary, fontSize: 24, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
-                  Text('السعر الحالي: \$${auction.currentBid}', style: const TextStyle(color: ShopColors.accent, fontSize: 28, fontWeight: FontWeight.w900)),
+                  Text('السعر الحالي: \$${auction.currentBid}', style: TextStyle(color: context.shopColors.brandViolet, fontSize: 28, fontWeight: FontWeight.w900)),
                   const SizedBox(height: 20),
-                  Text('المزايدون: ${auction.bidderIds.length}', style: const TextStyle(color: ShopColors.text2)),
+                  Text('المزايدون: ${auction.bidderIds.length}', style: TextStyle(color: context.shopColors.textSecondary)),
                   const SizedBox(height: 20),
                   GestureDetector(
                     onTap: () {
@@ -44,8 +44,8 @@ class _LiveAuctionScreenState extends State<LiveAuctionScreen> {
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
-                      decoration: BoxDecoration(color: ShopColors.accent, borderRadius: BorderRadius.circular(14)),
-                      child: const Text('مزايدة + \$10', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                      decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)),
+                      child: Text('مزايدة + \$10', style: TextStyle(color: context.shopColors.onBrandViolet, fontWeight: FontWeight.w800)),
                     ),
                   ),
                 ]),
@@ -60,9 +60,9 @@ class _LiveAuctionScreenState extends State<LiveAuctionScreen> {
   Widget _buildTopBar(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
     child: Row(children: [
-      GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+      GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
       const SizedBox(width: 12),
-      const Text('مزاد مباشر', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+      Text('مزاد مباشر', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
     ]),
   );
 }

@@ -16,7 +16,7 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -26,17 +26,17 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
               const SizedBox(height: 20),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(5, (i) => GestureDetector(
                 onTap: () => setState(() => _rating = i + 1),
-                child: Icon(i < _rating ? Icons.star : Icons.star_border, color: ShopColors.gold, size: 36),
+                child: Icon(i < _rating ? Icons.star : Icons.star_border, color: context.shopColors.warning, size: 36),
               ))),
               const SizedBox(height: 20),
               TextField(
                 controller: _commentCtrl,
                 maxLines: 4,
-                style: const TextStyle(color: ShopColors.text),
+                style: TextStyle(color: context.shopColors.textPrimary),
                 decoration: InputDecoration(
                   hintText: 'اكتب تقييمك...',
-                  hintStyle: TextStyle(color: ShopColors.text2.withOpacity(0.5)),
-                  filled: true, fillColor: ShopColors.surface,
+                  hintStyle: TextStyle(color: context.shopColors.textSecondary.withOpacity(0.5)),
+                  filled: true, fillColor: context.shopColors.surface,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
                 ),
               ),
@@ -45,8 +45,8 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
                 onTap: () { Navigator.pop(context); },
                 child: Container(
                   width: double.infinity, height: 52,
-                  decoration: BoxDecoration(color: ShopColors.accent, borderRadius: BorderRadius.circular(14)),
-                  child: const Center(child: Text('إرسال التقييم', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
+                  decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)),
+                  child: Center(child: Text('إرسال التقييم', style: TextStyle(color: context.shopColors.onBrandViolet, fontWeight: FontWeight.w800))),
                 ),
               ),
             ],
@@ -57,8 +57,8 @@ class _AddReviewScreenState extends State<AddReviewScreen> {
   }
 
   Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+    GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
     const SizedBox(width: 12),
-    const Text('إضافة تقييم', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+    Text('إضافة تقييم', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
   ]);
 }

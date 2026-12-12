@@ -12,10 +12,10 @@ class RatingBar extends StatelessWidget {
       children: [
         ...List.generate(5, (i) => Icon(
           i < rating.floor() ? Icons.star : (i < rating ? Icons.star_half : Icons.star_border),
-          color: ShopColors.gold, size: 16,
+          color: context.shopColors.warning, size: 16,
         )),
         const SizedBox(width: 6),
-        Text('$count تقييم', style: const TextStyle(color: ShopColors.text2, fontSize: 12)),
+        Text('$count تقييم', style: TextStyle(color: context.shopColors.textSecondary, fontSize: 12)),
       ],
     );
   }

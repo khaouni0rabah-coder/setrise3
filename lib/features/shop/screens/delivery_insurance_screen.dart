@@ -7,7 +7,7 @@ class DeliveryInsuranceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -17,12 +17,12 @@ class DeliveryInsuranceScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(14)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('تأمين الشحن', style: TextStyle(color: ShopColors.text, fontWeight: FontWeight.w800)),
+                  Text('تأمين الشحن', style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 10),
-                  const Text('\$2.99', style: TextStyle(color: ShopColors.accent, fontSize: 24, fontWeight: FontWeight.w900)),
-                  const Text('استرد كامل المبلغ في حال فقدان الشحنة.', style: TextStyle(color: ShopColors.text2)),
+                  Text('\$2.99', style: TextStyle(color: context.shopColors.brandViolet, fontSize: 24, fontWeight: FontWeight.w900)),
+                  Text('استرد كامل المبلغ في حال فقدان الشحنة.', style: TextStyle(color: context.shopColors.textSecondary)),
                 ]),
               ),
               const SizedBox(height: 20),
@@ -30,8 +30,8 @@ class DeliveryInsuranceScreen extends StatelessWidget {
                 onTap: () {},
                 child: Container(
                   width: double.infinity, height: 52,
-                  decoration: BoxDecoration(color: ShopColors.accent, borderRadius: BorderRadius.circular(14)),
-                  child: const Center(child: Text('أضف التأمين', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
+                  decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)),
+                  child: Center(child: Text('أضف التأمين', style: TextStyle(color: context.shopColors.onBrandViolet, fontWeight: FontWeight.w800))),
                 ),
               ),
             ],
@@ -42,8 +42,8 @@ class DeliveryInsuranceScreen extends StatelessWidget {
   }
 
   Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+    GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
     const SizedBox(width: 12),
-    const Text('تأمين التوصيل', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+    Text('تأمين التوصيل', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
   ]);
 }

@@ -7,11 +7,11 @@ class QnaCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.only(bottom: 8),
     padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(14)),
+    decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(14)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(question, style: const TextStyle(color: ShopColors.text, fontWeight: FontWeight.w600)),
+      Text(question, style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w600)),
       const SizedBox(height: 6),
-      Text(answer, style: const TextStyle(color: ShopColors.text2)),
+      Text(answer, style: TextStyle(color: context.shopColors.textSecondary)),
     ]),
   );
 }

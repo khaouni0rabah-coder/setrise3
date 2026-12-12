@@ -16,7 +16,7 @@ class SellerChatListScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -25,8 +25,8 @@ class SellerChatListScreen extends StatelessWidget {
               child: ListView.builder(
                 itemCount: conversations.length,
                 itemBuilder: (_, i) => ListTile(
-                  leading: CircleAvatar(backgroundColor: ShopColors.accent.withOpacity(0.1), child: Text(conversations[i].user.avatar)),
-                  title: Text(conversations[i].user.name, style: const TextStyle(color: ShopColors.text)),
+                  leading: CircleAvatar(backgroundColor: context.shopColors.brandViolet.withOpacity(0.1), child: Text(conversations[i].user.avatar)),
+                  title: Text(conversations[i].user.name, style: TextStyle(color: context.shopColors.textPrimary)),
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ChatScreen(conversation: conversations[i]))),
                 ),
               ),
@@ -40,9 +40,9 @@ class SellerChatListScreen extends StatelessWidget {
   Widget _buildTopBar(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
     child: Row(children: [
-      GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+      GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
       const SizedBox(width: 12),
-      const Text('المراسلات', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+      Text('المراسلات', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
     ]),
   );
 }

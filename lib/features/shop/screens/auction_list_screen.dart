@@ -45,15 +45,15 @@ class _AuctionListScreenState extends State<AuctionListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
             _buildTopBar(context),
             if (_ctrl.isLoading)
-              const Expanded(
+              Expanded(
                 child: Center(
-                  child: CircularProgressIndicator(color: ShopColors.accent),
+                  child: CircularProgressIndicator(color: context.shopColors.brandViolet),
                 ),
               )
             else if (_ctrl.error != null)
@@ -63,7 +63,7 @@ class _AuctionListScreenState extends State<AuctionListScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(_ctrl.error!,
-                          style: const TextStyle(color: ShopColors.red),
+                          style: TextStyle(color: context.shopColors.error),
                           textAlign: TextAlign.center),
                       const SizedBox(height: 12),
                       GestureDetector(
@@ -72,11 +72,11 @@ class _AuctionListScreenState extends State<AuctionListScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 20, vertical: 10),
                           decoration: BoxDecoration(
-                            color: ShopColors.accent,
+                            color: context.shopColors.brandViolet,
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Text('إعادة المحاولة',
-                              style: TextStyle(color: Colors.white)),
+                          child: Text('إعادة المحاولة',
+                              style: TextStyle(color: context.shopColors.onBrandViolet)),
                         ),
                       ),
                     ],
@@ -84,15 +84,15 @@ class _AuctionListScreenState extends State<AuctionListScreen> {
                 ),
               )
             else if (_ctrl.auctions.isEmpty)
-              const Expanded(
+              Expanded(
                 child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.gavel, size: 64, color: ShopColors.text2),
+                      Icon(Icons.gavel, size: 64, color: context.shopColors.textSecondary),
                       SizedBox(height: 12),
                       Text('لا توجد مزادات حالياً',
-                          style: TextStyle(color: ShopColors.text2)),
+                          style: TextStyle(color: context.shopColors.textSecondary)),
                     ],
                   ),
                 ),
@@ -100,7 +100,7 @@ class _AuctionListScreenState extends State<AuctionListScreen> {
             else
               Expanded(
                 child: RefreshIndicator(
-                  color: ShopColors.accent,
+                  color: context.shopColors.brandViolet,
                   onRefresh: () => _ctrl.loadAuctions(),
                   child: ListView.builder(
                     padding: const EdgeInsets.all(16),
@@ -133,13 +133,13 @@ class _AuctionListScreenState extends State<AuctionListScreen> {
           children: [
             GestureDetector(
               onTap: () => Navigator.pop(context),
-              child: const Icon(Icons.arrow_back, color: ShopColors.text),
+              child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary),
             ),
             const SizedBox(width: 12),
-            const Text(
+            Text(
               'المزادات',
               style: TextStyle(
-                color: ShopColors.text,
+                color: context.shopColors.textPrimary,
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
               ),
@@ -148,7 +148,7 @@ class _AuctionListScreenState extends State<AuctionListScreen> {
             if (_ctrl.auctions.isNotEmpty)
               Text(
                 '${_ctrl.activeAuctions.length} نشط',
-                style: const TextStyle(color: ShopColors.green, fontSize: 13),
+                style: TextStyle(color: context.shopColors.success, fontSize: 13),
               ),
           ],
         ),

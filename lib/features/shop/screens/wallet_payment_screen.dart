@@ -8,7 +8,7 @@ class WalletPaymentScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -18,15 +18,15 @@ class WalletPaymentScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(16)),
                 child: Column(children: [
-                  const Icon(Icons.account_balance_wallet, size: 64, color: ShopColors.accent),
+                  Icon(Icons.account_balance_wallet, size: 64, color: context.shopColors.brandViolet),
                   const SizedBox(height: 12),
-                  Text('الدفع بالمحفظة', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+                  Text('الدفع بالمحفظة', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
-                  Text('رصيدك: \$500.00', style: TextStyle(color: ShopColors.text2)),
+                  Text('رصيدك: \$500.00', style: TextStyle(color: context.shopColors.textSecondary)),
                   const SizedBox(height: 4),
-                  Text('المبلغ المطلوب: \$${amount.toStringAsFixed(2)}', style: TextStyle(color: ShopColors.accent, fontSize: 18, fontWeight: FontWeight.w600)),
+                  Text('المبلغ المطلوب: \$${amount.toStringAsFixed(2)}', style: TextStyle(color: context.shopColors.brandViolet, fontSize: 18, fontWeight: FontWeight.w600)),
                 ]),
               ),
               const Spacer(),
@@ -34,8 +34,8 @@ class WalletPaymentScreen extends StatelessWidget {
                 onTap: () {},
                 child: Container(
                   width: double.infinity, height: 52,
-                  decoration: BoxDecoration(color: ShopColors.accent, borderRadius: BorderRadius.circular(14)),
-                  child: const Center(child: Text('تأكيد الدفع', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
+                  decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)),
+                  child: Center(child: Text('تأكيد الدفع', style: TextStyle(color: context.shopColors.onBrandViolet, fontWeight: FontWeight.w800))),
                 ),
               ),
             ],
@@ -46,8 +46,8 @@ class WalletPaymentScreen extends StatelessWidget {
   }
 
   Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+    GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
     const SizedBox(width: 12),
-    const Text('الدفع بالمحفظة', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+    Text('الدفع بالمحفظة', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
   ]);
 }

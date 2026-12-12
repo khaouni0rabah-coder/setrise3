@@ -18,7 +18,7 @@ class _WishlistButtonState extends State<WishlistButton> {
       onTap: widget.onToggle,
       child: Icon(
         widget.isInWishlist ? Icons.favorite : Icons.favorite_border,
-        color: widget.isInWishlist ? ShopColors.accent : ShopColors.text2,
+        color: widget.isInWishlist ? context.shopColors.brandViolet : context.shopColors.textSecondary,
       ),
     );
   }

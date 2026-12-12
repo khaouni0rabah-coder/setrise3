@@ -85,7 +85,7 @@ class ShopAllScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = mockProducts.first;
     final sections = <Widget>[
-    _section('الشراء والطلبات', [
+    _section(context, 'الشراء والطلبات', [
       _Item('سلة متقدمة', (_) => AdvancedCartScreen()),
       _Item('سلة بالتقسيط', (_) => CartWithInstallments()),
       _Item('عنوان التوصيل', (_) => DeliveryAddressScreen()),
@@ -105,7 +105,7 @@ class ShopAllScreen extends StatelessWidget {
       _Item('اشتر مجدداً', (_) => BuyAgainScreen()),
       _Item('طلب بالجملة', (_) => BulkOrderScreen()),
     ]),
-    _section('العروض', [
+    _section(context, 'العروض', [
       _Item('عروض اليوم', (_) => DailyDealsScreen()),
       _Item('تخفيضات سريعة', (_) => FlashSaleScreen()),
       _Item('الكوبونات', (_) => CouponScreen()),
@@ -117,7 +117,7 @@ class ShopAllScreen extends StatelessWidget {
       _Item('الرائج الآن', (_) => TrendingNowScreen()),
       _Item('مقترحات', (_) => RecommendedScreen()),
     ]),
-    _section('الأقسام', [
+    _section(context, 'الأقسام', [
       _Item('إلكترونيات', (_) => ElectronicsScreen()),
       _Item('سيارات', (_) => CarsScreen()),
       _Item('حرفيون', (_) => CraftsmenScreen()),
@@ -128,7 +128,7 @@ class ShopAllScreen extends StatelessWidget {
       _Item('تفاصيل إعلان', (_) => MarketplaceListingDetail(listing: mockMarketplace.first)),
       _Item('فيديو المنتج', (_) => VideoProductScreen(productName: p.name, videoUrl: '')),
     ]),
-    _section('البحث والمتابعة', [
+    _section(context, 'البحث والمتابعة', [
       _Item('بحث بالصورة', (_) => ImageSearchScreen()),
       _Item('سجل البحث', (_) => SearchHistoryScreen()),
       _Item('شوهد مؤخراً', (_) => RecentlyViewedScreen()),
@@ -142,7 +142,7 @@ class ShopAllScreen extends StatelessWidget {
       _Item('متاجر أتابعها', (_) => FollowedStoresScreen()),
       _Item('إشعارات المتجر', (_) => NotificationShopScreen()),
     ]),
-    _section('التقييمات والأسئلة', [
+    _section(context, 'التقييمات والأسئلة', [
       _Item('إضافة تقييم', (_) => AddReviewScreen(productId: p.id)),
       _Item('تقييم بالفيديو', (_) => AddVideoReviewScreen()),
       _Item('التقييمات', (_) => ReviewsScreen(productId: p.id)),
@@ -151,7 +151,7 @@ class ShopAllScreen extends StatelessWidget {
       _Item('تقييمات البائع', (_) => SellerReviewsScreen(sellerId: p.sellerId)),
       _Item('أسئلة وأجوبة', (_) => QnaScreen(productId: p.id)),
     ]),
-    _section('البائع', [
+    _section(context, 'البائع', [
       _Item('البيع على SetRise', (_) => SellOnSetRiseScreen()),
       _Item('إضافة منتج', (_) => AddProductScreen()),
       _Item('لوحة البائع', (_) => SellerDashboardScreen()),
@@ -166,32 +166,32 @@ class ShopAllScreen extends StatelessWidget {
       _Item('التسويق بالعمولة', (_) => AffiliateScreen()),
       _Item('أرباح العمولة', (_) => AffiliateDashboardScreen()),
     ]),
-    _section('المساعدة', [
+    _section(context, 'المساعدة', [
       _Item('مركز المساعدة', (_) => HelpCenterScreen()),
     ]),
     ];
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       appBar: AppBar(
-        backgroundColor: ShopColors.bg,
-        foregroundColor: ShopColors.text,
+        backgroundColor: context.shopColors.background,
+        foregroundColor: context.shopColors.textPrimary,
         title: const Text('كل أقسام المتجر'),
       ),
       body: ListView(children: sections),
     );
   }
 
-  Widget _section(String title, List<_Item> items) {
+  Widget _section(BuildContext context, String title, List<_Item> items) {
     return ExpansionTile(
-      title: Text(title, style: const TextStyle(color: ShopColors.text)),
-      iconColor: ShopColors.accent,
-      collapsedIconColor: ShopColors.text2,
+      title: Text(title, style: TextStyle(color: context.shopColors.textPrimary)),
+      iconColor: context.shopColors.brandViolet,
+      collapsedIconColor: context.shopColors.textSecondary,
       children: [
         for (final item in items)
           Builder(
             builder: (context) => ListTile(
               title: Text(item.label,
-                  style: const TextStyle(color: ShopColors.text2)),
+                  style: TextStyle(color: context.shopColors.textSecondary)),
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: item.builder),

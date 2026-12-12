@@ -7,7 +7,7 @@ class ImageSearchScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Center(
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -15,12 +15,12 @@ class ImageSearchScreen extends StatelessWidget {
               onTap: () {},
               child: Container(
                 width: 120, height: 120,
-                decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(20)),
-                child: const Icon(Icons.image_search, size: 64, color: ShopColors.accent),
+                decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(20)),
+                child: Icon(Icons.image_search, size: 64, color: context.shopColors.brandViolet),
               ),
             ),
             const SizedBox(height: 20),
-            const Text('ارفع صورة للبحث عن منتج مشابه', style: TextStyle(color: ShopColors.text2)),
+            Text('ارفع صورة للبحث عن منتج مشابه', style: TextStyle(color: context.shopColors.textSecondary)),
           ]),
         ),
       ),

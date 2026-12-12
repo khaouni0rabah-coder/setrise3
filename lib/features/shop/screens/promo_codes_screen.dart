@@ -8,7 +8,7 @@ class PromoCodesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -23,15 +23,15 @@ class PromoCodesScreen extends StatelessWidget {
                     margin: const EdgeInsets.only(bottom: 10),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: c['active'] == true ? ShopColors.accent.withOpacity(0.1) : ShopColors.surface,
+                      color: c['active'] == true ? context.shopColors.brandViolet.withOpacity(0.1) : context.shopColors.surface,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: ShopColors.border),
+                      border: Border.all(color: context.shopColors.divider),
                     ),
                     child: Row(children: [
-                      const Icon(Icons.card_giftcard, color: ShopColors.accent),
+                      Icon(Icons.card_giftcard, color: context.shopColors.brandViolet),
                       const SizedBox(width: 12),
-                      Expanded(child: Text(c['code'] as String, style: const TextStyle(color: ShopColors.text, fontWeight: FontWeight.w600))),
-                      Text('خصم ${c['discount']}%', style: const TextStyle(color: ShopColors.accent)),
+                      Expanded(child: Text(c['code'] as String, style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w600))),
+                      Text('خصم ${c['discount']}%', style: TextStyle(color: context.shopColors.brandViolet)),
                     ]),
                   );
                 },
@@ -46,9 +46,9 @@ class PromoCodesScreen extends StatelessWidget {
   Widget _buildTopBar(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
     child: Row(children: [
-      GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+      GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
       const SizedBox(width: 12),
-      const Text('أكواد الخصم', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+      Text('أكواد الخصم', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
     ]),
   );
 }

@@ -8,7 +8,7 @@ class PhotoReviewsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -19,7 +19,7 @@ class PhotoReviewsScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(4),
                 children: List.generate(9, (i) => Container(
                   margin: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(8)),
+                  decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(8)),
                   child: Center(child: Text(['📸','🖼️','🌅','📷','🎞️','🏞️','📹','🎥','📽️'][i], style: const TextStyle(fontSize: 28))),
                 )),
               ),
@@ -33,9 +33,9 @@ class PhotoReviewsScreen extends StatelessWidget {
   Widget _buildTopBar(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
     child: Row(children: [
-      GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+      GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
       const SizedBox(width: 12),
-      const Text('تقييمات بالصور', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+      Text('تقييمات بالصور', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
     ]),
   );
 }

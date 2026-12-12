@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../models/cart_model.dart';
 import '../services/cart_service.dart';
+import 'shop_product_image.dart';
 
 class CartItemWidget extends StatelessWidget {
   final CartItemModel item;
@@ -15,39 +16,48 @@ class CartItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cart = CartService();
-    final imageEmoji = item.product.images.isNotEmpty ? item.product.images[0] : '📦';
+    final imageSource = item.product.images.isNotEmpty ? item.product.images.first : null;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: ShopColors.surface, borderRadius: BorderRadius.circular(14)),
+        color: context.shopColors.surface, borderRadius: BorderRadius.circular(14)),
       child: Row(
         children: [
-          Text(imageEmoji, style: const TextStyle(fontSize: 40)),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: ShopProductImage(
+              source: imageSource,
+              width: 68,
+              height: 68,
+              fallbackFontSize: 34,
+              fallbackColor: context.shopColors.surface,
+            ),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(item.product.name,
-                  style: const TextStyle(color: ShopColors.text, fontWeight: FontWeight.w600),
+                  style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w600),
                   maxLines: 2, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 4),
                 Text('\$${item.product.price} × ${item.quantity}',
-                  style: const TextStyle(color: ShopColors.text2, fontSize: 12)),
+                  style: TextStyle(color: context.shopColors.textSecondary, fontSize: 12)),
                 const SizedBox(height: 8),
                 Row(children: [
-                  _qtyBtn(icon: Icons.remove, onTap: () {
+                  _qtyBtn(context, icon: Icons.remove, onTap: () {
                     cart.decrement(item.product.id);
                     onChanged?.call();
                   }),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Text('${item.quantity}',
-                      style: const TextStyle(color: ShopColors.text, fontWeight: FontWeight.w700)),
+                      style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w700)),
                   ),
-                  _qtyBtn(icon: Icons.add, onTap: () {
+                  _qtyBtn(context, icon: Icons.add, onTap: () {
                     cart.increment(item.product.id);
                     onChanged?.call();
                   }),
@@ -57,7 +67,7 @@ class CartItemWidget extends StatelessWidget {
                       cart.removeFromCart(item.product.id);
                       onChanged?.call();
                     },
-                    child: const Icon(Icons.delete_outline, color: ShopColors.red, size: 22),
+                    child: Icon(Icons.delete_outline, color: context.shopColors.error, size: 22),
                   ),
                 ]),
               ],
@@ -65,21 +75,21 @@ class CartItemWidget extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text('\$${item.totalPrice.toStringAsFixed(2)}',
-            style: const TextStyle(color: ShopColors.accent, fontWeight: FontWeight.w800)),
+            style: TextStyle(color: context.shopColors.brandViolet, fontWeight: FontWeight.w800)),
         ],
       ),
     );
   }
 
-  Widget _qtyBtn({required IconData icon, required VoidCallback onTap}) {
+  Widget _qtyBtn(BuildContext context, {required IconData icon, required VoidCallback onTap}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: 28, height: 28,
         decoration: BoxDecoration(
-          color: ShopColors.bg, borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: ShopColors.border)),
-        child: Icon(icon, color: ShopColors.text, size: 16),
+          color: context.shopColors.background, borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: context.shopColors.divider)),
+        child: Icon(icon, color: context.shopColors.textPrimary, size: 16),
       ),
     );
   }

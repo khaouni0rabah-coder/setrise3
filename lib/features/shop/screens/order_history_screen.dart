@@ -43,15 +43,15 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
             _buildTopBar(context),
             if (_ctrl.isLoading)
-              const Expanded(
+              Expanded(
                 child: Center(
-                  child: CircularProgressIndicator(color: ShopColors.accent),
+                  child: CircularProgressIndicator(color: context.shopColors.brandViolet),
                 ),
               )
             else if (_ctrl.error != null)
@@ -61,7 +61,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(_ctrl.error!,
-                          style: const TextStyle(color: ShopColors.red),
+                          style: TextStyle(color: context.shopColors.error),
                           textAlign: TextAlign.center),
                       const SizedBox(height: 12),
                       GestureDetector(
@@ -70,11 +70,11 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 20, vertical: 10),
                           decoration: BoxDecoration(
-                            color: ShopColors.accent,
+                            color: context.shopColors.brandViolet,
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Text('إعادة المحاولة',
-                              style: TextStyle(color: Colors.white)),
+                          child: Text('إعادة المحاولة',
+                              style: TextStyle(color: context.shopColors.onBrandViolet)),
                         ),
                       ),
                     ],
@@ -82,16 +82,16 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                 ),
               )
             else if (_ctrl.orders.isEmpty)
-              const Expanded(
+              Expanded(
                 child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(Icons.receipt_long,
-                          size: 64, color: ShopColors.text2),
+                          size: 64, color: context.shopColors.textSecondary),
                       SizedBox(height: 12),
                       Text('لا توجد طلبات بعد',
-                          style: TextStyle(color: ShopColors.text2)),
+                          style: TextStyle(color: context.shopColors.textSecondary)),
                     ],
                   ),
                 ),
@@ -99,7 +99,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
             else
               Expanded(
                 child: RefreshIndicator(
-                  color: ShopColors.accent,
+                  color: context.shopColors.brandViolet,
                   onRefresh: () => _ctrl.loadOrders(),
                   child: ListView.builder(
                     padding: const EdgeInsets.all(16),
@@ -120,13 +120,13 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
           children: [
             GestureDetector(
               onTap: () => Navigator.pop(context),
-              child: const Icon(Icons.arrow_back, color: ShopColors.text),
+              child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary),
             ),
             const SizedBox(width: 12),
-            const Text(
+            Text(
               'سجل الطلبات',
               style: TextStyle(
-                color: ShopColors.text,
+                color: context.shopColors.textPrimary,
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
               ),
@@ -135,7 +135,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
             if (_ctrl.orders.isNotEmpty)
               Text(
                 '${_ctrl.orders.length} طلب',
-                style: const TextStyle(color: ShopColors.text2, fontSize: 13),
+                style: TextStyle(color: context.shopColors.textSecondary, fontSize: 13),
               ),
           ],
         ),

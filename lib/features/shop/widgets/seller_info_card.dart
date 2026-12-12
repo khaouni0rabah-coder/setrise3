@@ -17,13 +17,13 @@ class SellerInfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(14)),
       child: Row(children: [
-        CircleAvatar(backgroundColor: ShopColors.accent.withOpacity(0.1), child: const Icon(Icons.store, color: ShopColors.accent)),
+        CircleAvatar(backgroundColor: context.shopColors.brandViolet.withOpacity(0.1), child: Icon(Icons.store, color: context.shopColors.brandViolet)),
         const SizedBox(width: 12),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(sellerName, style: const TextStyle(color: ShopColors.text, fontWeight: FontWeight.w700)),
-          Text('$productCount منتج • تقييم $rating', style: const TextStyle(color: ShopColors.text2)),
+          Text(sellerName, style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w700)),
+          Text('$productCount منتج • تقييم $rating', style: TextStyle(color: context.shopColors.textSecondary)),
         ])),
       ]),
     );

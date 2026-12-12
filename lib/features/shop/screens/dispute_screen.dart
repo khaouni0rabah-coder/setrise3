@@ -7,7 +7,7 @@ class DisputeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -17,13 +17,13 @@ class DisputeScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(14)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('فتح نزاع', style: TextStyle(color: ShopColors.text, fontWeight: FontWeight.w800)),
+                  Text('فتح نزاع', style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 10),
-                  const Text('يرجى وصف المشكلة وسيتم مراجعتها من قبل فريق الدعم.', style: TextStyle(color: ShopColors.text2)),
+                  Text('يرجى وصف المشكلة وسيتم مراجعتها من قبل فريق الدعم.', style: TextStyle(color: context.shopColors.textSecondary)),
                   const SizedBox(height: 12),
-                  TextField(maxLines: 4, style: const TextStyle(color: ShopColors.text), decoration: InputDecoration(hintText: 'اشرح المشكلة...', hintStyle: TextStyle(color: ShopColors.text2.withOpacity(0.5)), filled: true, fillColor: ShopColors.bg, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none))),
+                  TextField(maxLines: 4, style: TextStyle(color: context.shopColors.textPrimary), decoration: InputDecoration(hintText: 'اشرح المشكلة...', hintStyle: TextStyle(color: context.shopColors.textSecondary.withOpacity(0.5)), filled: true, fillColor: context.shopColors.background, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none))),
                 ]),
               ),
               const Spacer(),
@@ -31,8 +31,8 @@ class DisputeScreen extends StatelessWidget {
                 onTap: () {},
                 child: Container(
                   width: double.infinity, height: 52,
-                  decoration: BoxDecoration(color: ShopColors.accent, borderRadius: BorderRadius.circular(14)),
-                  child: const Center(child: Text('إرسال', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
+                  decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)),
+                  child: Center(child: Text('إرسال', style: TextStyle(color: context.shopColors.onBrandViolet, fontWeight: FontWeight.w800))),
                 ),
               ),
             ],
@@ -43,8 +43,8 @@ class DisputeScreen extends StatelessWidget {
   }
 
   Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+    GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
     const SizedBox(width: 12),
-    const Text('نظام النزاعات', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+    Text('نظام النزاعات', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
   ]);
 }

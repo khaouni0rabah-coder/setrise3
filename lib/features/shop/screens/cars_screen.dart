@@ -7,7 +7,7 @@ class CarsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -19,13 +19,13 @@ class CarsScreen extends StatelessWidget {
                 itemBuilder: (_, i) => Container(
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(16)),
+                  decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(16)),
                   child: Row(children: [
                     Text(['🚗', '🚙', '🏎️', '🚐'][i], style: const TextStyle(fontSize: 48)),
                     const SizedBox(width: 12),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(['سيارة سيدان', 'سيارة دفع رباعي', 'سيارة سباق', 'حافلة صغيرة'][i], style: const TextStyle(color: ShopColors.text, fontWeight: FontWeight.w700)),
-                      Text('\$${15000 + i * 5000}', style: const TextStyle(color: ShopColors.accent)),
+                      Text(['سيارة سيدان', 'سيارة دفع رباعي', 'سيارة سباق', 'حافلة صغيرة'][i], style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w700)),
+                      Text('\$${15000 + i * 5000}', style: TextStyle(color: context.shopColors.brandViolet)),
                     ])),
                   ]),
                 ),
@@ -40,9 +40,9 @@ class CarsScreen extends StatelessWidget {
   Widget _buildTopBar(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
     child: Row(children: [
-      GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+      GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
       const SizedBox(width: 12),
-      const Text('السيارات', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+      Text('السيارات', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
     ]),
   );
 }

@@ -7,12 +7,12 @@ class PriceAlertsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
             _buildTopBar(context),
-            const Expanded(child: Center(child: Text('لا توجد تنبيهات سعرية', style: TextStyle(color: ShopColors.text2)))),
+            Expanded(child: Center(child: Text('لا توجد تنبيهات سعرية', style: TextStyle(color: context.shopColors.textSecondary)))),
           ],
         ),
       ),
@@ -22,9 +22,9 @@ class PriceAlertsScreen extends StatelessWidget {
   Widget _buildTopBar(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
     child: Row(children: [
-      GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+      GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
       const SizedBox(width: 12),
-      const Text('تنبيهات الأسعار', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+      Text('تنبيهات الأسعار', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
     ]),
   );
 }

@@ -7,7 +7,7 @@ class PriceHistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -17,9 +17,9 @@ class PriceHistoryScreen extends StatelessWidget {
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   const Text('📈', style: TextStyle(fontSize: 64)),
                   const SizedBox(height: 16),
-                  const Text('سجل الأسعار', style: TextStyle(color: ShopColors.text, fontSize: 22, fontWeight: FontWeight.w800)),
+                  Text('سجل الأسعار', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 22, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
-                  const Text('أدنى سعر خلال 30 يوم: \$150\nأعلى سعر: \$200', style: TextStyle(color: ShopColors.text2)),
+                  Text('أدنى سعر خلال 30 يوم: \$150\nأعلى سعر: \$200', style: TextStyle(color: context.shopColors.textSecondary)),
                 ]),
               ),
             ),
@@ -32,9 +32,9 @@ class PriceHistoryScreen extends StatelessWidget {
   Widget _buildTopBar(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
     child: Row(children: [
-      GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+      GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
       const SizedBox(width: 12),
-      const Text('تاريخ السعر', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+      Text('تاريخ السعر', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
     ]),
   );
 }

@@ -7,7 +7,7 @@ class AddVideoReviewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -15,16 +15,16 @@ class AddVideoReviewScreen extends StatelessWidget {
             children: [
               _buildTopBar(context),
               const Spacer(),
-              const Icon(Icons.videocam, size: 80, color: ShopColors.accent),
+              Icon(Icons.videocam, size: 80, color: context.shopColors.brandViolet),
               const SizedBox(height: 16),
-              const Text('سجل فيديو لتقييم المنتج', style: TextStyle(color: ShopColors.text, fontWeight: FontWeight.w600)),
+              Text('سجل فيديو لتقييم المنتج', style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w600)),
               const SizedBox(height: 24),
               GestureDetector(
                 onTap: () {},
                 child: Container(
                   width: 80, height: 80,
-                  decoration: BoxDecoration(color: ShopColors.accent, shape: BoxShape.circle),
-                  child: const Icon(Icons.fiber_manual_record, color: Colors.red, size: 32),
+                  decoration: BoxDecoration(color: context.shopColors.brandViolet, shape: BoxShape.circle),
+                  child: Icon(Icons.fiber_manual_record, color: context.shopColors.error, size: 32),
                 ),
               ),
               const Spacer(),
@@ -36,8 +36,8 @@ class AddVideoReviewScreen extends StatelessWidget {
   }
 
   Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+    GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
     const SizedBox(width: 12),
-    const Text('تقييم بالفيديو', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+    Text('تقييم بالفيديو', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
   ]);
 }

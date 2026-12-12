@@ -7,7 +7,7 @@ class BoostProductScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -17,17 +17,17 @@ class BoostProductScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(14)),
-                child: Column(children: const [
-                  Text('ترويج المنتج', style: TextStyle(color: ShopColors.text, fontWeight: FontWeight.w800)),
+                decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(14)),
+                child: Column(children: [
+                  Text('ترويج المنتج', style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w800)),
                   SizedBox(height: 10),
-                  Text('اختر خطة الترويج المناسبة لزيادة ظهور منتجك.', style: TextStyle(color: ShopColors.text2)),
+                  Text('اختر خطة الترويج المناسبة لزيادة ظهور منتجك.', style: TextStyle(color: context.shopColors.textSecondary)),
                 ]),
               ),
               const SizedBox(height: 20),
-              _buildPlan('يوم واحد', 5.0),
-              _buildPlan('3 أيام', 12.0),
-              _buildPlan('أسبوع', 25.0),
+              _buildPlan(context, 'يوم واحد', 5.0),
+              _buildPlan(context, '3 أيام', 12.0),
+              _buildPlan(context, 'أسبوع', 25.0),
             ],
           ),
         ),
@@ -35,29 +35,29 @@ class BoostProductScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPlan(String duration, double price) => Container(
+  Widget _buildPlan(BuildContext context, String duration, double price) => Container(
     margin: const EdgeInsets.only(bottom: 10),
     padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: ShopColors.border)),
+    decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: context.shopColors.divider)),
     child: Row(children: [
-      Text(duration, style: const TextStyle(color: ShopColors.text)),
+      Text(duration, style: TextStyle(color: context.shopColors.textPrimary)),
       const Spacer(),
-      Text('\$$price', style: const TextStyle(color: ShopColors.accent, fontWeight: FontWeight.w800)),
+      Text('\$$price', style: TextStyle(color: context.shopColors.brandViolet, fontWeight: FontWeight.w800)),
       const SizedBox(width: 10),
       GestureDetector(
         onTap: () {},
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(color: ShopColors.accent, borderRadius: BorderRadius.circular(12)),
-          child: const Text('اختيار', style: TextStyle(color: Colors.white)),
+          decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(12)),
+          child: Text('اختيار', style: TextStyle(color: context.shopColors.onBrandViolet)),
         ),
       ),
     ]),
   );
 
   Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+    GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
     const SizedBox(width: 12),
-    const Text('ترويج', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+    Text('ترويج', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
   ]);
 }

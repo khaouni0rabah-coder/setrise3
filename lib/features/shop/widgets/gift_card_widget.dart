@@ -7,11 +7,11 @@ class GiftCardWidget extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.all(6),
     padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: ShopColors.border)),
+    decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: context.shopColors.divider)),
     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      const Icon(Icons.card_giftcard, color: ShopColors.accent, size: 32),
+      Icon(Icons.card_giftcard, color: context.shopColors.brandViolet, size: 32),
       const SizedBox(height: 8),
-      Text('\$${amount.toInt()}', style: const TextStyle(color: ShopColors.text, fontWeight: FontWeight.w800)),
+      Text('\$${amount.toInt()}', style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w800)),
     ]),
   );
 }

@@ -10,17 +10,17 @@ class UserShopScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
             _buildTopBar(context),
             const SizedBox(height: 16),
-            const CircleAvatar(radius: 40, backgroundColor: ShopColors.surface, child: Icon(Icons.store, size: 40, color: ShopColors.accent)),
+            CircleAvatar(radius: 40, backgroundColor: context.shopColors.surface, child: Icon(Icons.store, size: 40, color: context.shopColors.brandViolet)),
             const SizedBox(height: 8),
-            Text('متجر $userName', style: const TextStyle(color: ShopColors.text, fontSize: 22, fontWeight: FontWeight.w800)),
+            Text('متجر $userName', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 22, fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
-            const Text('20 منتج | 120 متابع', style: TextStyle(color: ShopColors.text2)),
+            Text('20 منتج | 120 متابع', style: TextStyle(color: context.shopColors.textSecondary)),
             const SizedBox(height: 16),
             Expanded(
               child: GridView.builder(
@@ -39,7 +39,7 @@ class UserShopScreen extends StatelessWidget {
   Widget _buildTopBar(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
     child: Row(children: [
-      GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+      GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
     ]),
   );
 }

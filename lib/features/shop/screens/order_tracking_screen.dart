@@ -9,7 +9,7 @@ class OrderTrackingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -17,10 +17,10 @@ class OrderTrackingScreen extends StatelessWidget {
             children: [
               _buildTopBar(context),
               const SizedBox(height: 20),
-              _buildStatusCard(),
+              _buildStatusCard(context),
               if (order.trackingNumber != null) ...[
                 const SizedBox(height: 20),
-                _buildSection('رقم التتبع', order.trackingNumber!),
+                _buildSection(context, 'رقم التتبع', order.trackingNumber!),
               ],
             ],
           ),
@@ -30,28 +30,28 @@ class OrderTrackingScreen extends StatelessWidget {
   }
 
   Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+    GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
     const SizedBox(width: 12),
-    const Text('تتبع الطلب', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+    Text('تتبع الطلب', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
   ]);
 
-  Widget _buildStatusCard() => Container(
+  Widget _buildStatusCard(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(16)),
+    decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(16)),
     child: Column(children: [
-      Text(order.productName, style: const TextStyle(color: ShopColors.text, fontSize: 18, fontWeight: FontWeight.w800)),
+      Text(order.productName, style: TextStyle(color: context.shopColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w800)),
       const SizedBox(height: 10),
-      Text('الحالة: ${order.status.name}', style: const TextStyle(color: ShopColors.accent)),
+      Text('الحالة: ${order.status.name}', style: TextStyle(color: context.shopColors.brandViolet)),
     ]),
   );
 
-  Widget _buildSection(String title, String content) => Container(
+  Widget _buildSection(BuildContext context, String title, String content) => Container(
     padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(14)),
+    decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(14)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title, style: const TextStyle(color: ShopColors.text2)),
+      Text(title, style: TextStyle(color: context.shopColors.textSecondary)),
       const SizedBox(height: 6),
-      Text(content, style: const TextStyle(color: ShopColors.text)),
+      Text(content, style: TextStyle(color: context.shopColors.textPrimary)),
     ]),
   );
 }

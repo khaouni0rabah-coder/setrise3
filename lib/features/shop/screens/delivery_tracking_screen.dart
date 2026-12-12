@@ -7,7 +7,7 @@ class DeliveryTrackingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -17,17 +17,17 @@ class DeliveryTrackingScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(16)),
                 child: Column(children: [
-                  const Icon(Icons.local_shipping, color: ShopColors.accent, size: 48),
+                  Icon(Icons.local_shipping, color: context.shopColors.brandViolet, size: 48),
                   const SizedBox(height: 12),
-                  const Text('طلبك في الطريق!', style: TextStyle(color: ShopColors.text, fontWeight: FontWeight.w800, fontSize: 18)),
+                  Text('طلبك في الطريق!', style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w800, fontSize: 18)),
                   const SizedBox(height: 8),
-                  const Text('رقم التتبع: TRK12345', style: TextStyle(color: ShopColors.text2)),
+                  Text('رقم التتبع: TRK12345', style: TextStyle(color: context.shopColors.textSecondary)),
                   const SizedBox(height: 16),
-                  LinearProgressIndicator(value: 0.6, color: ShopColors.accent),
+                  LinearProgressIndicator(value: 0.6, color: context.shopColors.brandViolet),
                   const SizedBox(height: 10),
-                  const Text('المسافة المتبقية: 2 كم', style: TextStyle(color: ShopColors.text2)),
+                  Text('المسافة المتبقية: 2 كم', style: TextStyle(color: context.shopColors.textSecondary)),
                 ]),
               ),
             ],
@@ -38,8 +38,8 @@ class DeliveryTrackingScreen extends StatelessWidget {
   }
 
   Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+    GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
     const SizedBox(width: 12),
-    const Text('تتبع التوصيل', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+    Text('تتبع التوصيل', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
   ]);
 }

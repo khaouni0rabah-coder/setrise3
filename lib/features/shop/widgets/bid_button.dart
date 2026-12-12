@@ -10,11 +10,11 @@ class BidButton extends StatelessWidget {
     onTap: onBid,
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      decoration: BoxDecoration(color: ShopColors.accent, borderRadius: BorderRadius.circular(14)),
-      child: const Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.gavel, color: Colors.white, size: 18),
+      decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.gavel, color: context.shopColors.onBrandViolet, size: 18),
         SizedBox(width: 6),
-        Text('مزايدة', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+        Text('مزايدة', style: TextStyle(color: context.shopColors.onBrandViolet, fontWeight: FontWeight.w800)),
       ]),
     ),
   );

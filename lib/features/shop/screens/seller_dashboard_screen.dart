@@ -11,7 +11,7 @@ class SellerDashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final orders = mockOrders;
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -21,13 +21,13 @@ class SellerDashboardScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Row(
                 children: [
-                  _buildStat('الطلبات', '${orders.length}'),
+                  _buildStat(context, 'الطلبات', '${orders.length}'),
                   const SizedBox(width: 16),
-                  _buildStat('الإيرادات', '\$1550'),
+                  _buildStat(context, 'الإيرادات', '\$1550'),
                 ],
               ),
               const SizedBox(height: 20),
-              const Text('آخر الطلبات', style: TextStyle(color: ShopColors.text, fontWeight: FontWeight.w800)),
+              Text('آخر الطلبات', style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w800)),
               Expanded(
                 child: ListView.builder(
                   itemCount: orders.length,
@@ -42,18 +42,18 @@ class SellerDashboardScreen extends StatelessWidget {
   }
 
   Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+    GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
     const SizedBox(width: 12),
-    const Text('لوحة البائع', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+    Text('لوحة البائع', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
   ]);
 
-  Widget _buildStat(String label, String value) => Expanded(
+  Widget _buildStat(BuildContext context, String label, String value) => Expanded(
     child: Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(14)),
       child: Column(children: [
-        Text(value, style: const TextStyle(color: ShopColors.accent, fontSize: 28, fontWeight: FontWeight.w900)),
-        Text(label, style: const TextStyle(color: ShopColors.text2)),
+        Text(value, style: TextStyle(color: context.shopColors.brandViolet, fontSize: 28, fontWeight: FontWeight.w900)),
+        Text(label, style: TextStyle(color: context.shopColors.textSecondary)),
       ]),
     ),
   );

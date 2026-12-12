@@ -8,7 +8,7 @@ class FreelanceServicesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -22,22 +22,22 @@ class FreelanceServicesScreen extends StatelessWidget {
                   return Container(
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(16)),
+                    decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(16)),
                     child: Row(children: [
-                      CircleAvatar(backgroundColor: ShopColors.accent.withOpacity(0.1), child: Text(service['icon']!, style: const TextStyle(fontSize: 22))),
+                      CircleAvatar(backgroundColor: context.shopColors.brandViolet.withOpacity(0.1), child: Text(service['icon']!, style: const TextStyle(fontSize: 22))),
                       const SizedBox(width: 12),
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(service['name']!, style: const TextStyle(color: ShopColors.text, fontWeight: FontWeight.w700)),
-                        Text(service['category']!, style: const TextStyle(color: ShopColors.text2, fontSize: 12)),
+                        Text(service['name']!, style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w700)),
+                        Text(service['category']!, style: TextStyle(color: context.shopColors.textSecondary, fontSize: 12)),
                         const SizedBox(height: 4),
-                        Text('\$${service['price']}', style: const TextStyle(color: ShopColors.accent, fontWeight: FontWeight.w600)),
+                        Text('\$${service['price']}', style: TextStyle(color: context.shopColors.brandViolet, fontWeight: FontWeight.w600)),
                       ])),
                       GestureDetector(
                         onTap: () {},
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          decoration: BoxDecoration(color: ShopColors.accent, borderRadius: BorderRadius.circular(12)),
-                          child: const Text('اطلب', style: TextStyle(color: Colors.white)),
+                          decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(12)),
+                          child: Text('اطلب', style: TextStyle(color: context.shopColors.onBrandViolet)),
                         ),
                       ),
                     ]),
@@ -54,9 +54,9 @@ class FreelanceServicesScreen extends StatelessWidget {
   Widget _buildTopBar(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
     child: Row(children: [
-      GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+      GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
       const SizedBox(width: 12),
-      const Text('خدمات الفريلانس', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+      Text('خدمات الفريلانس', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
     ]),
   );
 }

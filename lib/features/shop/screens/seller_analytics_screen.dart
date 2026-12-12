@@ -7,7 +7,7 @@ class SellerAnalyticsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ShopColors.bg,
+      backgroundColor: context.shopColors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
@@ -16,23 +16,23 @@ class SellerAnalyticsScreen extends StatelessWidget {
               _buildTopBar(context),
               const SizedBox(height: 20),
               Row(children: [
-                _stat('مبيعات اليوم', '\$450'),
+                _stat(context, 'مبيعات اليوم', '\$450'),
                 const SizedBox(width: 16),
-                _stat('الزوار', '1.2K'),
+                _stat(context, 'الزوار', '1.2K'),
               ]),
               const SizedBox(height: 20),
               Container(
                 height: 200,
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(14)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('المبيعات اليومية', style: TextStyle(color: ShopColors.text, fontWeight: FontWeight.w600)),
+                  Text('المبيعات اليومية', style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w600)),
                   const Spacer(),
                   Row(crossAxisAlignment: CrossAxisAlignment.end, children: [30, 80, 45, 90, 100, 60, 120].map((v) => Expanded(
                     child: Container(
                       height: v.toDouble(),
                       margin: const EdgeInsets.symmetric(horizontal: 2),
-                      decoration: BoxDecoration(color: ShopColors.accent, borderRadius: BorderRadius.circular(4)),
+                      decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(4)),
                     ),
                   )).toList()),
                 ]),
@@ -44,20 +44,20 @@ class SellerAnalyticsScreen extends StatelessWidget {
     );
   }
 
-  Widget _stat(String label, String value) => Expanded(
+  Widget _stat(BuildContext context, String label, String value) => Expanded(
     child: Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: ShopColors.surface, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(14)),
       child: Column(children: [
-        Text(value, style: const TextStyle(color: ShopColors.accent, fontSize: 28, fontWeight: FontWeight.w900)),
-        Text(label, style: const TextStyle(color: ShopColors.text2)),
+        Text(value, style: TextStyle(color: context.shopColors.brandViolet, fontSize: 28, fontWeight: FontWeight.w900)),
+        Text(label, style: TextStyle(color: context.shopColors.textSecondary)),
       ]),
     ),
   );
 
   Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: ShopColors.text)),
+    GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
     const SizedBox(width: 12),
-    const Text('تحليلات', style: TextStyle(color: ShopColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
+    Text('تحليلات', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
   ]);
 }
