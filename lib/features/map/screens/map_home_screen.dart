@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:flutter_map/flutter_map.dart' as fm;
+import 'package:latlong2/latlong.dart';
 import '../theme/app_colors.dart';
 import '../models/map_story_model.dart';
 import '../models/hotspot_model.dart';
@@ -59,8 +60,8 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
 
   // Map
   final LocationService _locationService = LocationService();
-  GoogleMapController? _googleMapCtrl;
-  Set<Marker> _markers = {};
+  final fm.MapController _osmMapCtrl = fm.MapController();
+  List<fm.Marker> _markers = [];
 
   // Data
   List<MapStoryModel> _stories = [];
@@ -90,6 +91,12 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
     _loadAllData();
   }
 
+  @override
+  void dispose() {
+    _osmMapCtrl.dispose();
+    super.dispose();
+  }
+
   Future<void> _loadAllData() async {
     setState(() => _isLoading = true);
 
@@ -114,7 +121,7 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
   }
 
   void _buildAllMarkers() {
-    final markers = <Marker>{};
+    final markers = <fm.Marker>[];
 
     // Stories
     if (_filters['stories'] == true) {
@@ -128,12 +135,16 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
     // Live streams
     if (_filters['live'] == true) {
       for (final story in _stories.where((s) => s.isLive)) {
-        markers.add(Marker(
-          markerId: MarkerId('live_${story.id}'),
-          position: LatLng(story.lat, story.lng),
-          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueRed),
-          infoWindow: InfoWindow(title: 'بث مباشر: ${story.userName}'),
-          onTap: () => _showLiveViewer(story.locationName, story.userName),
+        markers.add(fm.Marker(
+          key: ValueKey('live_${story.id}'),
+          point: LatLng(story.lat, story.lng),
+          width: 40,
+          height: 40,
+          alignment: Alignment.topCenter,
+          child: GestureDetector(
+            onTap: () => _showLiveViewer(story.locationName, story.userName),
+            child: const Icon(Icons.location_on, color: Colors.red, size: 36),
+          ),
         ));
       }
     }
@@ -141,12 +152,16 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
     // Media (Videos/Photos)
     if (_filters['videos'] == true) {
       for (final media in _mediaLocations) {
-        markers.add(Marker(
-          markerId: MarkerId('media_${media.id}'),
-          position: LatLng(media.lat, media.lng),
-          icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueViolet),
-          infoWindow: InfoWindow(title: media.description),
-          onTap: () => _showMediaPlayer(media.mediaUrl, media.description),
+        markers.add(fm.Marker(
+          key: ValueKey('media_${media.id}'),
+          point: LatLng(media.lat, media.lng),
+          width: 40,
+          height: 40,
+          alignment: Alignment.topCenter,
+          child: GestureDetector(
+            onTap: () => _showMediaPlayer(media.mediaUrl, media.description),
+            child: const Icon(Icons.location_on, color: Colors.deepPurple, size: 36),
+          ),
         ));
       }
     }
@@ -194,11 +209,13 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
 
     // أرواح رقمية
     for (final DigitalSoulModel soul in mockSouls) {
-      markers.add(Marker(
-        markerId: MarkerId('soul_${soul.userId}'),
-        position: LatLng(soul.lat, soul.lng),
-        icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueCyan),
-        infoWindow: InfoWindow(title: soul.name, snippet: soul.mood),
+      markers.add(fm.Marker(
+        key: ValueKey('soul_${soul.userId}'),
+        point: LatLng(soul.lat, soul.lng),
+        width: 40,
+        height: 40,
+        alignment: Alignment.topCenter,
+        child: const Icon(Icons.location_on, color: Colors.cyan, size: 36),
       ));
     }
 
@@ -295,13 +312,11 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
 
   void _goToCurrentLocation() async {
     final loc = await _locationService.getCurrentLocation();
-    _googleMapCtrl?.animateCamera(
-      CameraUpdate.newLatLng(LatLng(loc['lat']!, loc['lng']!)),
-    );
+    _osmMapCtrl.move(LatLng(loc['lat']!, loc['lng']!), 14);
   }
 
   void _flyTo(double lat, double lng) {
-    _googleMapCtrl?.animateCamera(CameraUpdate.newLatLngZoom(LatLng(lat, lng), 16));
+    _osmMapCtrl.move(LatLng(lat, lng), 16);
   }
 
   void _showSerendipityList() {
@@ -425,17 +440,27 @@ class _MapHomeScreenState extends State<MapHomeScreen> {
       body: Stack(
         children: [
           // ══════════════════════ الخريطة ══════════════════════
-          GoogleMap(
-            initialCameraPosition: const CameraPosition(
-              target: LatLng(36.7538, 3.0588),
-              zoom: 14,
+          fm.FlutterMap(
+            mapController: _osmMapCtrl,
+            options: fm.MapOptions(
+              initialCenter: const LatLng(36.7538, 3.0588),
+              initialZoom: 14,
+              onPositionChanged: (camera, hasGesture) =>
+                  _mapController.updateZoom(camera.zoom),
             ),
-            markers: _markers,
-            onMapCreated: (ctrl) => _googleMapCtrl = ctrl,
-            myLocationEnabled: false,
-            onCameraMove: (pos) => _mapController.updateZoom(pos.zoom),
-            zoomControlsEnabled: false,
-            mapToolbarEnabled: false,
+            children: [
+              fm.TileLayer(
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'app.setrise.setrise',
+              ),
+              fm.MarkerLayer(markers: _markers),
+              const fm.RichAttributionWidget(
+                alignment: fm.AttributionAlignment.bottomLeft,
+                attributions: [
+                  fm.TextSourceAttribution('OpenStreetMap contributors'),
+                ],
+              ),
+            ],
           ),
 
           if (_isLoading)

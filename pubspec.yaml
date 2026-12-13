@@ -102,8 +102,9 @@ dependencies:
   # ─── 📷 Image picker (for gallery import) ───────────────────────────────
   image_picker: ^1.1.2
 
-  # ─── 🗺️ Maps / 🎙️ Whisper kit / 🎧 Audio analysis (imported by map + studio) ──
-  google_maps_flutter: ^2.6.1
+  # ─── 🗺️ Maps (OpenStreetMap via flutter_map, no API key) / 🎙️ Whisper / 🎧 Audio ──
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
   flutter_whisper_kit: ^0.2.0
   audio_analyzer: ^0.1.2
 

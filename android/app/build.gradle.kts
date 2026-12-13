@@ -10,12 +10,6 @@ plugins {
 val setriseFlutterCompileSdk = flutter.compileSdkVersion
 rootProject.extensions.extraProperties.set("setriseFlutterCompileSdk", setriseFlutterCompileSdk)
 
-// Keep Maps credentials outside source control. Configure MAPS_API_KEY in
-// ~/.gradle/gradle.properties or as an environment variable when building.
-val mapsApiKey = providers.gradleProperty("MAPS_API_KEY")
-    .orElse(providers.environmentVariable("MAPS_API_KEY"))
-    .orElse("")
-
 // Release signing must use an uploader-owned keystore. Never silently sign a
 // release artifact with the Android debug certificate.
 val releaseProperties = java.util.Properties()
@@ -63,7 +57,6 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey.get()
     }
 
     signingConfigs {

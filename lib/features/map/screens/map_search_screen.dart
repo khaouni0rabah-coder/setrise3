@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:flutter_map/flutter_map.dart' as fm;
+import 'package:latlong2/latlong.dart';
 import '../theme/app_colors.dart';
 import '../models/place_model.dart';
 import '../services/map_search_service.dart';
@@ -16,12 +17,13 @@ class _MapSearchScreenState extends State<MapSearchScreen> {
   final _searchCtrl = TextEditingController();
   final MapSearchService _service = MapSearchService();
   List<PlaceModel> _results = [];
-  GoogleMapController? _mapCtrl;
-  Set<Marker> _markers = {};
+  final fm.MapController _mapCtrl = fm.MapController();
+  List<fm.Marker> _markers = [];
 
   @override
   void dispose() {
     _searchCtrl.dispose();
+    _mapCtrl.dispose();
     super.dispose();
   }
 
@@ -30,14 +32,18 @@ class _MapSearchScreenState extends State<MapSearchScreen> {
     setState(() {
       _results = results;
       _markers = results
-          .map((p) => Marker(
-                markerId: MarkerId(p.id),
-                position: LatLng(p.lat, p.lng),
-                icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueBlue),
-                infoWindow: InfoWindow(title: p.name, snippet: p.type),
-                onTap: () => _showPlaceInfo(p),
+          .map((p) => fm.Marker(
+                key: ValueKey(p.id),
+                point: LatLng(p.lat, p.lng),
+                width: 40,
+                height: 40,
+                alignment: Alignment.topCenter,
+                child: GestureDetector(
+                  onTap: () => _showPlaceInfo(p),
+                  child: const Icon(Icons.location_on, color: Colors.blue, size: 36),
+                ),
               ))
-          .toSet();
+          .toList();
     });
   }
 
@@ -84,15 +90,25 @@ class _MapSearchScreenState extends State<MapSearchScreen> {
             ),
             // الخريطة
             Expanded(
-              child: GoogleMap(
-                initialCameraPosition: const CameraPosition(
-                  target: LatLng(36.7538, 3.0588),
-                  zoom: 14,
+              child: fm.FlutterMap(
+                mapController: _mapCtrl,
+                options: const fm.MapOptions(
+                  initialCenter: LatLng(36.7538, 3.0588),
+                  initialZoom: 14,
                 ),
-                markers: _markers,
-                onMapCreated: (ctrl) => _mapCtrl = ctrl,
-                myLocationEnabled: true,
-                zoomControlsEnabled: false,
+                children: [
+                  fm.TileLayer(
+                    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    userAgentPackageName: 'app.setrise.setrise',
+                  ),
+                  fm.MarkerLayer(markers: _markers),
+                  const fm.RichAttributionWidget(
+                    alignment: fm.AttributionAlignment.bottomLeft,
+                    attributions: [
+                      fm.TextSourceAttribution('OpenStreetMap contributors'),
+                    ],
+                  ),
+                ],
               ),
             ),
             // قائمة النتائج
