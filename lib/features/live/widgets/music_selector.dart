@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class MusicSelector extends StatelessWidget {
@@ -22,7 +23,7 @@ class MusicSelector extends StatelessWidget {
   }
 
   Widget _track(String emoji, String label) => GestureDetector(
-    onTap: () {},
+    onTap: () => FeatureNotice.unavailable(context, 'music selector'),
     child: Column(children: [
       Container(width: 44, height: 44, decoration: BoxDecoration(color: LiveColors.accent.withOpacity(0.1), borderRadius: BorderRadius.circular(12)), child: Center(child: Text(emoji, style: const TextStyle(fontSize: 22)))),
       const SizedBox(height: 4),

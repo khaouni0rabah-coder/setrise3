@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class ReturnOrderScreen extends StatefulWidget {
@@ -29,7 +30,7 @@ class _ReturnOrderScreenState extends State<ReturnOrderScreen> {
               _buildReason('غير مرغوب'),
               const Spacer(),
               GestureDetector(
-                onTap: () {},
+                onTap: () => FeatureNotice.unavailable(context, 'return order screen'),
                 child: Container(
                   width: double.infinity, height: 52,
                   decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)),

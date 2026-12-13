@@ -74,6 +74,16 @@ class _ShopHomeScreenState extends State<ShopHomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildHeader(context, colors),
+              if (_shopCtrl.isPreviewData)
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 16, 8),
+                  child: Text(
+                    'كتالوج معاينة محلي — المنتجات والأسعار ليست متصلة بمتجر أو مخزون مباشر.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: colors.textSecondary,
+                        ),
+                  ),
+                ),
               const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),

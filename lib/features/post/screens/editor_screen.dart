@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import 'package:go_router/go_router.dart';
 import '../../studio/navigation/studio_import.dart';
 import 'package:just_audio/just_audio.dart';
@@ -26,6 +27,8 @@ class _EditorScreenState extends State<EditorScreen> {
   String? _taggedProduct;
   String? _selectedLocation;
   String? _mentionedUser;
+  double _playbackSpeed = 1.0;
+  bool _isFlipped = false;
 
   VideoPlayerController? _video;
   final AudioPlayer _audio = AudioPlayer();
@@ -106,17 +109,28 @@ class _EditorScreenState extends State<EditorScreen> {
     );
   }
 
-  void _pickProduct() async {
-    // TODO: open product search and set _taggedProduct
+  Future<void> _toggleSpeed() async {
+    if (!widget.isVideo || _video == null || !_video!.value.isInitialized) {
+      FeatureNotice.unavailable(context, 'سرعة تشغيل الفيديو');
+      return;
+    }
+    const speeds = <double>[1.0, 1.25, 1.5, 2.0];
+    final currentIndex = speeds.indexOf(_playbackSpeed);
+    final next = speeds[(currentIndex + 1) % speeds.length];
+    try {
+      await _video!.setPlaybackSpeed(next);
+      if (mounted) setState(() => _playbackSpeed = next);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذّر تغيير السرعة: $error')));
+    }
   }
 
-  void _pickLocation() async {
-    // TODO: open map and set _selectedLocation
-  }
+  void _toggleFlip() => setState(() => _isFlipped = !_isFlipped);
 
-  void _pickMention() async {
-    // TODO: open mention sheet and set _mentionedUser
-  }
+  void _pickProduct() => FeatureNotice.unavailable(context, 'ربط المنتج بالمنشور');
+  void _pickLocation() => FeatureNotice.unavailable(context, 'إضافة موقع للمنشور');
+  void _pickMention() => FeatureNotice.unavailable(context, 'الإشارة إلى مستخدم');
 
   @override
   Widget build(BuildContext context) {
@@ -134,7 +148,10 @@ class _EditorScreenState extends State<EditorScreen> {
                         onTap: () => setState(() {
                           _video!.value.isPlaying ? _video!.pause() : _video!.play();
                         }),
-                        child: FittedBox(
+                        child: Transform(
+                          alignment: Alignment.center,
+                          transform: Matrix4.diagonal3Values(_isFlipped ? -1.0 : 1.0, 1.0, 1.0),
+                          child: FittedBox(
                           fit: BoxFit.cover,
                           clipBehavior: Clip.hardEdge,
                           child: SizedBox(
@@ -143,14 +160,19 @@ class _EditorScreenState extends State<EditorScreen> {
                             child: VideoPlayer(_video!),
                           ),
                         ),
+                        ),
                       )
                     : const Center(child: CircularProgressIndicator(color: Colors.white54)))
-                : Image.file(
+                : Transform(
+                    alignment: Alignment.center,
+                    transform: Matrix4.diagonal3Values(_isFlipped ? -1.0 : 1.0, 1.0, 1.0),
+                    child: Image.file(
                     File(widget.mediaPath),
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => const Center(
                       child: Text('تعذّر عرض الصورة', style: TextStyle(color: Colors.white54)),
                     ),
+                  ),
                   ),
           ),
 
@@ -278,8 +300,8 @@ class _EditorScreenState extends State<EditorScreen> {
                     children: [
                       _ToolBtn(icon: Icons.auto_fix_high, label: 'Pro', onTap: _openAdvanced),
                       _ToolBtn(icon: Icons.tune, label: 'Trim', onTap: _openAdvanced),
-                      _ToolBtn(icon: Icons.speed, label: 'Speed', onTap: () {}),
-                      _ToolBtn(icon: Icons.flip, label: 'Flip', onTap: () {}),
+                      _ToolBtn(icon: Icons.speed, label: '${_playbackSpeed}x', onTap: _toggleSpeed),
+                      _ToolBtn(icon: Icons.flip, label: _isFlipped ? 'Flipped' : 'Flip', onTap: _toggleFlip),
                       _ToolBtn(icon: Icons.music_note, label: 'Music', onTap: _pickMusic),
                       _ToolBtn(icon: Icons.shopping_bag, label: 'Product', onTap: _pickProduct),
                       _ToolBtn(icon: Icons.location_on, label: 'Location', onTap: _pickLocation),

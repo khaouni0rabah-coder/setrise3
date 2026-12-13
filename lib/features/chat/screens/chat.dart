@@ -1,11 +1,14 @@
 // lib/features/chat/screens/chat.dart
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_physics.dart';
 import '../models/models.dart';
+import '../services/chat_service.dart';
 import '../widgets/bubble.dart';
 import '../widgets/input.dart';
 import '../widgets/reply_bar.dart';
@@ -34,14 +37,16 @@ class _ChatScreenState extends State<ChatScreen> {
   final _scroll = ScrollController();
   final _textCtrl = TextEditingController();
   final _focus = FocusNode();
-  late List<Message> _msgs;
+  final ChatService _chatService = ChatService();
+  List<Message> _msgs = <Message>[];
   Message? _replyTo;
   bool _showScrollBtn = false;
+  bool _loadingMessages = true;
 
   @override
   void initState() {
     super.initState();
-    _msgs = _mockMessages();
+    _loadMessages();
     _scroll.addListener(() {
       if (!_scroll.hasClients || !mounted) return;
       final shouldShow = _scroll.position.pixels <
@@ -61,42 +66,28 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
-  List<Message> _mockMessages() {
-    final now = DateTime.now();
-    return [
-      Message(
-        id: '1',
-        senderId: widget.conversation.user.id,
-        type: MsgType.text,
-        text: 'مرحباً! كيف حالك؟',
-        status: MsgStatus.read,
-        createdAt: now.subtract(const Duration(hours: 2)),
-      ),
-      Message(
-        id: '2',
-        senderId: 'me',
-        type: MsgType.text,
-        text: 'أهلاً! بخير، وأنت؟',
-        status: MsgStatus.read,
-        createdAt: now.subtract(const Duration(hours: 1)),
-      ),
-      Message(
-        id: '3',
-        senderId: widget.conversation.user.id,
-        type: MsgType.text,
-        text: 'الحمد لله. متى نلتقي؟',
-        status: MsgStatus.read,
-        createdAt: now.subtract(const Duration(minutes: 30)),
-      ),
-      Message(
-        id: '4',
-        senderId: 'me',
-        type: MsgType.image,
-        mediaEmoji: '🖼️',
-        status: MsgStatus.delivered,
-        createdAt: now.subtract(const Duration(minutes: 25)),
-      ),
-    ];
+  Future<void> _loadMessages() async {
+    try {
+      final stored = await _chatService.fetchMessages(widget.conversation.id);
+      if (!mounted) return;
+      setState(() {
+        _msgs = stored;
+        _loadingMessages = false;
+      });
+      _scrollToBottom();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _loadingMessages = false);
+      _snack('تعذر قراءة الرسائل المحلية: $error');
+    }
+  }
+
+  Future<void> _persistMessages() async {
+    try {
+      await _chatService.saveMessages(widget.conversation.id, _msgs);
+    } catch (error) {
+      if (mounted) _snack('تعذر حفظ الرسائل على هذا الجهاز: $error');
+    }
   }
 
   void _send(String text) {
@@ -107,7 +98,7 @@ class _ChatScreenState extends State<ChatScreen> {
       type: MsgType.text,
       text: text.trim(),
       replyTo: _replyTo,
-      status: MsgStatus.sending,
+      status: MsgStatus.sent,
       createdAt: DateTime.now(),
     );
     setState(() {
@@ -115,33 +106,15 @@ class _ChatScreenState extends State<ChatScreen> {
       _textCtrl.clear();
       _replyTo = null;
     });
+    unawaited(_persistMessages());
     HapticFeedback.lightImpact();
     _scrollToBottom();
   }
 
   void _sendMedia(MsgType type) {
-    final emojis = {
-      MsgType.image: '🖼️',
-      MsgType.video: '🎥',
-      MsgType.audio: '🎵',
-      MsgType.file: '📄',
-      MsgType.location: '📍',
-      MsgType.sticker: '😊',
-    };
-    final msg = Message(
-      id: '${DateTime.now().millisecondsSinceEpoch}',
-      senderId: 'me',
-      type: type,
-      mediaEmoji: emojis[type],
-      status: MsgStatus.sending,
-      createdAt: DateTime.now(),
+    _snack(
+      'إرسال الصور والفيديو والملفات يحتاج خدمة رفع ومزامنة غير متصلة حالياً. لم تُرسل أي وسائط.',
     );
-    setState(() {
-      _msgs.add(msg);
-      _replyTo = null;
-    });
-    HapticFeedback.lightImpact();
-    _scrollToBottom();
   }
 
   void _react(Message msg, String emoji) {
@@ -163,11 +136,15 @@ class _ChatScreenState extends State<ChatScreen> {
       updated = [...existing, Reaction(emoji: emoji, count: 1, mine: true)];
     }
     setState(() => _msgs[idx] = _msgs[idx].copyWith(reactions: updated));
+    unawaited(_persistMessages());
   }
 
   void _delete(Message msg) {
     final idx = _msgs.indexWhere((m) => m.id == msg.id);
-    if (idx != -1) setState(() => _msgs.removeAt(idx));
+    if (idx != -1) {
+      setState(() => _msgs.removeAt(idx));
+      unawaited(_persistMessages());
+    }
   }
 
   void _snack(String text) {
@@ -188,6 +165,38 @@ class _ChatScreenState extends State<ChatScreen> {
     final idx = _msgs.indexWhere((x) => x.id == m.id);
     if (idx == -1) return;
     setState(() => _msgs[idx] = _msgs[idx].copyWith(isStarred: !_msgs[idx].isStarred));
+    unawaited(_persistMessages());
+  }
+
+  Future<void> _edit(Message message) async {
+    if (!message.isMe || message.type != MsgType.text) {
+      _snack('يمكن تعديل رسائلك النصية فقط.');
+      return;
+    }
+    final controller = TextEditingController(text: message.text ?? '');
+    final updatedText = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('تعديل الرسالة'),
+        content: TextField(controller: controller, autofocus: true, maxLines: 4),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (updatedText == null || updatedText.isEmpty || !mounted) return;
+    final index = _msgs.indexWhere((item) => item.id == message.id);
+    if (index == -1) return;
+    setState(() => _msgs[index] = _msgs[index].copyWith(text: updatedText));
+    unawaited(_persistMessages());
   }
 
   void _onMenu(String v) {
@@ -200,20 +209,16 @@ class _ChatScreenState extends State<ChatScreen> {
         page = StarredScreen(starred: _msgs.where((m) => m.isStarred).toList());
         break;
       case 'schedule':
-        page = ScheduleMessageScreen(
-          onScheduled: (dt, text) => _snack('تمت جدولة الرسالة'),
-        );
-        break;
+        _snack('جدولة الرسائل غير متصلة. لم يتم حفظ أو جدولة أي رسالة.');
+        return;
       case 'timer':
-        page = DisappearingTimerScreen(
-          onSet: (d) => _snack(d == null ? 'تم إيقاف الاختفاء' : 'تم ضبط المؤقت'),
-        );
-        break;
+        _snack('مؤقت اختفاء الرسائل غير مطبّق حالياً؛ الرسائل لا تُحذف تلقائياً.');
+        return;
       case 'wallpaper':
         page = const WallpaperScreen();
         break;
       case 'export':
-        page = const ExportChatScreen();
+        page = ExportChatScreen(messages: List<Message>.unmodifiable(_msgs));
         break;
       case 'settings':
         page = const ChatSettingsScreen();
@@ -301,30 +306,49 @@ class _ChatScreenState extends State<ChatScreen> {
             Expanded(
               child: Stack(
                 children: [
-                  ListView.builder(
-                    controller: _scroll,
-                    physics: const AuroraBouncingScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    itemCount: _msgs.length,
-                    itemBuilder: (ctx, i) => MessageBubble(
-                      message: _msgs[i],
-                      onLongPress: (m) => OptionsSheet.show(
-                        context,
-                        message: m,
-                        onReact: (e) => _react(m, e),
-                        onReply: () => setState(() => _replyTo = m),
-                        onCopy: () {
-                          Clipboard.setData(ClipboardData(text: m.text ?? ''));
-                          _snack('تم النسخ');
-                        },
-                        onDeleteForAll: () => _delete(m),
-                        onDeleteForMe: () => _delete(m),
-                        onEdit: () {},
-                        onPin: () => _toggleStar(m),
+                  if (_loadingMessages)
+                    const Center(child: CircularProgressIndicator())
+                  else if (_msgs.isEmpty)
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(28),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.chat_bubble_outline, size: 42, color: colors.textSecondary),
+                            const SizedBox(height: 12),
+                            Text('ابدأ المحادثة برسالة جديدة', style: TextStyle(color: colors.textPrimary, fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 6),
+                            Text('تُحفظ الرسائل النصية محلياً على هذا الجهاز فقط؛ لا يوجد مزامنة مع الطرف الآخر حالياً.', textAlign: TextAlign.center, style: TextStyle(color: colors.textSecondary, fontSize: 12)),
+                          ],
+                        ),
                       ),
-                      onReact: _react,
+                    )
+                  else
+                    ListView.builder(
+                      controller: _scroll,
+                      physics: const AuroraBouncingScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      itemCount: _msgs.length,
+                      itemBuilder: (ctx, i) => MessageBubble(
+                        message: _msgs[i],
+                        onLongPress: (m) => OptionsSheet.show(
+                          context,
+                          message: m,
+                          onReact: (e) => _react(m, e),
+                          onReply: () => setState(() => _replyTo = m),
+                          onCopy: () {
+                            Clipboard.setData(ClipboardData(text: m.text ?? ''));
+                            _snack('تم النسخ');
+                          },
+                          onDeleteForAll: () => _delete(m),
+                          onDeleteForMe: () => _delete(m),
+                          onEdit: () => _edit(m),
+                          onPin: () => _toggleStar(m),
+                        ),
+                        onReact: _react,
+                      ),
                     ),
-                  ),
                   Positioned(
                     bottom: 10,
                     right: 10,

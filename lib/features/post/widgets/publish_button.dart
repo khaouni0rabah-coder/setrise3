@@ -6,8 +6,14 @@ import '../theme/app_colors.dart';
 class PublishButton extends StatelessWidget {
   final VoidCallback onPressed;
   final bool isLoading;
+  final String label;
 
-  const PublishButton({super.key, required this.onPressed, this.isLoading = false});
+  const PublishButton({
+    super.key,
+    required this.onPressed,
+    this.isLoading = false,
+    this.label = 'Publish Now',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +37,7 @@ class PublishButton extends StatelessWidget {
         child: Center(
           child: isLoading
               ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
-              : const Text('Publish Now', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+              : Text(label, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
         ),
       ),
     );

@@ -7,10 +7,14 @@ class CallController extends ChangeNotifier {
   bool get inCall => _inCall;
 
   Future<void> startCall(String userId, bool isVideo) async {
+    if (_inCall) return;
     _inCall = true;
     notifyListeners();
-    await _service.startCall(userId, isVideo);
-    _inCall = false;
-    notifyListeners();
+    try {
+      await _service.startCall(userId, isVideo);
+    } finally {
+      _inCall = false;
+      notifyListeners();
+    }
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class WalletTransferScreen extends StatelessWidget {
@@ -19,8 +20,10 @@ class WalletTransferScreen extends StatelessWidget {
               const SizedBox(height: 12),
               TextField(keyboardType: TextInputType.number, style: const TextStyle(color: LiveColors.text), decoration: InputDecoration(hintText: 'المبلغ', hintStyle: TextStyle(color: LiveColors.text2.withOpacity(0.5)), filled: true, fillColor: LiveColors.surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none))),
               const Spacer(),
+              const Text('خدمة تحويل العملات غير متصلة حالياً. لن يتم خصم أو تحويل أي رصيد.', style: TextStyle(color: LiveColors.text2, height: 1.4)),
+              const SizedBox(height: 12),
               GestureDetector(
-                onTap: () => Navigator.pop(context),
+                onTap: () => FeatureNotice.unavailable(context, 'تحويل العملات'),
                 child: Container(
                   width: double.infinity, height: 52,
                   decoration: BoxDecoration(color: LiveColors.accent, borderRadius: BorderRadius.circular(14)),

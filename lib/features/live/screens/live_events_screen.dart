@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class LiveEventsScreen extends StatelessWidget {
@@ -32,7 +33,7 @@ class LiveEventsScreen extends StatelessWidget {
                     Text('وصف الحدث المباشر...', style: const TextStyle(color: LiveColors.text2)),
                     const SizedBox(height: 10),
                     GestureDetector(
-                      onTap: () {},
+                      onTap: () => FeatureNotice.unavailable(context, 'live events screen'),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                         decoration: BoxDecoration(color: LiveColors.accent, borderRadius: BorderRadius.circular(12)),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class AddVideoReviewScreen extends StatelessWidget {
@@ -20,7 +21,7 @@ class AddVideoReviewScreen extends StatelessWidget {
               Text('سجل فيديو لتقييم المنتج', style: TextStyle(color: context.shopColors.textPrimary, fontWeight: FontWeight.w600)),
               const SizedBox(height: 24),
               GestureDetector(
-                onTap: () {},
+                onTap: () => FeatureNotice.unavailable(context, 'add video review screen'),
                 child: Container(
                   width: 80, height: 80,
                   decoration: BoxDecoration(color: context.shopColors.brandViolet, shape: BoxShape.circle),

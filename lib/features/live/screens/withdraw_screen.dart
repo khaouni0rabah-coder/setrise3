@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class WithdrawScreen extends StatefulWidget {
@@ -11,6 +12,12 @@ class WithdrawScreen extends StatefulWidget {
 class _WithdrawScreenState extends State<WithdrawScreen> {
   final _amountCtrl = TextEditingController();
   String _method = 'paypal';
+
+  @override
+  void dispose() {
+    _amountCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,11 +51,13 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
               _buildMethod('paypal', 'PayPal'),
               _buildMethod('bank', 'تحويل بنكي'),
               const Spacer(),
+              const Text(
+                'خدمة السحب غير متصلة بمزود دفع أو نظام أرباح. لن يتم إنشاء طلب أو تحويل أموال.',
+                style: TextStyle(color: LiveColors.text2, height: 1.4),
+              ),
+              const SizedBox(height: 12),
               GestureDetector(
-                onTap: () {
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تقديم طلب السحب!')));
-                },
+                onTap: () => FeatureNotice.unavailable(context, 'سحب الأرباح'),
                 child: Container(
                   width: double.infinity, height: 52,
                   decoration: BoxDecoration(color: LiveColors.accent, borderRadius: BorderRadius.circular(14)),

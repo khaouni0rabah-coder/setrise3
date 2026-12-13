@@ -895,10 +895,10 @@ Freezed/JSON files, missing studio/home/music/news/post files, dependency
 and API fixes, record_linux and ffmpeg min shims, pubspec.lock, audit/file
 indexes. The Android APK workflow was prepared locally but GitHub rejected
 pushing .github/workflows/android-apk.yml with 403 Resource not accessible
-by integration, so it is not on main yet. That workflow restores the exact
-launcher icons and Gradle wrapper jar from base64 payloads under
-tool/android_binaries/ because the GitHub snapshot connector transports
-UTF-8 text only; run bash tool/restore_android_binaries.sh after a local
-clone if those binary files are absent. Generated plugin registrants and
+by integration, so it is not on main yet. The workflow restores launcher icons from UTF-8 Base64 payloads under
+`tool/android_binaries/`, and downloads the official Gradle 9.9.4 Wrapper JAR
+at build time with an independently published SHA-256 check. The obsolete
+Gradle 2.10 Wrapper JAR was deliberately removed; run
+`bash tool/restore_android_binaries.sh` after cloning before invoking Gradle. Generated plugin registrants and
 the IDE .iml file from the ZIP were not committed because the repo ignores
 them as generated/local files.

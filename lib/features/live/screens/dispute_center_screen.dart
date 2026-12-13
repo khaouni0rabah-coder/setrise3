@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class DisputeCenterScreen extends StatelessWidget {
@@ -26,7 +27,7 @@ class DisputeCenterScreen extends StatelessWidget {
               ),
               const Spacer(),
               GestureDetector(
-                onTap: () {},
+                onTap: () => FeatureNotice.unavailable(context, 'dispute center screen'),
                 child: Container(
                   width: double.infinity,
                   height: 52,

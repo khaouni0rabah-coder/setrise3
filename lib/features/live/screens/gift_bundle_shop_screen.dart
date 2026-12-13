@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../widgets/gift_bundle_offer.dart';
 
@@ -13,12 +14,16 @@ class GiftBundleShopScreen extends StatelessWidget {
         child: Column(
           children: [
             _buildTopBar(context),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Text('هذه الباقات للمعاينة فقط؛ لا يمكن شراؤها أو خصم العملات حالياً.', style: TextStyle(color: LiveColors.text2)),
+            ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
-                  GiftBundleOffer(bundleName: 'باقة البداية', coinPrice: 50, gifts: ['🌹', '❤️'], onBuy: () {}),
-                  GiftBundleOffer(bundleName: 'باقة النجومية', coinPrice: 200, gifts: ['🚗', '👑'], onBuy: () {}),
+                  GiftBundleOffer(bundleName: 'باقة البداية', coinPrice: 50, gifts: ['🌹', '❤️'], onBuy: () => FeatureNotice.unavailable(context, 'شراء باقات الهدايا')),
+                  GiftBundleOffer(bundleName: 'باقة النجومية', coinPrice: 200, gifts: ['🚗', '👑'], onBuy: () => FeatureNotice.unavailable(context, 'شراء باقات الهدايا')),
                 ],
               ),
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class ScheduleVoiceRoomScreen extends StatefulWidget {
@@ -12,6 +13,12 @@ class _ScheduleVoiceRoomScreenState extends State<ScheduleVoiceRoomScreen> {
   final _titleCtrl = TextEditingController();
   DateTime? _date;
   TimeOfDay? _time;
+
+  @override
+  void dispose() {
+    _titleCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,12 +51,17 @@ class _ScheduleVoiceRoomScreenState extends State<ScheduleVoiceRoomScreen> {
                 },
               ),
               const Spacer(),
+              const Text('هذه معاينة للنموذج فقط؛ لا توجد خدمة جدولة متصلة ولن يتم إنشاء موعد فعلي.', style: TextStyle(color: LiveColors.text2, height: 1.4)),
+              const SizedBox(height: 12),
               GestureDetector(
                 onTap: () {
-                  if (_date != null && _time != null && _titleCtrl.text.isNotEmpty) {
-                    Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تمت الجدولة!'), backgroundColor: LiveColors.accent));
+                  if (_titleCtrl.text.trim().isEmpty || _date == null || _time == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('أكمل العنوان والتاريخ والوقت أولاً.')),
+                    );
+                    return;
                   }
+                  FeatureNotice.unavailable(context, 'جدولة الغرفة الصوتية');
                 },
                 child: Container(
                   width: double.infinity, height: 52,

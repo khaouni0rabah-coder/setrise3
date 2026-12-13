@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import 'host_control_panel.dart';
 import 'beauty_filter_slider.dart';
@@ -70,21 +71,21 @@ class _UnifiedHostDashboardState extends State<UnifiedHostDashboard> {
                 // تحكم أساسي
                 HostControlPanel(
                   onEnd: widget.onEndStream,
-                  onSettings: () {},
-                  onInvite: () {},
-                  onFlipCamera: () {},
-                  onToggleFlash: () {},
+                  onSettings: () => FeatureNotice.unavailable(context, 'إعدادات البث'),
+                  onInvite: () => FeatureNotice.unavailable(context, 'دعوة ضيف للبث'),
+                  onFlipCamera: () => FeatureNotice.unavailable(context, 'قلب الكاميرا؛ لا يوجد مصدر كاميرا متصل'),
+                  onToggleFlash: () => FeatureNotice.unavailable(context, 'الفلاش؛ لا يوجد مصدر كاميرا متصل'),
                   onToggleBeauty: () => setState(() => _tabIndex = 1),
                   onMusic: () => setState(() => _tabIndex = 3),
                 ),
                 // تجميل
                 const BeautyFilterSlider(),
                 // فلاتر
-                ArFilterSelector(onSelected: (_) {}),
+                ArFilterSelector(onSelected: (_) => FeatureNotice.unavailable(context, 'تطبيق فلاتر AR على بث حقيقي')),
                 // موسيقى
-                MusicLiveTrackSelector(onTrackSelected: (_) {}),
+                MusicLiveTrackSelector(onTrackSelected: (_) => FeatureNotice.unavailable(context, 'تشغيل الموسيقى داخل بث حقيقي')),
                 // صوت
-                SoundEffectsLibrary(onPlay: (_) {}),
+                SoundEffectsLibrary(onPlay: (_) => FeatureNotice.unavailable(context, 'تشغيل مؤثرات صوتية في البث')),
                 // المزيد
                 Column(
                   children: [

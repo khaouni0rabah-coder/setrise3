@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../widgets/viewer_level_icon.dart';
 import '../widgets/viewer_badge_widget.dart';
@@ -18,6 +19,20 @@ class LiveProfileScreen extends StatelessWidget {
           child: Column(
             children: [
               _buildTopBar(context),
+              const SizedBox(height: 12),
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: LiveColors.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: LiveColors.gold.withOpacity(0.4)),
+                ),
+                child: const Text(
+                  'بيانات الملف والإحصائيات والشارات تجريبية للمعاينة وليست من حساب متصل.',
+                  style: TextStyle(color: LiveColors.text2, height: 1.4),
+                ),
+              ),
               const SizedBox(height: 16),
               // معلومات المستخدم
               CircleAvatar(radius: 40, backgroundColor: LiveColors.accent.withOpacity(0.1), child: Text('🧑', style: TextStyle(fontSize: 36))),
@@ -42,7 +57,7 @@ class LiveProfileScreen extends StatelessWidget {
               _menuItem(Icons.history, 'سجل البثوث', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LiveHistoryScreen()))),
               _menuItem(Icons.card_giftcard, 'سجل الهدايا', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GiftHistoryScreen()))),
               _menuItem(Icons.summarize, 'الملخص الشهري', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MonthlySummaryScreen()))),
-              _menuItem(Icons.star, 'الشارات', () {}),
+              _menuItem(Icons.star, 'الشارات', () => FeatureNotice.unavailable(context, 'عرض وإدارة الشارات')),
             ],
           ),
         ),

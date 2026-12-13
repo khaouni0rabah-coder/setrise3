@@ -2,6 +2,7 @@ library;
 
 import 'package:camerawesome/camerawesome_plugin.dart';
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -63,7 +64,7 @@ class CameraScreen extends ConsumerWidget {
                       icon: Icons.flash_off,
                       label: '',
                       variant: StudioButtonVariant.secondary,
-                      onPressed: () {},
+                      onPressed: () => FeatureNotice.unavailable(context, 'الفلاش اليدوي'),
                     ),
                   ],
                 ),
@@ -95,12 +96,11 @@ class CameraScreen extends ConsumerWidget {
                       variant: StudioButtonVariant.secondary,
                       onPressed: () => context.push('/editor'),
                     ),
-                    const _RecordButton(),
                     StudioButton(
                       icon: Icons.flip_camera_ios,
                       label: '',
                       variant: StudioButtonVariant.secondary,
-                      onPressed: () {},
+                      onPressed: () => FeatureNotice.unavailable(context, 'تبديل الكاميرا اليدوي'),
                     ),
                   ],
                 ),
@@ -113,76 +113,3 @@ class CameraScreen extends ConsumerWidget {
   }
 }
 
-class _RecordButton extends StatefulWidget {
-  const _RecordButton();
-
-  @override
-  State<_RecordButton> createState() => _RecordButtonState();
-}
-
-class _RecordButtonState extends State<_RecordButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  bool _isRecording = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 200),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _isRecording = !_isRecording;
-          if (_isRecording) {
-            _controller.forward();
-          } else {
-            _controller.reverse();
-          }
-        });
-      },
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, child) {
-          final scale = 1 - (_controller.value * 0.3);
-          return Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              shape:
-                  _isRecording ? BoxShape.rectangle : BoxShape.circle,
-              borderRadius:
-                  _isRecording ? BorderRadius.circular(20) : null,
-              border: Border.all(color: Colors.white, width: 4),
-              color: _isRecording
-                  ? StudioColors.accent
-                  : Colors.transparent,
-            ),
-            child: Transform.scale(
-              scale: scale,
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: StudioColors.accent,
-                  shape: BoxShape.circle,
-                ),
-                margin: const EdgeInsets.all(8),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}

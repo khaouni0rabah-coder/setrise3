@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class RizeHelpScreen extends StatelessWidget {
@@ -31,17 +32,17 @@ class RizeHelpScreen extends StatelessWidget {
                   ListTile(
                     leading: const Icon(Icons.question_answer, color: NewsColors.accent),
                     title: const Text('FAQs', style: TextStyle(color: NewsColors.textPrimary)),
-                    onTap: () {},
+                    onTap: () => FeatureNotice.unavailable(context, 'مركز المساعدة'),
                   ),
                   ListTile(
                     leading: const Icon(Icons.support, color: NewsColors.accent),
                     title: const Text('Contact Support', style: TextStyle(color: NewsColors.textPrimary)),
-                    onTap: () {},
+                    onTap: () => FeatureNotice.unavailable(context, 'التواصل مع الدعم'),
                   ),
                   ListTile(
                     leading: const Icon(Icons.flag, color: NewsColors.likeActive),
                     title: const Text('Report a Problem', style: TextStyle(color: NewsColors.textPrimary)),
-                    onTap: () {},
+                    onTap: () => FeatureNotice.unavailable(context, 'إرسال بلاغ'),
                   ),
                 ],
               ),

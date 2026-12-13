@@ -20,8 +20,69 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   String _query = '';
   final _convos = Conversation.getMockConversations();
 
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
   List<Conversation> get _filtered => _query.isEmpty ? _convos
       : _convos.where((c) => c.name.toLowerCase().contains(_query)).toList();
+
+
+  Future<void> _startNewLocalChat() async {
+    final controller = TextEditingController();
+    final name = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('محادثة محلية جديدة'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLength: 40,
+          textInputAction: TextInputAction.done,
+          decoration: const InputDecoration(
+            labelText: 'اسم جهة الاتصال',
+            hintText: 'مثال: صديق',
+          ),
+          onSubmitted: (value) => Navigator.pop(dialogContext, value),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: const Text('إنشاء'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (!mounted || name == null || name.trim().isEmpty) return;
+
+    final id = 'local_${DateTime.now().microsecondsSinceEpoch}';
+    final user = User(
+      id: id,
+      name: name.trim(),
+      username: '@local_${id.substring(6)}',
+      avatar: '👤',
+      type: ConvType.friend,
+    );
+    final conversation = Conversation(
+      id: id,
+      user: user,
+      type: ConvType.friend,
+      updatedAt: DateTime.now(),
+    );
+    setState(() {
+      _convos.insert(0, conversation);
+      _query = '';
+      _searchCtrl.clear();
+    });
+    _openChat(conversation);
+  }
 
   void _openChat(Conversation c) {
     Navigator.push(context, CupertinoPageRoute(
@@ -38,9 +99,19 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
           backgroundColor: AuroraColors.ofContext(context).background,
           largeTitle: const Text('Messages'),
           trailing: CupertinoButton(padding: EdgeInsets.zero,
-            onPressed: () {},
+            onPressed: _startNewLocalChat,
             child: Icon(CupertinoIcons.pencil_circle_fill,
               color: AuroraColors.ofContext(context).secondary, size: 28))),
+
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: Text(
+              'محادثات معاينة محلية: الرسائل النصية تُحفظ على هذا الجهاز فقط ولا تصل إلى مستخدم آخر.',
+              style: TextStyle(color: AuroraColors.ofContext(context).textSecondary, fontSize: 11),
+            ),
+          ),
+        ),
 
         // ── Search ────────────────────────────────────────
         SliverToBoxAdapter(child: Padding(

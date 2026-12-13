@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/colors.dart';
 import '../models/models.dart';
 import '../widgets/tile.dart';
+import 'chat.dart';
 
 class MutedConversationsScreen extends StatelessWidget {
   final List<Conversation> muted;
@@ -29,7 +30,15 @@ class MutedConversationsScreen extends StatelessWidget {
                   ? const Center(child: Text('لا توجد محادثات مكتومة', style: TextStyle(color: ChatColors.text2)))
                   : ListView.builder(
                       itemCount: muted.length,
-                      itemBuilder: (ctx, i) => ConversationTile(conversation: muted[i], onTap: () {}),
+                      itemBuilder: (ctx, i) => ConversationTile(
+                        conversation: muted[i],
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ChatScreen(conversation: muted[i]),
+                          ),
+                        ),
+                      ),
                     ),
             ),
           ],

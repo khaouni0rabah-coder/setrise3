@@ -48,6 +48,16 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
         child: Column(
           children: [
             _buildTopBar(context),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  'طلبات معاينة محلية؛ لا توجد طلبات مؤكدة أو مرتبطة ببوابة دفع.',
+                  style: TextStyle(color: context.shopColors.textSecondary, fontSize: 11),
+                ),
+              ),
+            ),
             if (_ctrl.isLoading)
               Expanded(
                 child: Center(

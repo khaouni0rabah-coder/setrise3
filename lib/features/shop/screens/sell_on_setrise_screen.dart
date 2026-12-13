@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class SellOnSetRiseScreen extends StatelessWidget {
@@ -26,7 +27,7 @@ class SellOnSetRiseScreen extends StatelessWidget {
                   Text('افتح متجرك الخاص وابدأ في بيع منتجاتك لملايين المستخدمين.', textAlign: TextAlign.center, style: TextStyle(color: context.shopColors.textSecondary)),
                   const SizedBox(height: 16),
                   GestureDetector(
-                    onTap: () {},
+                    onTap: () => FeatureNotice.unavailable(context, 'sell on setrise screen'),
                     child: Container(
                       width: double.infinity, height: 52,
                       decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)),

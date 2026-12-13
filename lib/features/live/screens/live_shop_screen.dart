@@ -14,6 +14,14 @@ class LiveShopScreen extends StatelessWidget {
         child: Column(
           children: [
             _buildTopBar(context),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                'المنتجات المعروضة بيانات تجريبية؛ السلة محلية لهذه الجلسة والشراء والدفع غير متصلين.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: LiveColors.text2, fontSize: 12),
+              ),
+            ),
             Expanded(
               child: GridView.builder(
                 padding: const EdgeInsets.all(16),

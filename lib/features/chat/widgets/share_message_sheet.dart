@@ -12,7 +12,7 @@ class ShareMessageSheet {
         title: 'رسالة',
         subtitle: messageText,
         accentColor: ChatColors.accent,
-        link: 'https://setrise.app/message',
+        // No public message permalink has been deployed yet.
       ),
     );
   }

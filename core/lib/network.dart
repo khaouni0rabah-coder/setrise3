@@ -97,14 +97,35 @@ class ApiClient {
 
   // ─── تحويل الأخطاء ───
   Exception _error(DioException e) {
-    final code    = e.response?.statusCode;
-    final message = e.response?.data?['message'] ?? 'خطأ';
+    final code = e.response?.statusCode;
+    final data = e.response?.data;
+    final Object? rawMessage = data is Map
+        ? (data['message'] ?? data['error'] ?? data['detail'])
+        : data is String
+            ? data
+            : null;
+    final message = rawMessage is String && rawMessage.trim().isNotEmpty
+        ? rawMessage.trim()
+        : null;
 
-    if (e.type == DioExceptionType.connectionTimeout) {
-      return Exception('لا يوجد اتصال');
-    }
     if (code == 401) return Exception('يرجى تسجيل الدخول');
     if (code == 404) return Exception('غير موجود');
-    return Exception(message);
+
+    switch (e.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+        return Exception('انتهت مهلة الاتصال');
+      case DioExceptionType.connectionError:
+        return Exception('تعذر الاتصال بالخادم');
+      case DioExceptionType.cancel:
+        return Exception('تم إلغاء الطلب');
+      case DioExceptionType.badCertificate:
+        return Exception('تعذر التحقق من شهادة الخادم');
+      case DioExceptionType.badResponse:
+        return Exception(message ?? 'استجابة غير صالحة من الخادم');
+      case DioExceptionType.unknown:
+        return Exception(message ?? 'حدث خطأ أثناء الاتصال');
+    }
   }
 }

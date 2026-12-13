@@ -14,6 +14,8 @@ class DateStore extends ChangeNotifier {
 
   final math.Random _rnd = math.Random();
   final List<Timer> _timers = [];
+  final Map<String, int> _replyEpochs = {};
+  final Map<String, int> _pendingReplyCounts = {};
   bool _disposed = false;
 
   DateProfile me = seedMe();
@@ -28,11 +30,10 @@ class DateStore extends ChangeNotifier {
   final List<DateMatch> matches = [];
   final List<DateReport> reports = [];
 
-  List<SafetyContact> contacts = const [
-    SafetyContact('أمي', '+213 555 123 456', emergency: true),
-    SafetyContact('أخي', '+213 555 789 012'),
-  ];
-  bool locationSharing = false, panicButton = true;
+  // Start empty: never ship fabricated emergency contacts or claim that
+  // emergency actions are active before a real service is connected.
+  List<SafetyContact> contacts = const [];
+  bool locationSharing = false, panicButton = false;
 
   int coins = 240, likesUsed = 0, superUsed = 0, giftsSent = 0;
   int liveSessions = 0, liveSeconds = 0, liveMatches = 0;
@@ -44,11 +45,18 @@ class DateStore extends ChangeNotifier {
   String? _flash;
   String? takeFlash() { final f = _flash; _flash = null; return f; }
   void say(String m) => _flash = m;
+
+  /// Publishes a user-facing message through the shared DateShell listener.
+  void showMessage(String message) {
+    say(message);
+    _n();
+  }
+
   void _n() { if (!_disposed) notifyListeners(); }
 
   void _rollDay() {
     final now = DateTime.now();
-    if (now.day != _day.day || now.month != _day.month) {
+    if (now.year != _day.year || now.month != _day.month || now.day != _day.day) {
       _day = now; likesUsed = 0; superUsed = 0;
     }
   }
@@ -93,6 +101,9 @@ class DateStore extends ChangeNotifier {
   // ---------------------------------------------------------------- swiping
   void swipe(DateProfile p, SwipeKind kind) {
     _rollDay();
+    // Ignore stale or repeated cards so rapid taps cannot spend quotas twice.
+    if (p.id == me.id || blocked.contains(p.id) || liked.contains(p.id) ||
+        passed.contains(p.id) || superLiked.contains(p.id)) return;
     if (kind != SwipeKind.nope && !unlimitedLikes && likesRemaining <= 0) {
       say('انتهت إعجابات اليوم — رقّ إلى Plus'); _n(); return;
     }
@@ -118,8 +129,12 @@ class DateStore extends ChangeNotifier {
     if (history.isEmpty) { say('لا يوجد إجراء للإرجاع'); _n(); return; }
     final r = history.removeLast();
     liked.remove(r.profile.id); passed.remove(r.profile.id); superLiked.remove(r.profile.id);
+    for (final match in matches.where((m) => m.profile.id == r.profile.id)) {
+      _invalidateReplies(match.id);
+    }
     matches.removeWhere((m) => m.profile.id == r.profile.id);
     if (r.kind != SwipeKind.nope && likesUsed > 0) likesUsed--;
+    if (r.kind == SwipeKind.superLike && superUsed > 0) superUsed--;
     say('تم إرجاع ${r.profile.name}'); _n();
   }
 
@@ -133,9 +148,8 @@ class DateStore extends ChangeNotifier {
   }
 
   void buyTier(DateTier t) {
-    tier = t;
-    say(t == DateTier.free ? 'تم إلغاء الاشتراك' : 'تم تفعيل ${t.label} (محاكاة شراء)');
-    _n();
+    // No payment provider is connected. Never grant a paid tier locally.
+    showMessage('شراء ${t.label} غير متاح حتى ربط بوابة دفع آمنة.');
   }
 
   bool spendCoins(int amount) {
@@ -144,8 +158,8 @@ class DateStore extends ChangeNotifier {
   }
 
   void topUp(CoinPack p) {
-    coins += p.coins;
-    say('تم شحن ${p.coins} عملة (محاكاة شراء)'); _n();
+    // No payment provider is connected. Do not mint coins from a UI tap.
+    showMessage('شراء حزمة ${p.coins} عملة غير متاح حتى ربط بوابة دفع آمنة.');
   }
 
   // ---------------------------------------------------------------- matches
@@ -175,18 +189,39 @@ class DateStore extends ChangeNotifier {
 
   void sendMessage(String matchId, String text) {
     final m = matchById(matchId);
-    if (m == null || text.trim().isEmpty) return;
+    final cleanText = text.trim();
+    if (m == null || cleanText.isEmpty) return;
+
+    // Each message gets one local demo reply. A generation token invalidates
+    // replies only when the match ends/gets blocked, not when another message
+    // is sent, so rapid consecutive messages are not silently dropped.
+    final epoch = _replyEpochs[matchId] ?? 0;
+    _pendingReplyCounts[matchId] = (_pendingReplyCounts[matchId] ?? 0) + 1;
     m.messages.add(DateMsg(
-        id: 'me_${DateTime.now().microsecondsSinceEpoch}', text: text.trim(), mine: true));
+        id: 'me_${DateTime.now().microsecondsSinceEpoch}',
+        text: cleanText, mine: true));
     _n();
-    _later(const Duration(milliseconds: 600), () { m.typing = true; _n(); });
+
+    _later(const Duration(milliseconds: 600), () {
+      if ((_replyEpochs[matchId] ?? 0) != epoch || matchById(matchId) == null) return;
+      m.typing = true;
+      _n();
+    });
     _later(Duration(milliseconds: 1600 + _rnd.nextInt(900)), () {
-      m.typing = false;
+      if ((_replyEpochs[matchId] ?? 0) != epoch || matchById(matchId) == null) return;
       final lines = liveReplyLines[m.profile.id.hashCode.abs() % liveReplyLines.length];
       m.messages.add(DateMsg(
           id: 'th_${DateTime.now().microsecondsSinceEpoch}',
           text: lines[m.messages.length % lines.length], mine: false));
       for (final x in m.messages.where((x) => x.mine)) { x.seen = true; }
+      final pending = math.max(0, (_pendingReplyCounts[matchId] ?? 1) - 1).toInt();
+      if (pending == 0) {
+        _pendingReplyCounts.remove(matchId);
+        _replyEpochs.remove(matchId);
+      } else {
+        _pendingReplyCounts[matchId] = pending;
+      }
+      m.typing = pending > 0;
       _n();
     });
   }
@@ -200,6 +235,7 @@ class DateStore extends ChangeNotifier {
         id: 'gf_${DateTime.now().microsecondsSinceEpoch}',
         text: 'أرسلت ${g.emoji} ${g.name}', mine: true, kind: MsgKind.gift));
     _later(const Duration(milliseconds: 1300), () {
+      if (matchById(matchId) == null) return;
       m.messages.add(DateMsg(
           id: 'gt_${DateTime.now().microsecondsSinceEpoch}',
           text: 'شكراً على ${g.name} ${g.emoji}!', mine: false));
@@ -217,17 +253,45 @@ class DateStore extends ChangeNotifier {
   void unmatch(String matchId) {
     final m = matchById(matchId);
     if (m == null) return;
+    _invalidateReplies(matchId);
     matches.removeWhere((x) => x.id == matchId);
     liked.remove(m.profile.id); passed.add(m.profile.id);
     say('تم إلغاء التطابق مع ${m.profile.name}'); _n();
+  }
+
+  void _invalidateReplies(String matchId) {
+    final hadPendingReplies = _pendingReplyCounts.remove(matchId) != null;
+    final match = matchById(matchId);
+    if (match != null) match.typing = false;
+
+    if (!hadPendingReplies) {
+      _replyEpochs.remove(matchId);
+      return;
+    }
+
+    // Keep a short-lived tombstone so delayed callbacks can detect that this
+    // conversation ended, then release it after the longest preview delay.
+    final invalidatedEpoch = (_replyEpochs[matchId] ?? 0) + 1;
+    _replyEpochs[matchId] = invalidatedEpoch;
+    _later(const Duration(seconds: 3), () {
+      if (_replyEpochs[matchId] == invalidatedEpoch) {
+        _replyEpochs.remove(matchId);
+      }
+    });
   }
 
   // ---------------------------------------------------------------- safety
   void block(String id) {
     final f = pool.where((x) => x.id == id);
     blocked.add(id);
+    liked.remove(id);
+    passed.remove(id);
+    superLiked.remove(id);
+    for (final m in matches.where((m) => m.profile.id == id)) {
+      _invalidateReplies(m.id);
+    }
     matches.removeWhere((m) => m.profile.id == id);
-    say('تم حظر ${f.isEmpty ? 'المستخدم' : f.first.name}'); _n();
+    say('حُظر ${f.isEmpty ? 'الحساب' : f.first.name} محلياً خلال الجلسة الحالية'); _n();
   }
 
   void unblock(String id) { blocked.remove(id); say('تم رفع الحظر'); _n(); }
@@ -235,14 +299,37 @@ class DateStore extends ChangeNotifier {
   void report(String id, String reason) {
     final f = pool.where((x) => x.id == id);
     reports.add(DateReport(id, f.isEmpty ? id : f.first.name, reason));
-    block(id);
-    say('تم إرسال البلاغ — لن يظهر لك هذا الحساب'); _n();
+    blocked.add(id);
+    liked.remove(id);
+    passed.remove(id);
+    superLiked.remove(id);
+    for (final m in matches.where((m) => m.profile.id == id)) {
+      _invalidateReplies(m.id);
+    }
+    matches.removeWhere((m) => m.profile.id == id);
+    // This is in-memory only until a moderation endpoint is integrated.
+    showMessage('سُجّل البلاغ في الجلسة الحالية وحُظر الحساب محلياً.');
   }
 
-  void addContact(String name, String phone) {
-    if (name.trim().isEmpty || phone.trim().isEmpty) { say('أدخل الاسم والهاتف'); _n(); return; }
-    contacts = [...contacts, SafetyContact(name.trim(), phone.trim())];
-    _n();
+  bool addContact(String name, String phone) {
+    final cleanName = name.trim();
+    final cleanPhone = phone.trim();
+    final digits = cleanPhone.replaceAll(RegExp(r'\D'), '');
+    if (cleanName.isEmpty || digits.length < 7 || digits.length > 15) {
+      showMessage('أدخل اسماً ورقم هاتف صحيحاً من 7 إلى 15 رقماً.');
+      return false;
+    }
+    if (contacts.length >= 5) {
+      showMessage('يمكن إضافة 5 جهات اتصال كحد أقصى.');
+      return false;
+    }
+    if (contacts.any((c) => c.phone.replaceAll(RegExp(r'\D'), '') == digits)) {
+      showMessage('جهة الاتصال موجودة بالفعل.');
+      return false;
+    }
+    contacts = [...contacts, SafetyContact(cleanName, cleanPhone)];
+    showMessage('أُضيفت جهة الاتصال إلى جلسة التطبيق الحالية.');
+    return true;
   }
 
   void removeContact(int i) {
@@ -261,6 +348,14 @@ class DateStore extends ChangeNotifier {
   void updateMe({String? name, int? age, String? bio, String? job, String? school,
       String? city, String? goal, DateGender? gender, List<String>? interests,
       Map<String, String>? prompts, List<String>? photos}) {
+    if (name != null && name.trim().isEmpty) {
+      showMessage('لا يمكن حفظ اسم فارغ.');
+      return;
+    }
+    if (age != null && (age < 18 || age > 100)) {
+      showMessage('العمر يجب أن يكون بين 18 و100 سنة.');
+      return;
+    }
     me = me.copyWith(
         name: name, age: age, bio: bio, job: job, school: school, city: city,
         flag: city == null ? null : dateCities[city], goal: goal, gender: gender,
@@ -269,12 +364,14 @@ class DateStore extends ChangeNotifier {
   }
 
   void addPhoto(String glyph) {
+    if (glyph.trim().isEmpty) { showMessage('اختر صورة صالحة.'); return; }
     if (me.photos.length >= 6) { say('الحد الأقصى 6 صور'); _n(); return; }
     me = me.copyWith(photos: [...me.photos, glyph]); _n();
   }
 
   void removePhoto(int i) {
     final l = [...me.photos];
+    if (i < 0 || i >= l.length) return;
     if (l.length <= 1) { say('يجب أن تبقى صورة واحدة'); _n(); return; }
     l.removeAt(i); me = me.copyWith(photos: l); _n();
   }
@@ -283,7 +380,8 @@ class DateStore extends ChangeNotifier {
     final l = [...me.photos];
     if (oldI < 0 || oldI >= l.length) return;
     final g = l.removeAt(oldI);
-    l.insert(newI > l.length ? l.length : newI, g);
+    final target = newI.clamp(0, l.length).toInt();
+    l.insert(target, g);
     me = me.copyWith(photos: l); _n();
   }
 
@@ -294,13 +392,9 @@ class DateStore extends ChangeNotifier {
   }
 
   void startVerify() {
-    verify = VerifyState.pending;
-    say('تم إرسال صورة التحقق — المراجعة ثوانٍ'); _n();
-    _later(const Duration(seconds: 3), () {
-      verify = VerifyState.approved;
-      me = me.copyWith(verified: true);
-      say('تم توثيق حسابك ✅'); _n();
-    });
+    // Verification must never be granted without image capture, upload,
+    // and server-side review. Keep the current state unchanged.
+    showMessage('خدمة التوثيق غير متصلة؛ لم يتم إرسال صورة أو توثيق الحساب.');
   }
 
   void setPrefs(DatePrefs p) { prefs = p; _n(); }
@@ -313,6 +407,8 @@ class DateStore extends ChangeNotifier {
     } else {
       if (!canPassport) { say('Passport لمشتركي Plus وأكثر'); _n(); return; }
       me = me.copyWith(city: city, flag: dateCities[city]);
+      // Passport means a global discovery radius, not just a cosmetic city label.
+      prefs = prefs.copyWith(global: true);
       say('أنت الآن في $city ✈️');
     }
     _n();
@@ -328,16 +424,21 @@ class DateStore extends ChangeNotifier {
 
   void voteQuestion(String id, int option) { questionVotes[id] = option; say('تم تسجيل صوتك'); _n(); }
 
+  /// Stores local preview counters only. No coins are granted for simulated calls.
   void registerLive({required int seconds, required bool matched}) {
     liveSessions++;
     liveSeconds += seconds;
     if (matched) liveMatches++;
-    if (seconds >= 20) { coins += 5; say('+5 عملة على المكالمة الطويلة 🪙'); }
     _n();
   }
 
   void _later(Duration d, VoidCallback fn) {
-    _timers.add(Timer(d, () { if (!_disposed) fn(); }));
+    late final Timer timer;
+    timer = Timer(d, () {
+      _timers.remove(timer);
+      if (!_disposed) fn();
+    });
+    _timers.add(timer);
   }
 
   Map<String, dynamic> toJson() => {
@@ -350,6 +451,8 @@ class DateStore extends ChangeNotifier {
     _disposed = true;
     for (final t in _timers) { t.cancel(); }
     _timers.clear();
+    _replyEpochs.clear();
+    _pendingReplyCounts.clear();
     super.dispose();
   }
 }

@@ -12,7 +12,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/sectioned_list_row.dart';
 import '../../studio/theme/studio_theme_provider.dart';
-import '../theme/app_colors.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -33,7 +32,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final themeMode = ref.watch(studioThemeModeProvider);
 
     return Scaffold(
-      backgroundColor: SettingsColors.background,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -43,12 +42,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Icon(
+                  IconButton(
+                    tooltip: 'Back',
+                    onPressed: () => Navigator.pop(context),
+                    icon: Icon(
                       Icons.arrow_back_ios_new,
-                      color: SettingsColors.textPrimary,
-                      size: 22,
+                      color: colors.textPrimary,
+                      size: 21,
+                    ),
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      backgroundColor: Colors.transparent,
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -56,7 +60,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     child: Text(
                       'Settings',
                       style: AuroraTextStyles.titleLarge.copyWith(
-                        color: SettingsColors.textPrimary,
+                        color: colors.textPrimary,
                       ),
                     ),
                   ),
@@ -77,24 +81,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         label: 'Personal Information',
                         subtitle: 'Name, username, bio, avatar',
                         trailing: SectionedListRow.chevron(context),
-                        onTap: () {
-                          // TODO: edit profile
-                        },
+                        onTap: () => _showUnavailable('Profile editing'),
                       ),
                       SectionedListRow(
                         icon: Icons.lock_outline,
                         label: 'Privacy & Security',
                         subtitle: 'Password, two-factor authentication',
                         trailing: SectionedListRow.chevron(context),
-                        onTap: () {
-                          // TODO: privacy settings
-                        },
+                        onTap: () => _showUnavailable('Privacy and security settings'),
                       ),
                       SectionedListRow(
                         icon: Icons.visibility_off_outlined,
                         label: 'Private Account',
                         subtitle:
-                            'Only approved followers can see your content',
+                            'Preview only — this setting is not synced to an account',
                         trailing: Switch(
                           value: _isPrivateAccount,
                           onChanged: (v) =>
@@ -106,18 +106,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         label: 'Blocked Accounts',
                         subtitle: 'Manage blocked users',
                         trailing: SectionedListRow.chevron(context),
-                        onTap: () {
-                          // TODO: blocked list
-                        },
+                        onTap: () => _showUnavailable('Blocked accounts'),
                       ),
                       SectionedListRow(
                         icon: Icons.flag_outlined,
                         label: 'Report a Problem',
                         subtitle: 'Report a technical issue or abuse',
                         trailing: SectionedListRow.chevron(context),
-                        onTap: () {
-                          // TODO: report
-                        },
+                        onTap: () => _showUnavailable('Problem reporting'),
                       ),
                     ],
                   ),
@@ -129,7 +125,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       SectionedListRow(
                         icon: Icons.favorite_border,
                         label: 'Likes',
-                        subtitle: 'When someone likes your content',
+                        subtitle: 'Preview preference — not saved yet',
                         trailing: Switch(
                           value: _notificationsLikes,
                           onChanged: (v) =>
@@ -139,7 +135,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       SectionedListRow(
                         icon: Icons.chat_bubble_outline,
                         label: 'Comments',
-                        subtitle: 'When someone comments on your posts',
+                        subtitle: 'Preview preference — not saved yet',
                         trailing: Switch(
                           value: _notificationsComments,
                           onChanged: (v) => setState(
@@ -150,7 +146,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       SectionedListRow(
                         icon: Icons.person_add_outlined,
                         label: 'Follows',
-                        subtitle: 'When someone follows you',
+                        subtitle: 'Preview preference — not saved yet',
                         trailing: Switch(
                           value: _notificationsFollows,
                           onChanged: (v) =>
@@ -208,21 +204,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         label: 'Help Center',
                         subtitle: 'FAQs and tutorials',
                         trailing: SectionedListRow.chevron(context),
-                        onTap: () {},
+                        onTap: () => _showUnavailable('Help Center'),
                       ),
                       SectionedListRow(
                         icon: Icons.info_outline,
                         label: 'About SetRise',
                         subtitle: 'Version 1.0.0, build 2026',
                         trailing: SectionedListRow.chevron(context),
-                        onTap: () {},
+                        onTap: _showAbout,
                       ),
                       SectionedListRow(
                         icon: Icons.rate_review_outlined,
                         label: 'Rate Us',
                         subtitle: 'Leave a review',
                         trailing: SectionedListRow.chevron(context),
-                        onTap: () {},
+                        onTap: () => _showUnavailable('Store rating'),
                       ),
                     ],
                   ),
@@ -237,7 +233,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         label: 'Log Out',
                         subtitle: 'Sign out of your account',
                         destructive: true,
-                        onTap: _showLogoutConfirmation,
+                        onTap: () => _showUnavailable('Sign out'),
                       ),
                       SectionedListRow(
                         icon: Icons.delete_outline,
@@ -245,7 +241,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         subtitle:
                             'Permanently remove your account and data',
                         destructive: true,
-                        onTap: _showDeleteAccountConfirmation,
+                        onTap: () => _showUnavailable('Account deletion'),
                       ),
                     ],
                   ),
@@ -265,75 +261,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ThemeMode.system => 'System',
       };
 
-  void _showLogoutConfirmation() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: SettingsColors.surface,
-        title: const Text(
-          'Log Out',
-          style: TextStyle(color: SettingsColors.textPrimary),
+  void _showUnavailable(String feature) {
+    if (!mounted) return;
+    final colors = AuroraColors.ofContext(context);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          backgroundColor: colors.surfaceVariant,
+          content: Text(
+            '$feature is not connected to a backend service in this build.',
+            style: TextStyle(color: colors.textPrimary),
+          ),
         ),
-        content: const Text(
-          'Are you sure you want to log out?',
-          style: TextStyle(color: SettingsColors.textSecondary),
+      );
+  }
+
+  void _showAbout() {
+    final colors = AuroraColors.ofContext(context);
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: colors.surface,
+        title: Text(
+          'About SetRise',
+          style: TextStyle(color: colors.textPrimary),
+        ),
+        content: Text(
+          'SetRise 1.0.0+1\nA social platform built around creators, communities and live experiences.',
+          style: TextStyle(color: colors.textSecondary, height: 1.45),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(color: SettingsColors.textSecondary),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              // TODO: perform logout
-            },
-            child: const Text(
-              'Log Out',
-              style: TextStyle(color: SettingsColors.red),
-            ),
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text('Close', style: TextStyle(color: colors.brandViolet)),
           ),
         ],
       ),
     );
   }
 
-  void _showDeleteAccountConfirmation() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: SettingsColors.surface,
-        title: const Text(
-          'Delete Account',
-          style: TextStyle(color: SettingsColors.red),
-        ),
-        content: const Text(
-          'This will permanently delete your account and all data. This action cannot be undone.',
-          style: TextStyle(color: SettingsColors.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(color: SettingsColors.textSecondary),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              // TODO: delete account
-            },
-            child: const Text(
-              'Delete',
-              style: TextStyle(color: SettingsColors.red),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

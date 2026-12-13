@@ -46,6 +46,13 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                   const SizedBox(height: 12),
                   Center(child: Text('${conv.membersCount ?? 0} أعضاء', style: const TextStyle(color: ChatColors.text2))),
                   const SizedBox(height: 20),
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      'قائمة أعضاء تجريبية للعرض فقط؛ بيانات المجموعة غير متصلة بخادم.',
+                      style: TextStyle(color: ChatColors.text2, height: 1.5),
+                    ),
+                  ),
                   _Section(title: 'الأعضاء', children: [
                     ...([u1, u2, u3].map((u) => ListTile(
                       leading: CircleAvatar(backgroundColor: ChatColors.surface, child: Text(u.avatar)),
@@ -55,8 +62,18 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                   ]),
                   const SizedBox(height: 16),
                   _Section(title: 'الإعدادات', children: [
-                    SwitchListTile(title: const Text('كتم الإشعارات', style: TextStyle(color: ChatColors.text)), value: false, onChanged: (_) {}, activeColor: ChatColors.accent),
-                    ListTile(title: const Text('مغادرة المجموعة', style: TextStyle(color: Colors.redAccent)), onTap: () => Navigator.pop(context)),
+                    SwitchListTile(
+                      title: const Text('كتم الإشعارات', style: TextStyle(color: ChatColors.text2)),
+                      subtitle: const Text('يتطلب ربط إعدادات المجموعة بالخادم'),
+                      value: false,
+                      onChanged: null,
+                      activeColor: ChatColors.accent,
+                    ),
+                    ListTile(
+                      title: const Text('مغادرة المجموعة', style: TextStyle(color: ChatColors.text2)),
+                      subtitle: const Text('إدارة عضوية المجموعة غير متصلة'),
+                      enabled: false,
+                    ),
                   ]),
                 ],
               ),

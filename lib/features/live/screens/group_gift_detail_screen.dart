@@ -21,6 +21,14 @@ class _GroupGiftDetailScreenState extends State<GroupGiftDetailScreen> {
           child: Column(
             children: [
               _buildTopBar(context),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                'معاينة فقط؛ المساهمات الجماعية غير متصلة ولا يتم تسجيل مساهمات أو خصم عملات.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: LiveColors.text2, fontSize: 12),
+              ),
+            ),
               const SizedBox(height: 20),
               Text('الهدايا الجماعية', style: const TextStyle(color: LiveColors.text, fontSize: 22, fontWeight: FontWeight.w800)),
               const SizedBox(height: 16),

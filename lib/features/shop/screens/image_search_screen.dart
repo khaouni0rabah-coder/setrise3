@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class ImageSearchScreen extends StatelessWidget {
@@ -12,7 +13,7 @@ class ImageSearchScreen extends StatelessWidget {
         child: Center(
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             GestureDetector(
-              onTap: () {},
+              onTap: () => FeatureNotice.unavailable(context, 'image search screen'),
               child: Container(
                 width: 120, height: 120,
                 decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(20)),

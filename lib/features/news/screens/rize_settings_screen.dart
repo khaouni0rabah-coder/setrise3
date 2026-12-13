@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class RizeSettingsScreen extends StatefulWidget {
@@ -37,6 +38,10 @@ class _RizeSettingsScreenState extends State<RizeSettingsScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 12),
+                    child: Text('التغييرات هنا مؤقتة داخل الجلسة فقط، ولا يتم حفظها أو تطبيق إشعارات فعلية.', style: TextStyle(color: NewsColors.textSecondary, height: 1.4)),
+                  ),
                   _buildSwitch('Notify when someone likes your Rize', _notifyLikes, (v) => setState(() => _notifyLikes = v)),
                   _buildSwitch('Notify when someone replies', _notifyReplies, (v) => setState(() => _notifyReplies = v)),
                   _buildSwitch('Notify when someone follows you', _notifyFollows, (v) => setState(() => _notifyFollows = v)),
@@ -45,11 +50,11 @@ class _RizeSettingsScreenState extends State<RizeSettingsScreen> {
                   ListTile(
                     title: const Text('Download your data', style: TextStyle(color: NewsColors.textPrimary)),
                     trailing: const Icon(Icons.download, color: NewsColors.textSecondary),
-                    onTap: () {},
+                    onTap: () => FeatureNotice.unavailable(context, 'تنزيل بيانات الحساب'),
                   ),
                   ListTile(
                     title: const Text('Delete account', style: TextStyle(color: NewsColors.likeActive)),
-                    onTap: () {},
+                    onTap: () => FeatureNotice.unavailable(context, 'حذف الحساب'),
                   ),
                 ],
               ),

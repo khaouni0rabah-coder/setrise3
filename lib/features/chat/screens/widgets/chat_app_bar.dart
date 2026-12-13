@@ -4,6 +4,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:setrise/core/theme/aurora.dart';
 import 'package:setrise/features/chat/models/chat_models.dart';
+import 'package:setrise/features/chat/screens/call.dart';
+import 'package:setrise/features/chat/screens/profile.dart';
 
 class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   final Conversation conversation;
@@ -32,7 +34,10 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         ])),
       leadingWidth: 80,
       title: GestureDetector(
-        onTap: () {},
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => ProfileScreen(user: conversation.user)),
+        ),
         child: Row(children: [
           Stack(children: [
             CircleAvatar(radius: 18,
@@ -63,7 +68,12 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         ])),
       actions: [
         CupertinoButton(padding: EdgeInsets.zero,
-          onPressed: () {},
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => CallScreen(user: conversation.user, isVideo: false),
+            ),
+          ),
           child: Icon(CupertinoIcons.phone_fill,
             color: AuroraColors.ofContext(context).secondary, size: 22)),
         CupertinoButton(padding: EdgeInsets.zero,

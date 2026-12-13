@@ -14,64 +14,75 @@ class DateFiltersSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = AvColors.of(context);
-    final p = store.prefs;
     return AnimatedBuilder(
       animation: store,
-      builder: (_, __) => AvScrollbar(
-        child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-          _h(c, 'أرني'),
-          Wrap(spacing: 8, children: DateSeek.values.map((s) => AvChipPick(
-              label: s.label, selected: p.seek == s,
-              onTap: () => store.setPrefs(p.copyWith(seek: s)))).toList()),
-          _h(c, 'العمر: ${p.minAge} — ${p.maxAge}'),
-          RangeSlider(
-            values: RangeValues(p.minAge.toDouble(), p.maxAge.toDouble()),
-            min: 18, max: 60, divisions: 42,
-            activeColor: c.primary, inactiveColor: c.divider,
-            labels: RangeLabels('${p.minAge}', '${p.maxAge}'),
-            onChanged: (v) {
-              var lo = v.start.round(), hi = v.end.round();
-              if (hi - lo < 2) hi = lo + 2;
-              store.setPrefs(p.copyWith(minAge: lo, maxAge: hi));
-            }),
-          _h(c, 'المسافة: ${p.global ? 'عالمي' : '${p.maxDistance} كم'}'),
-          Slider(value: p.maxDistance.toDouble(), min: 2, max: 100, divisions: 49,
-            activeColor: c.primary, inactiveColor: c.divider,
-            onChanged: (v) => store.setPrefs(p.copyWith(maxDistance: v.round()))),
-          SwitchListTile(value: p.global, activeColor: c.primary,
-            contentPadding: EdgeInsets.zero,
-            title: Text('عالمي (Passport)', style: AvText.bodyLarge.copyWith(color: c.textPrimary)),
-            subtitle: Text(store.canPassport ? 'مشترك مفعّل' : 'يتطلب Plus',
-                style: AvText.caption.copyWith(color: c.textSecondary)),
-            onChanged: (v) {
-              if (!store.canPassport) { store.say('Passport لمشتركي Plus وأكثر'); store.setPrefs(p); return; }
-              store.setPrefs(p.copyWith(global: v));
-            }),
-          SwitchListTile(value: p.verifiedOnly, activeColor: c.primary,
-            contentPadding: EdgeInsets.zero,
-            title: Text('الموثّقون فقط', style: AvText.bodyLarge.copyWith(color: c.textPrimary)),
-            onChanged: (v) => store.setPrefs(p.copyWith(verifiedOnly: v))),
-          _h(c, 'اهتمامات مشتركة'),
-          Wrap(spacing: 8, runSpacing: 8, children: dateInterestOptions.map((i) {
-            final on = p.interests.contains(i);
-            return AvChipPick(label: i, selected: on, onTap: () {
-              final next = Set<String>.from(p.interests);
-              if (on) { next.remove(i); } else { next.add(i); }
-              store.setPrefs(p.copyWith(interests: next));
-            });
-          }).toList()),
-          const SizedBox(height: AvSpace.s20),
-          Text('${store.deck.length} شخص مطابق الآن',
-              style: AvText.caption.copyWith(color: c.success)),
-          const SizedBox(height: AvSpace.s12),
-          Row(children: [
-            Expanded(child: AvButton(label: 'إعادة ضبط', filled: false,
-                onTap: () => store.setPrefs(const DatePrefs()))),
-            const SizedBox(width: AvSpace.s12),
-            Expanded(child: AvButton(label: 'تم', onTap: () => Navigator.pop(context))),
+      builder: (_, __) {
+        // Read preferences inside the builder so every interaction starts
+        // from the latest value instead of a stale snapshot captured at build.
+        final p = store.prefs;
+        return AvScrollbar(
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
+            _h(c, 'أرني'),
+            Wrap(spacing: 8, children: DateSeek.values.map((s) => AvChipPick(
+                label: s.label, selected: p.seek == s,
+                onTap: () => store.setPrefs(store.prefs.copyWith(seek: s)))).toList()),
+            _h(c, 'العمر: ${p.minAge} — ${p.maxAge}'),
+            RangeSlider(
+              values: RangeValues(p.minAge.toDouble(), p.maxAge.toDouble()),
+              min: 18, max: 60, divisions: 42,
+              activeColor: c.primary, inactiveColor: c.divider,
+              labels: RangeLabels('${p.minAge}', '${p.maxAge}'),
+              onChanged: (v) {
+                // Keep a minimum 2-year interval without ever exceeding
+                // the RangeSlider's declared bounds.
+                final lo = v.start.round().clamp(18, 58).toInt();
+                final hi = v.end.round().clamp(lo + 2, 60).toInt();
+                store.setPrefs(store.prefs.copyWith(minAge: lo, maxAge: hi));
+              }),
+            _h(c, 'المسافة: ${p.global ? 'عالمي' : '${p.maxDistance} كم'}'),
+            Slider(value: p.maxDistance.toDouble(), min: 2, max: 100, divisions: 49,
+              activeColor: c.primary, inactiveColor: c.divider,
+              onChanged: (v) => store.setPrefs(
+                  store.prefs.copyWith(maxDistance: v.round()))),
+            SwitchListTile(value: p.global, activeColor: c.primary,
+              contentPadding: EdgeInsets.zero,
+              title: Text('عالمي (Passport)', style: AvText.bodyLarge.copyWith(color: c.textPrimary)),
+              subtitle: Text(store.canPassport ? 'مشترك مفعّل' : 'يتطلب Plus',
+                  style: AvText.caption.copyWith(color: c.textSecondary)),
+              onChanged: (v) {
+                if (!store.canPassport) {
+                  store.showMessage('Passport لمشتركي Plus وأكثر');
+                  return;
+                }
+                store.setPrefs(store.prefs.copyWith(global: v));
+              }),
+            SwitchListTile(value: p.verifiedOnly, activeColor: c.primary,
+              contentPadding: EdgeInsets.zero,
+              title: Text('الموثّقون فقط', style: AvText.bodyLarge.copyWith(color: c.textPrimary)),
+              onChanged: (v) => store.setPrefs(
+                  store.prefs.copyWith(verifiedOnly: v))),
+            _h(c, 'اهتمامات مشتركة'),
+            Wrap(spacing: 8, runSpacing: 8, children: dateInterestOptions.map((i) {
+              final on = p.interests.contains(i);
+              return AvChipPick(label: i, selected: on, onTap: () {
+                final next = Set<String>.from(store.prefs.interests);
+                if (!next.add(i)) next.remove(i);
+                store.setPrefs(store.prefs.copyWith(interests: next));
+              });
+            }).toList()),
+            const SizedBox(height: AvSpace.s20),
+            Text('${store.deck.length} شخص مطابق الآن',
+                style: AvText.caption.copyWith(color: c.success)),
+            const SizedBox(height: AvSpace.s12),
+            Row(children: [
+              Expanded(child: AvButton(label: 'إعادة ضبط', filled: false,
+                  onTap: () => store.setPrefs(const DatePrefs()))),
+              const SizedBox(width: AvSpace.s12),
+              Expanded(child: AvButton(label: 'تم', onTap: () => Navigator.pop(context))),
+            ]),
           ]),
-        ]),
-      ),
+        );
+      },
     );
   }
 
@@ -96,6 +107,19 @@ class DateUpgradeSheet extends StatelessWidget {
       animation: store,
       builder: (_, __) => AvScrollbar(
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
+          Container(
+            padding: const EdgeInsets.all(AvSpace.s12),
+            margin: const EdgeInsets.only(bottom: AvSpace.s12),
+            decoration: BoxDecoration(
+              color: c.warning.withOpacity(0.10),
+              borderRadius: AvRadius.r(AvRadius.shop),
+              border: Border.all(color: c.warning.withOpacity(0.35)),
+            ),
+            child: Text(
+              'الاشتراكات معروضة للمعاينة فقط. بوابة الدفع غير موصولة، ولن يتم خصم مبلغ أو تفعيل خطة مدفوعة من هذه الشاشة.',
+              style: AvText.bodyMedium.copyWith(color: c.textPrimary),
+            ),
+          ),
           ...[DateTier.plus, DateTier.gold, DateTier.platinum].map((t) {
             final active = store.tier == t;
             return Container(
@@ -121,15 +145,15 @@ class DateUpgradeSheet extends StatelessWidget {
                         style: AvText.bodyMedium.copyWith(color: c.textSecondary))),
                   ]))),
                 const SizedBox(height: AvSpace.s12),
-                AvButton(label: active ? 'مفعّل ✓' : 'تفعيل ${t.label}', small: true,
-                    filled: !active,
-                    onTap: () => store.buyTier(active ? DateTier.free : t)),
+                AvButton(label: active ? 'المستوى الحالي' : 'الدفع غير متاح حالياً',
+                    icon: active ? Icons.verified_outlined : Icons.lock_outline,
+                    small: true, filled: !active, onTap: null),
               ]),
             );
           }),
           if (store.tier != DateTier.free)
-            AvButton(label: 'إلغاء الاشتراك', filled: false, destructive: true,
-                onTap: () => store.buyTier(DateTier.free)),
+            AvButton(label: 'إدارة الاشتراك غير متاحة', filled: false,
+                icon: Icons.lock_outline, onTap: null),
         ]),
       ),
     );
@@ -148,10 +172,12 @@ class DateGiftSheet extends StatelessWidget {
       animation: store,
       builder: (_, __) => AvScrollbar(
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-          if (onSend == null)
-            Padding(padding: const EdgeInsets.only(bottom: AvSpace.s12),
-              child: Text('اشحن رصيدك هنا — لإرسال هدية افتح محادثة أو مكالمة لايف.',
-                  style: AvText.bodyMedium.copyWith(color: c.textSecondary))),
+          Padding(padding: const EdgeInsets.only(bottom: AvSpace.s12),
+            child: Text(
+              onSend == null
+                  ? 'هذه معاينة للهدايا. يمكنك إرسالها من محادثة باستخدام رصيد المعاينة المحلي؛ شحن رصيد جديد غير متاح.'
+                  : 'الإهداء هنا محاكاة محلية تخصم من رصيد المعاينة فقط، ولا تصل إلى مستخدم حقيقي.',
+              style: AvText.bodyMedium.copyWith(color: c.textSecondary))),
           GridView.count(crossAxisCount: 3, shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: AvSpace.s12, crossAxisSpacing: AvSpace.s12,
@@ -178,13 +204,13 @@ class DateGiftSheet extends StatelessWidget {
               );
             }).toList()),
           const SizedBox(height: AvSpace.s20),
-          Text('شحن العملات (محاكاة شراء)',
+          Text('شحن العملات غير متاح حالياً — لا توجد بوابة دفع متصلة.',
               style: AvText.caption.copyWith(color: c.textSecondary)),
           const SizedBox(height: AvSpace.s8),
           Row(children: coinPacks.map((p) => Expanded(child: Padding(
             padding: const EdgeInsets.only(right: 8),
-            child: GestureDetector(
-              onTap: () => store.topUp(p),
+            child: Opacity(
+              opacity: AvColors.disabledContent,
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(color: c.surfaceVariant,
@@ -227,22 +253,27 @@ class DateVerifySheet extends StatelessWidget {
               VerifyState.approved => 'حسابك موثّق ✅',
               VerifyState.pending => 'جارٍ مراجعة صورتك…',
               VerifyState.rejected => 'تم الرفض — أعد المحاولة',
-              VerifyState.none => 'قلّد الوضعية والتقط صورة',
+              VerifyState.none => 'خدمة التوثيق غير متصلة حالياً',
             }, textAlign: TextAlign.center,
                 style: AvText.titleMedium.copyWith(color: c.textPrimary)),
             const SizedBox(height: AvSpace.s8),
-            Text('التوثيق يزيد فرص التطابق ويظهر شارة على بروفايلك في كل مكان.',
-                textAlign: TextAlign.center,
-                style: AvText.bodyMedium.copyWith(color: c.textSecondary)),
+            Text(
+              st == VerifyState.none || st == VerifyState.rejected
+                  ? 'لم يتم إرسال صورة أو منح شارة توثيق. يجب ربط خدمة تحقق فعلية ومراجعة الطلب قبل اعتماد الحساب.'
+                  : 'حالة التوثيق تظهر على ملفك الشخصي بعد اعتمادها.',
+              textAlign: TextAlign.center,
+              style: AvText.bodyMedium.copyWith(color: c.textSecondary)),
             const SizedBox(height: AvSpace.s24),
             if (st == VerifyState.pending)
               const AvSkeleton(height: 52, radius: 26)
             else
               AvButton(
-                label: st == VerifyState.approved ? 'تم' : 'التقط صورة الآن',
-                icon: Icons.photo_camera_outlined,
+                label: st == VerifyState.approved
+                    ? 'تم' : 'التوثيق غير متاح حالياً',
+                icon: st == VerifyState.approved
+                    ? Icons.verified_outlined : Icons.lock_outline,
                 onTap: st == VerifyState.approved
-                    ? () => Navigator.pop(context) : store.startVerify),
+                    ? () => Navigator.pop(context) : null),
           ]),
         );
       },
@@ -328,6 +359,9 @@ class _DateSafetySheetState extends State<DateSafetySheet> {
           if (widget.targetId != null) ...[
             Text('بلاغ عن هذا الحساب',
                 style: AvText.titleMedium.copyWith(color: c.textPrimary)),
+            const SizedBox(height: AvSpace.s8),
+            Text('سيُسجّل البلاغ في ذاكرة الجلسة الحالية ويُحظر الحساب محلياً؛ الإرسال إلى فريق المراجعة غير متاح بعد.',
+                style: AvText.caption.copyWith(color: c.textSecondary)),
             ...dateReportReasons.map((r) => RadioListTile<String>(
               value: r, groupValue: _reason, activeColor: c.primary,
               contentPadding: EdgeInsets.zero,
@@ -337,7 +371,21 @@ class _DateSafetySheetState extends State<DateSafetySheet> {
                 onTap: () { s.report(widget.targetId!, _reason); Navigator.pop(context); }),
             const SizedBox(height: AvSpace.s24),
           ],
-          Text('جهات اتصال الطوارئ', style: AvText.titleMedium.copyWith(color: c.textPrimary)),
+          Container(
+            padding: const EdgeInsets.all(AvSpace.s12),
+            decoration: BoxDecoration(
+              color: c.warning.withOpacity(0.10),
+              borderRadius: AvRadius.r(AvRadius.shop),
+              border: Border.all(color: c.warning.withOpacity(0.35)),
+            ),
+            child: Text(
+              'تنبيه أمان: هذه النسخة لا تتصل بخدمات الطوارئ ولا تشارك موقعك ولا ترسل البلاغات إلى فريق مراجعة. لا تعتمد عليها لطلب المساعدة العاجلة.',
+              style: AvText.bodyMedium.copyWith(color: c.textPrimary),
+            ),
+          ),
+          const SizedBox(height: AvSpace.s16),
+          Text('جهات الاتصال (تُحفظ خلال الجلسة الحالية فقط)',
+              style: AvText.titleMedium.copyWith(color: c.textPrimary)),
           const SizedBox(height: AvSpace.s8),
           ...s.contacts.asMap().entries.map((e) => AvRow(
             icon: e.value.emergency ? Icons.emergency : Icons.person_outline,
@@ -352,18 +400,27 @@ class _DateSafetySheetState extends State<DateSafetySheet> {
           ]),
           const SizedBox(height: AvSpace.s8),
           AvButton(label: 'إضافة جهة', icon: Icons.add, small: true, filled: false,
-              onTap: () { s.addContact(_name.text, _phone.text); _name.clear(); _phone.clear(); }),
+              onTap: () {
+                if (s.addContact(_name.text, _phone.text)) {
+                  _name.clear();
+                  _phone.clear();
+                }
+              }),
           const SizedBox(height: AvSpace.s20),
-          SwitchListTile(value: s.locationSharing, activeColor: c.primary,
+          SwitchListTile(value: false, activeColor: c.primary,
             contentPadding: EdgeInsets.zero,
             title: Text('مشاركة موقعي مع جهات الطوارئ',
                 style: AvText.bodyLarge.copyWith(color: c.textPrimary)),
-            onChanged: (v) => s.setSafety(location: v)),
-          SwitchListTile(value: s.panicButton, activeColor: c.primary,
+            subtitle: Text('غير متاحة حتى ربط خدمة الموقع والطوارئ',
+                style: AvText.caption.copyWith(color: c.textSecondary)),
+            onChanged: null),
+          SwitchListTile(value: false, activeColor: c.primary,
             contentPadding: EdgeInsets.zero,
             title: Text('زر الطوارئ السريع',
                 style: AvText.bodyLarge.copyWith(color: c.textPrimary)),
-            onChanged: (v) => s.setSafety(panic: v)),
+            subtitle: Text('غير مفعّل — لا ينفذ اتصالاً أو طلب مساعدة',
+                style: AvText.caption.copyWith(color: c.textSecondary)),
+            onChanged: null),
         ]),
       ),
     );

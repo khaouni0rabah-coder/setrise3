@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class TicketPurchaseScreen extends StatelessWidget {
@@ -32,7 +33,7 @@ class TicketPurchaseScreen extends StatelessWidget {
               ),
               const Spacer(),
               GestureDetector(
-                onTap: () {},
+                onTap: () => FeatureNotice.unavailable(context, 'ticket purchase screen'),
                 child: Container(
                   width: double.infinity, height: 52,
                   decoration: BoxDecoration(color: LiveColors.accent, borderRadius: BorderRadius.circular(14)),

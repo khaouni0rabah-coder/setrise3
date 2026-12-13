@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../models/battle_model.dart';
 import '../data/mock_battles.dart';
@@ -45,7 +46,7 @@ class _LiveBattleScreenState extends State<LiveBattleScreen> {
                           const SizedBox(height: 10),
                           if (battle.isActive)
                             GestureDetector(
-                              onTap: () {},
+                              onTap: () => FeatureNotice.unavailable(context, 'live battle screen'),
                               child: Container(
                                 width: double.infinity, padding: const EdgeInsets.symmetric(vertical: 10),
                                 decoration: BoxDecoration(color: LiveColors.accent, borderRadius: BorderRadius.circular(12)),

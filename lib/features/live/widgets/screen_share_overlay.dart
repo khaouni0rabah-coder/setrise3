@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class ScreenShareOverlay extends StatelessWidget {
@@ -15,7 +16,7 @@ class ScreenShareOverlay extends StatelessWidget {
           const Text('مشاركة الشاشة نشطة', style: TextStyle(color: LiveColors.text, fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           GestureDetector(
-            onTap: () {},
+            onTap: () => FeatureNotice.unavailable(context, 'screen share overlay'),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               decoration: BoxDecoration(color: LiveColors.accent, borderRadius: BorderRadius.circular(14)),

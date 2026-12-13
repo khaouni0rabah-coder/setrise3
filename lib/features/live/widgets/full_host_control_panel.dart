@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import 'host_control_panel.dart';
 import 'beauty_filter_slider.dart';
@@ -34,15 +35,15 @@ class _FullHostControlPanelState extends State<FullHostControlPanel> {
         if (_tabIndex == 0)
           HostControlPanel(
               onEnd: widget.onEnd,
-              onSettings: () {},
-              onInvite: () {},
-              onFlipCamera: () {},
-              onToggleFlash: () {},
+              onSettings: () => FeatureNotice.unavailable(context, 'إعدادات البث'),
+              onInvite: () => FeatureNotice.unavailable(context, 'دعوة ضيف للبث'),
+              onFlipCamera: () => FeatureNotice.unavailable(context, 'قلب الكاميرا؛ لا يوجد مصدر كاميرا متصل'),
+              onToggleFlash: () => FeatureNotice.unavailable(context, 'الفلاش؛ لا يوجد مصدر كاميرا متصل'),
               onToggleBeauty: () => setState(() => _tabIndex = 1),
               onMusic: () => setState(() => _tabIndex = 3)),
         if (_tabIndex == 1) const BeautyFilterSlider(),
-        if (_tabIndex == 2) ArFilterSelector(onSelected: (_) {}),
-        if (_tabIndex == 3) SoundEffectsLibrary(onPlay: (_) {}),
+        if (_tabIndex == 2) ArFilterSelector(onSelected: (_) => FeatureNotice.unavailable(context, 'تطبيق فلاتر AR على بث حقيقي')),
+        if (_tabIndex == 3) SoundEffectsLibrary(onPlay: (_) => FeatureNotice.unavailable(context, 'تشغيل مؤثرات صوتية في البث')), 
       ]),
     );
   }

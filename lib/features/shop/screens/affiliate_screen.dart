@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class AffiliateScreen extends StatelessWidget {
@@ -27,7 +28,7 @@ class AffiliateScreen extends StatelessWidget {
                   Text('https://setrise.shop/ref/yourID', style: TextStyle(color: context.shopColors.brandViolet, fontSize: 14)),
                   const SizedBox(height: 10),
                   GestureDetector(
-                    onTap: () {},
+                    onTap: () => FeatureNotice.unavailable(context, 'affiliate screen'),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                       decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(12)),

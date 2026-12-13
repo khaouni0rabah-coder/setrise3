@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class DateVerificationScreen extends StatelessWidget {
@@ -21,10 +22,10 @@ class DateVerificationScreen extends StatelessWidget {
                     const SizedBox(height: 20),
                     const Text('التحقق من الصور', style: TextStyle(color: DateColors.text, fontSize: 22, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 8),
-                    const Text('خذ صورة سيلفي لتأكيد هويتك وزيادة فرص التطابق.', textAlign: TextAlign.center, style: TextStyle(color: DateColors.text2)),
+                    const Text('هذه شاشة معاينة فقط. التحقق من الهوية يحتاج مزود تحقق آمن وغير متصل حالياً.', textAlign: TextAlign.center, style: TextStyle(color: DateColors.text2)),
                     const SizedBox(height: 24),
                     GestureDetector(
-                      onTap: () {},
+                      onTap: () => FeatureNotice.unavailable(context, 'التحقق من الهوية بالكاميرا'),
                       child: Container(width: 200, height: 52, decoration: BoxDecoration(color: DateColors.accent, borderRadius: BorderRadius.circular(16)), child: const Center(child: Text('التقط صورة', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)))),
                     ),
                   ]),

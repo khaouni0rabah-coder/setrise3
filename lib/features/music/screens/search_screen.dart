@@ -41,6 +41,16 @@ class _SearchScreenState extends State<SearchScreen> {
                 ],
               ),
             ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  'نتائج من كتالوج تجريبي؛ البحث عن مكتبة موسيقية مباشرة غير متصل بعد.',
+                  style: TextStyle(color: MusicColors.text2, fontSize: 11),
+                ),
+              ),
+            ),
             Expanded(
               child: AnimatedBuilder(
                 animation: _searchCtrl,

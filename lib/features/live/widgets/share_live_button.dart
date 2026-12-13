@@ -11,7 +11,7 @@ class ShareLiveButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => ShareSheet.show(context, data: ShareData(id: room.id, title: room.title, subtitle: room.hostName, accentColor: LiveColors.accent, link: 'https://setrise.app/live/${room.id}')),
+      onTap: () => ShareSheet.show(context, data: ShareData(id: room.id, title: room.title, subtitle: room.hostName, accentColor: LiveColors.accent, )),
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(color: LiveColors.surface.withOpacity(0.8), shape: BoxShape.circle),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../models/giveaway_model.dart';
 import '../data/mock_giveaways.dart';
@@ -29,7 +30,7 @@ class GiveawayScreen extends StatelessWidget {
                       Text('المشاركون: ${gw.participants.length}', style: const TextStyle(color: LiveColors.text2)),
                       const SizedBox(height: 12),
                       GestureDetector(
-                        onTap: () {},
+                        onTap: () => FeatureNotice.unavailable(context, 'giveaway screen'),
                         child: Container(
                           width: double.infinity, padding: const EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(color: LiveColors.gold, borderRadius: BorderRadius.circular(14)),

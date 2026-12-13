@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class BoostProductScreen extends StatelessWidget {
@@ -45,7 +46,7 @@ class BoostProductScreen extends StatelessWidget {
       Text('\$$price', style: TextStyle(color: context.shopColors.brandViolet, fontWeight: FontWeight.w800)),
       const SizedBox(width: 10),
       GestureDetector(
-        onTap: () {},
+        onTap: () => FeatureNotice.unavailable(context, 'boost product screen'),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(12)),

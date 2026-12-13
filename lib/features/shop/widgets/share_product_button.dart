@@ -25,7 +25,7 @@ class ShareProductButton extends StatelessWidget {
           title: productName,
           subtitle: description,
           accentColor: context.shopColors.brandViolet,
-          link: 'https://setrise.app/shop/$productId',
+          // No public product permalink has been deployed yet.
         ),
       ),
       child: Icon(Icons.share, color: context.shopColors.brandViolet),

@@ -19,13 +19,18 @@ Future<void> main() async {
     SystemUiMode.edgeToEdge,
     overlays: SystemUiOverlay.values,
   );
+  final platformBrightness =
+      WidgetsBinding.instance.platformDispatcher.platformBrightness;
+  final isDark = platformBrightness == Brightness.dark;
+  final systemColors = AuroraColors.of(platformBrightness);
   SystemChrome.setSystemUIOverlayStyle(
     SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      // Aurora background #0B0F14 (was Colors.black).
-      systemNavigationBarColor: AuroraColors.dark.background,
-      systemNavigationBarIconBrightness: Brightness.light,
+      statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+      statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+      systemNavigationBarColor: systemColors.background,
+      systemNavigationBarIconBrightness:
+          isDark ? Brightness.light : Brightness.dark,
     ),
   );
 

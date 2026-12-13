@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../models/order_model.dart';
 
@@ -22,7 +23,7 @@ class OrderCard extends StatelessWidget {
           ),
           if (order.trackingNumber != null)
             GestureDetector(
-              onTap: () {},
+              onTap: () => FeatureNotice.unavailable(context, 'order card'),
               child: Icon(Icons.local_shipping, color: context.shopColors.brandViolet),
             ),
         ],

@@ -19,6 +19,7 @@ class InboxController extends ChangeNotifier {
   List<Conversation> _conversations = [];
   bool _isLoading = false;
   String? _error;
+  bool get isPreviewData => true;
 
   List<Conversation> get conversations => List.unmodifiable(_conversations);
   bool get isLoading => _isLoading;
@@ -43,8 +44,7 @@ class InboxController extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      // محاكاة API call
-      await Future.delayed(const Duration(seconds: 1));
+      // Local fixture data only; no remote sync is performed here.
       _conversations = mockConversations();
     } catch (e) {
       _error = 'فشل تحميل المحادثات.';

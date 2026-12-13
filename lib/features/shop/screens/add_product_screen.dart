@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class AddProductScreen extends StatelessWidget {
@@ -20,7 +21,7 @@ class AddProductScreen extends StatelessWidget {
               _buildField(context, 'السعر', keyboardType: TextInputType.number),
               const SizedBox(height: 20),
               GestureDetector(
-                onTap: () {},
+                onTap: () => FeatureNotice.unavailable(context, 'add product screen'),
                 child: Container(
                   width: double.infinity, height: 52,
                   decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../theme/colors.dart';
 import '../../models/bot_model.dart';
 import '../../services/bot_service.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 
 class BotChatScreen extends StatefulWidget {
   final BotModel bot;
@@ -16,11 +17,12 @@ class _BotChatScreenState extends State<BotChatScreen> {
   final _ctrl = TextEditingController();
   final List<Map<String, String>> _msgs = [];
 
-  void _send(String text) async {
-    setState(() => _msgs.add({'sender': 'me', 'text': text}));
-    _ctrl.clear();
-    final reply = await _botService.getReply(text);
-    setState(() => _msgs.add({'sender': 'bot', 'text': reply}));
+  void _send(String text) {
+    if (!_botService.isConfigured) {
+      FeatureNotice.unavailable(context, 'محادثة البوت؛ يلزم ربط مزود ذكاء اصطناعي');
+      return;
+    }
+    // A real configured provider can be wired here without changing the UI.
   }
 
   @override
@@ -31,6 +33,21 @@ class _BotChatScreenState extends State<BotChatScreen> {
         child: Column(
           children: [
             _TopBar(context, widget.bot.name),
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 8),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: ChatColors.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: ChatColors.border),
+              ),
+              child: const Text(
+                'معاينة فقط — ردود البوت غير متصلة بخدمة ذكاء اصطناعي.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: ChatColors.text2, fontSize: 12),
+              ),
+            ),
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.all(12),

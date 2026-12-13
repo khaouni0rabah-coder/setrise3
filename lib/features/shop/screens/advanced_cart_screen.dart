@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../data/mock_coupons.dart';
 import '../widgets/cart_item.dart';
@@ -47,7 +48,7 @@ class _AdvancedCartScreenState extends State<AdvancedCartScreen> {
                   const SizedBox(height: 20),
                   // مشاركة السلة
                   GestureDetector(
-                    onTap: () {},
+                    onTap: () => FeatureNotice.unavailable(context, 'advanced cart screen'),
                     child: Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(color: context.shopColors.surface, borderRadius: BorderRadius.circular(14)),
@@ -70,7 +71,7 @@ class _AdvancedCartScreenState extends State<AdvancedCartScreen> {
                 Text('\$${_appliedCoupon != null ? 1200 * (1 - (_appliedCoupon == 'BIG50' ? 0.5 : _appliedCoupon == 'SALE20' ? 0.2 : 0.1)) : 1200}', style: TextStyle(color: context.shopColors.brandViolet, fontSize: 22, fontWeight: FontWeight.w900)),
                 const SizedBox(width: 12),
                 GestureDetector(
-                  onTap: () {},
+                  onTap: () => FeatureNotice.unavailable(context, 'advanced cart screen'),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                     decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)),

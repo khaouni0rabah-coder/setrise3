@@ -192,7 +192,7 @@ class _PostCardState extends State<PostCard>
         title: widget.post.username,
         subtitle: widget.post.title,
         accentColor: _accent,
-        link: 'https://setrise.app/post/${widget.post.id}',
+        // No public post permalink has been deployed yet.
       ),
     );
   }

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
-import '../data/mock_playlists.dart';
 import '../data/mock_albums.dart';
 import '../data/mock_artists.dart';
-import '../data/mock_tracks.dart';
+import '../models/track_model.dart';
 import '../widgets/playlist_card.dart';
 import '../widgets/album_card.dart';
 import '../widgets/artist_card.dart';
@@ -19,8 +18,30 @@ import 'downloads_screen.dart';
 import 'followed_artists_screen.dart';
 import '../controllers/library_controller.dart';
 
-class LibraryScreen extends StatelessWidget {
+class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
+
+  @override
+  State<LibraryScreen> createState() => _LibraryScreenState();
+}
+
+class _LibraryScreenState extends State<LibraryScreen> {
+  final LibraryController _library = LibraryController();
+
+
+  Future<void> _openTrack(TrackModel track) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => NowPlayingScreen(track: track)),
+    );
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _library.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,10 +66,14 @@ class LibraryScreen extends StatelessWidget {
                           fontWeight: FontWeight.w900)),
                   const Spacer(),
                   GestureDetector(
-                      onTap: () => Navigator.push(
+                      onTap: () async {
+                        final created = await Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (_) => const CreatePlaylistScreen())),
+                              builder: (_) => const CreatePlaylistScreen()),
+                        );
+                        if (created != null && mounted) setState(() {});
+                      },
                       child: const Icon(Icons.add,
                           color: MusicColors.accent, size: 28)),
                 ],
@@ -100,7 +125,14 @@ class LibraryScreen extends StatelessWidget {
                             builder: (_) => const FollowedArtistsScreen()))),
               ]),
             ),
-            const SizedBox(height: 16),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                'قوائم التشغيل والإعجابات وسجل الاستماع محلية لهذه الجلسة فقط؛ المزامنة والحفظ بعد إغلاق التطبيق غير متاحين بعد.',
+                style: TextStyle(color: MusicColors.text2, fontSize: 11, height: 1.4),
+              ),
+            ),
+            const SizedBox(height: 8),
             Expanded(
               child: DefaultTabController(
                 length: 4,
@@ -120,20 +152,28 @@ class LibraryScreen extends StatelessWidget {
                       child: TabBarView(
                         children: [
                           ListView(
-                              padding: const EdgeInsets.all(16),
-                              children: mockTracks
-                                  .take(5)
-                                  .map((t) => TrackTile(
-                                      track: t,
-                                      onTap: () => Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                              builder: (_) =>
-                                                  NowPlayingScreen(track: t)))))
-                                  .toList()),
+                            padding: const EdgeInsets.all(16),
+                            children: _library.recentlyPlayed.isEmpty
+                                ? const [
+                                    Padding(
+                                      padding: EdgeInsets.all(28),
+                                      child: Text(
+                                        'ستظهر هنا المسارات التي شغّلتها فعلياً خلال الجلسة الحالية.',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(color: MusicColors.text2),
+                                      ),
+                                    ),
+                                  ]
+                                : _library.recentlyPlayed
+                                    .map((track) => TrackTile(
+                                          track: track,
+                                          onTap: () => _openTrack(track),
+                                        ))
+                                    .toList(),
+                          ),
                           ListView(
                             padding: const EdgeInsets.all(16),
-                            children: mockPlaylists
+                            children: _library.playlists
                                 .map((pl) => ListTile(
                                       leading: Text(pl.coverEmoji,
                                           style: const TextStyle(fontSize: 28)),

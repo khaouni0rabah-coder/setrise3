@@ -18,12 +18,18 @@ class SellerDashboardScreen extends StatelessWidget {
           child: Column(
             children: [
               _buildTopBar(context),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
+              Text(
+                'بيانات تجريبية للعرض فقط؛ لا توجد طلبات أو إيرادات فعلية متصلة.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: context.shopColors.textSecondary, fontSize: 11),
+              ),
+              const SizedBox(height: 16),
               Row(
                 children: [
                   _buildStat(context, 'الطلبات', '${orders.length}'),
                   const SizedBox(width: 16),
-                  _buildStat(context, 'الإيرادات', '\$1550'),
+                  _buildStat(context, 'الإيرادات', '—'),
                 ],
               ),
               const SizedBox(height: 20),

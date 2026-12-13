@@ -50,6 +50,20 @@ class _AuctionListScreenState extends State<AuctionListScreen> {
         child: Column(
           children: [
             _buildTopBar(context),
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: context.shopColors.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: context.shopColors.warning.withOpacity(0.4)),
+              ),
+              child: Text(
+                'بيانات المزادات تجريبية؛ لا توجد مزايدة أو مزامنة حقيقية حالياً.',
+                style: TextStyle(color: context.shopColors.textSecondary, height: 1.35),
+              ),
+            ),
             if (_ctrl.isLoading)
               Expanded(
                 child: Center(

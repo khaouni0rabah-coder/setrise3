@@ -16,6 +16,8 @@ android/local.properties
 android/.gradle/
 android/captures/
 android/key.properties
+android/*.jks
+android/*.keystore
 android/app/debug/
 android/app/profile/
 android/app/release/

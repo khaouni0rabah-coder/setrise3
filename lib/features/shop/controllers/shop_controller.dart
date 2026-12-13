@@ -18,6 +18,7 @@ class ShopController extends ChangeNotifier {
 
   List<ProductModel> get products => List.unmodifiable(_products);
   bool get isLoading => _isLoading;
+  bool get isPreviewData => _service.isPreviewData;
   String? get error => _error;
 
   Future<void> loadProducts() async {

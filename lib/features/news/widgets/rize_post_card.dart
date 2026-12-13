@@ -42,7 +42,7 @@ class RizePostCard extends StatelessWidget {
         title: post.userName,
         subtitle: post.text,
         accentColor: colors.accent,
-        link: 'https://setrise.app/rize/${post.id}',
+        // No public Rize permalink has been deployed yet.
       ),
     );
   }

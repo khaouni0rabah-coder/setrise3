@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import 'installment_payment_screen.dart';
 
@@ -28,7 +29,7 @@ class CartWithInstallments extends StatelessWidget {
                   const SizedBox(height: 12),
                   Row(children: [
                     GestureDetector(
-                      onTap: () {},
+                      onTap: () => FeatureNotice.unavailable(context, 'cart with installments'),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                         decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)),

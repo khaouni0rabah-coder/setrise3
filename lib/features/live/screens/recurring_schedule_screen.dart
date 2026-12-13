@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class RecurringScheduleScreen extends StatefulWidget {
@@ -34,7 +35,7 @@ class _RecurringScheduleScreenState extends State<RecurringScheduleScreen> {
               ),
               const SizedBox(height: 20),
               GestureDetector(
-                onTap: () {},
+                onTap: () => FeatureNotice.unavailable(context, 'recurring schedule screen'),
                 child: Container(
                   width: double.infinity, height: 52,
                   decoration: BoxDecoration(color: LiveColors.accent, borderRadius: BorderRadius.circular(14)),

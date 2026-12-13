@@ -1,6 +1,11 @@
+/// Speech recognition is unavailable until a device speech engine or remote
+/// transcription provider is integrated.
 class VoiceToTextService {
+  bool get isConfigured => false;
+
   Future<String> transcribe() async {
-    await Future.delayed(const Duration(seconds: 2));
-    return 'هذا نص محاكى من الصوت.';
+    throw UnsupportedError(
+      'تحويل الصوت إلى نص غير متاح حالياً؛ لم يتم إنشاء نص تجريبي.',
+    );
   }
 }

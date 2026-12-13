@@ -13,6 +13,12 @@ class _SearchRizeScreenState extends State<SearchRizeScreen> {
   final _searchCtrl = TextEditingController();
 
   @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: NewsColors.background,
@@ -32,6 +38,7 @@ class _SearchRizeScreenState extends State<SearchRizeScreen> {
                     child: TextField(
                       controller: _searchCtrl,
                       autofocus: true,
+                      onChanged: (_) => setState(() {}),
                       style: const TextStyle(color: NewsColors.textPrimary),
                       decoration: InputDecoration(
                         hintText: 'Search Rize...',
@@ -56,11 +63,15 @@ class _SearchRizeScreenState extends State<SearchRizeScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  ...trendingTopics.map((topic) => ListTile(
+                  ...trendingTopics.where((topic) => topic.title.toLowerCase().contains(_searchCtrl.text.trim().toLowerCase())).map((topic) => ListTile(
                         leading: const Icon(Icons.trending_up, color: NewsColors.accent),
                         title: Text(topic.title, style: const TextStyle(color: NewsColors.textPrimary)),
                         subtitle: Text('${topic.postsCount} posts', style: const TextStyle(color: NewsColors.textSecondary)),
-                        onTap: () {},
+                        onTap: () {
+                          _searchCtrl.text = topic.title;
+                          _searchCtrl.selection = TextSelection.collapsed(offset: _searchCtrl.text.length);
+                          setState(() {});
+                        },
                       )),
                 ],
               ),

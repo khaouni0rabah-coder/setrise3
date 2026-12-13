@@ -1,20 +1,29 @@
 import '../models/draft_model.dart';
 
+/// Scheduled publishing is not configured yet.
+/// This service deliberately refuses to report a schedule that cannot be
+/// persisted, triggered in the background, and published by a connected API.
 class ScheduleService {
-  final List<Map<String, dynamic>> _scheduledPosts = [];
+  bool get isConfigured => false;
 
   Future<void> schedulePost(DraftModel draft, DateTime scheduledTime) async {
-    _scheduledPosts.add({
-      'draft': draft,
-      'scheduledTime': scheduledTime,
-    });
-    // TODO: connect to local DB or backend API
+    if (draft.id.trim().isEmpty) {
+      throw ArgumentError('معرّف المسودة مطلوب.');
+    }
+    if (!scheduledTime.isAfter(DateTime.now())) {
+      throw ArgumentError.value(scheduledTime, 'scheduledTime', 'موعد النشر يجب أن يكون مستقبلياً.');
+    }
+    throw UnsupportedError(
+      'جدولة النشر غير متصلة بخدمة خلفية أو مجدول محلي. لم يتم إنشاء موعد نشر.',
+    );
   }
 
-  List<Map<String, dynamic>> get pendingScheduledPosts =>
-      _scheduledPosts.where((s) => (s['scheduledTime'] as DateTime).isAfter(DateTime.now())).toList();
+  List<Map<String, dynamic>> get pendingScheduledPosts => const [];
 
   Future<void> cancelScheduled(String draftId) async {
-    _scheduledPosts.removeWhere((s) => (s['draft'] as DraftModel).id == draftId);
+    if (draftId.trim().isEmpty) {
+      throw ArgumentError.value(draftId, 'draftId', 'معرّف المسودة مطلوب.');
+    }
+    throw UnsupportedError('لا توجد خدمة جدولة متصلة لإلغاء الموعد.');
   }
 }

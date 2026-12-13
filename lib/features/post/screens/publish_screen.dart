@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../models/draft_model.dart';
 import '../data/filters_data.dart';
+import '../services/draft_service.dart';
+import '../../../core/widgets/feature_notice.dart';
 
 class PublishScreen extends StatefulWidget {
   final String mediaPath;
@@ -43,52 +45,63 @@ class _PublishScreenState extends State<PublishScreen> {
     super.dispose();
   }
 
-  void _publish() async {
-    // Simulate publishing
-    HapticFeedback.heavyImpact();
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const Center(child: CircularProgressIndicator(color: PostColors.accent)),
-    );
-    await Future.delayed(const Duration(seconds: 2));
-    if (!mounted) return;
-    Navigator.pop(context); // close progress
-    Navigator.popUntil(context, (route) => route.isFirst); // go back to feed
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Post published!'), backgroundColor: PostColors.accent),
-    );
+  void _publish() {
+    HapticFeedback.selectionClick();
+    FeatureNotice.unavailable(context, 'نشر المنشور ورفع الوسائط');
   }
 
-  void _schedulePost() {
-    showDatePicker(
+  Future<void> _schedulePost() async {
+    final date = await showDatePicker(
       context: context,
       initialDate: DateTime.now().add(const Duration(hours: 1)),
       firstDate: DateTime.now(),
       lastDate: DateTime.now().add(const Duration(days: 30)),
-    ).then((date) {
-      if (date != null) {
-        showTimePicker(context: context, initialTime: TimeOfDay.now()).then((time) {
-          if (time != null) {
-            setState(() {
-              _scheduledTime = DateTime(date.year, date.month, date.day, time.hour, time.minute);
-            });
-          }
-        });
-      }
+    );
+    if (!mounted || date == null) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+    if (!mounted || time == null) return;
+    setState(() {
+      _scheduledTime = DateTime(date.year, date.month, date.day, time.hour, time.minute);
     });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('تم اختيار موعد مقترح فقط؛ لم تتم جدولة النشر فعلياً.')),
+    );
   }
 
-  void _saveDraft() {
+  Future<void> _saveDraft() async {
     final draft = DraftModel(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
       mediaPath: widget.mediaPath,
-      caption: _captionCtrl.text,
+      caption: _captionCtrl.text.trim(),
       hashtags: _hashtags,
+      musicTrackId: _selectedMusicTrack,
+      productId: _taggedProduct,
+      location: _selectedLocation,
       savedAt: DateTime.now(),
+      filterSettings: <String, dynamic>{
+        'filter': availableFilters[_selectedFilterIndex].name,
+        'intensity': _filterIntensity,
+        'scheduledTimePreview': _scheduledTime?.toIso8601String(),
+        'privacy': _privacy,
+        'shareToRize': _shareToRize,
+      },
     );
-    // TODO: store in local DB via draft_service
-    Navigator.pop(context);
+    try {
+      await DraftService.instance.saveDraft(draft);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم حفظ المسودة محلياً على هذا الجهاز.')),
+      );
+      Navigator.pop(context);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذّر حفظ المسودة: $error')),
+      );
+    }
   }
 
   @override
@@ -212,7 +225,7 @@ class _PublishScreenState extends State<PublishScreen> {
                       Text(
                         _scheduledTime == null
                             ? 'Schedule for later'
-                            : 'Scheduled: ${_scheduledTime!.toLocal().toString().substring(0, 16)}',
+                            : 'موعد مقترح (غير مجدول): ${_scheduledTime!.toLocal().toString().substring(0, 16)}',
                         style: TextStyle(color: _scheduledTime == null ? PostColors.textSecondary : PostColors.accent),
                       ),
                     ],

@@ -32,7 +32,18 @@ class DataStorageScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   _Section(title: 'التخزين', children: [
                     ListTile(title: const Text('إجمالي المساحة', style: TextStyle(color: ChatColors.text)), trailing: const Text('24.5 ميغابايت', style: TextStyle(color: ChatColors.text2))),
-                    ListTile(title: const Text('مسح ذاكرة التخزين المؤقت', style: TextStyle(color: ChatColors.text)), trailing: const Icon(Icons.cleaning_services, color: ChatColors.accent), onTap: () {}),
+                    ListTile(
+                      title: const Text('مسح ذاكرة الصور المؤقتة', style: TextStyle(color: ChatColors.text)),
+                      subtitle: const Text('يمسح صور الذاكرة داخل التطبيق فقط'),
+                      trailing: const Icon(Icons.cleaning_services, color: ChatColors.accent),
+                      onTap: () {
+                        PaintingBinding.instance.imageCache.clear();
+                        PaintingBinding.instance.imageCache.clearLiveImages();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('تم مسح ذاكرة الصور المؤقتة.')),
+                        );
+                      },
+                    ),
                   ]),
                 ],
               ),

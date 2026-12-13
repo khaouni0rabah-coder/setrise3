@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class MapLiveTourWidget extends StatelessWidget {
@@ -15,7 +16,7 @@ class MapLiveTourWidget extends StatelessWidget {
         const Text('جولة حية على الخريطة', style: TextStyle(color: LiveColors.text)),
         const Spacer(),
         GestureDetector(
-          onTap: () {},
+          onTap: () => FeatureNotice.unavailable(context, 'map live tour widget'),
           child: const Icon(Icons.play_arrow, color: LiveColors.accent),
         ),
       ]),

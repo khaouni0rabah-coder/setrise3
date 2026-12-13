@@ -26,19 +26,6 @@ class CreatorStudioApp extends ConsumerWidget {
       theme: AuroraTheme.light(),
       darkTheme: AuroraTheme.dark(),
       routerConfig: router,
-      builder: (context, child) {
-        // NOTE: لا نضبط padding هنا. تركه يُحسب تلقائياً يسمح
-        // لـ SafeArea في كل شاشة (MainScreen / SetScreen / PostCard)
-        // بالعمل بشكل صحيح، فيحترم شريط الحالة وأزرار التنقل.
-        return MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            // نثبّت حجم الخط لتجنب كسر التصميم عند تغيير
-            // إعدادات النظام (Accessibility > Font Size).
-            textScaler: TextScaler.noScaling,
-          ),
-          child: child ?? const SizedBox.shrink(),
-        );
-      },
     );
   }
 }

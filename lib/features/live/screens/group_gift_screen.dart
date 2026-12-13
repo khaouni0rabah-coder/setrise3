@@ -14,6 +14,14 @@ class GroupGiftScreen extends StatelessWidget {
         child: Column(
           children: [
             _buildTopBar(context),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                'معاينة فقط؛ المساهمات الجماعية غير متصلة ولا يتم تسجيل مساهمات أو خصم عملات.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: LiveColors.text2, fontSize: 12),
+              ),
+            ),
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.all(16),

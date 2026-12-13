@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../models/group_gift_model.dart';
 
@@ -22,7 +23,7 @@ class GroupGiftProgress extends StatelessWidget {
         ]),
         const SizedBox(height: 8),
         GestureDetector(
-          onTap: () {},
+          onTap: () => FeatureNotice.unavailable(context, 'group gift progress'),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
             decoration: BoxDecoration(color: LiveColors.accent, borderRadius: BorderRadius.circular(12)),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../data/mock_rize_events.dart';
 
@@ -21,7 +22,7 @@ class EventsScreen extends StatelessWidget {
                     child: const Icon(Icons.arrow_back_ios, color: NewsColors.textPrimary, size: 20),
                   ),
                   const SizedBox(width: 8),
-                  const Text('Events', style: TextStyle(color: NewsColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w900)),
+                  const Text('Events (معاينة)', style: TextStyle(color: NewsColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w900)),
                 ],
               ),
             ),
@@ -53,7 +54,7 @@ class EventsScreen extends StatelessWidget {
                             Text('${event.participantsCount} participants', style: const TextStyle(color: NewsColors.accent, fontSize: 12)),
                             const Spacer(),
                             GestureDetector(
-                              onTap: () {},
+                              onTap: () => FeatureNotice.unavailable(context, 'المشاركة في الفعاليات'),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                                 decoration: BoxDecoration(color: NewsColors.accent, borderRadius: BorderRadius.circular(20)),

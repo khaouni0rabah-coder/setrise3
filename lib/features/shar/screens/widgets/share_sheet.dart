@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:setrise/core/theme/aurora.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 
 class SharePostData {
   final String postId;
@@ -11,6 +12,7 @@ class SharePostData {
   final String? authorAvatar;
   final String? content;
   final String? mediaUrl;
+  final String? link;
   final Color accentColor;
 
   const SharePostData({
@@ -20,6 +22,7 @@ class SharePostData {
     this.authorAvatar,
     this.content,
     this.mediaUrl,
+    this.link,
     this.accentColor = const Color(0xFF4CC9F0),
   });
 }
@@ -41,69 +44,36 @@ class _ShareSheet extends StatefulWidget {
   State<_ShareSheet> createState() => _ShareSheetState();
 }
 
-class _ShareSheetState extends State<_ShareSheet>
-    with SingleTickerProviderStateMixin {
+class _ShareSheetState extends State<_ShareSheet> {
   final _noteCtrl = TextEditingController();
-  bool _isSharing = false;
-  bool _isSuccess = false;
-  late AnimationController _anim;
-  late Animation<double> _scale;
-
-  @override
-  void initState() {
-    super.initState();
-    _anim = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 500));
-    _scale = CurvedAnimation(parent: _anim, curve: Curves.elasticOut);
-  }
 
   @override
   void dispose() {
     _noteCtrl.dispose();
-    _anim.dispose();
     super.dispose();
   }
 
-  Future<void> _share() async {
-    FocusScope.of(context).unfocus();
-    HapticFeedback.mediumImpact();
-    setState(() => _isSharing = true);
-    await Future.delayed(const Duration(milliseconds: 900));
-    if (!mounted) return;
-    setState(() {
-      _isSharing = false;
-      _isSuccess = true;
-    });
-    _anim.forward();
-    HapticFeedback.heavyImpact();
-    await Future.delayed(const Duration(milliseconds: 1400));
-    if (!mounted) return;
-    Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: const Row(children: [
-        Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
-        SizedBox(width: 10),
-        Text('Posted to your profile!',
-            style: TextStyle(fontFamily: 'Inter', fontWeight: FontWeight.w600)),
-      ]),
-      backgroundColor: AuroraColors.ofContext(context).surfaceVariant,
-      behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      margin: const EdgeInsets.all(16),
-      duration: const Duration(seconds: 2),
-    ));
+  void _share() {
+    FeatureNotice.unavailable(context, 'إعادة نشر المحتوى؛ يلزم ربط خدمة النشر');
   }
 
-  void _copyLink() {
-    Clipboard.setData(
-        ClipboardData(text: 'https://setrise.app/post/${widget.post.postId}'));
+  Future<void> _copyLink() async {
+    final link = widget.post.link?.trim();
+    final uri = link == null ? null : Uri.tryParse(link);
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+      FeatureNotice.unavailable(context, 'نسخ رابط المنشور؛ لم يتم إعداد رابط عام موثّق');
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: link));
+    if (!mounted) return;
     HapticFeedback.selectionClick();
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Link copied!'),
-        backgroundColor: Color(0xFF1A2230),
-        duration: Duration(seconds: 1),
-        behavior: SnackBarBehavior.floating));
+      content: Text('تم نسخ الرابط العام.'),
+      backgroundColor: Color(0xFF1A2230),
+      duration: Duration(seconds: 1),
+      behavior: SnackBarBehavior.floating,
+    ));
   }
 
   Color get _accent => widget.post.accentColor;
@@ -264,65 +234,33 @@ class _ShareSheetState extends State<_ShareSheet>
                 const SizedBox(height: 20),
                 // Share to Profile button
                 GestureDetector(
-                    onTap: (_isSharing || _isSuccess) ? null : _share,
+                    onTap: _share,
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 300),
                       width: double.infinity,
                       height: 56,
                       decoration: BoxDecoration(
-                          color: _isSuccess
-                              ? AuroraColors.ofContext(context).success
-                              : _isSharing
-                                  ? _accent.withOpacity(0.7)
-                                  : _accent,
+                          color: _accent,
                           borderRadius: BorderRadius.circular(
                               AuroraRadius.stadiumRadius(56)),
                           boxShadow: [
                             BoxShadow(
-                                color: (_isSuccess
-                                        ? AuroraColors.ofContext(context)
-                                            .success
-                                        : _accent)
-                                    .withOpacity(0.35),
+                                color: _accent.withOpacity(0.35),
                                 blurRadius: 20,
                                 offset: const Offset(0, 8))
                           ]),
-                      child: Center(
-                          child: _isSharing
-                              ? const SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: CircularProgressIndicator(
-                                      color: Colors.white, strokeWidth: 2.5))
-                              : _isSuccess
-                                  ? ScaleTransition(
-                                      scale: _scale,
-                                      child: const Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(Icons.check_circle_rounded,
-                                                color: Colors.white, size: 22),
-                                            SizedBox(width: 8),
-                                            Text('Shared!',
-                                                style: TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 16,
-                                                    fontWeight: FontWeight.w800,
-                                                    fontFamily: 'Inter'))
-                                          ]))
-                                  : const Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                          Icon(Icons.person_rounded,
-                                              color: Colors.white, size: 20),
-                                          SizedBox(width: 8),
-                                          Text('Share to Profile',
-                                              style: TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.w800,
-                                                  fontFamily: 'Inter'))
-                                        ])),
+                      child: const Center(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.person_rounded, color: Colors.white, size: 20),
+                            SizedBox(width: 8),
+                            Text('Share to Profile', style: TextStyle(
+                              color: Colors.white, fontSize: 16,
+                              fontWeight: FontWeight.w800, fontFamily: 'Inter')),
+                          ],
+                        ),
+                      ),
                     )),
                 const SizedBox(height: 24),
                 // Divider
@@ -347,15 +285,18 @@ class _ShareSheetState extends State<_ShareSheet>
                       _AppIcon(
                           icon: Icons.chat_rounded,
                           label: 'Chat',
-                          color: AuroraColors.ofContext(context).success),
+                          color: AuroraColors.ofContext(context).success,
+                          onTap: () => FeatureNotice.unavailable(context, 'إرسال المنشور إلى المحادثة')), 
                       _AppIcon(
                           icon: Icons.camera_alt_rounded,
                           label: 'Story',
-                          color: AuroraColors.ofContext(context).like),
+                          color: AuroraColors.ofContext(context).like,
+                          onTap: () => FeatureNotice.unavailable(context, 'إضافة المنشور إلى القصة')), 
                       _AppIcon(
                           icon: Icons.email_rounded,
                           label: 'Email',
-                          color: AuroraColors.ofContext(context).secondary),
+                          color: AuroraColors.ofContext(context).secondary,
+                          onTap: () => FeatureNotice.unavailable(context, 'المشاركة عبر البريد الإلكتروني')),
                       _AppIcon(
                           icon: Icons.link_rounded,
                           label: 'Link',
@@ -364,7 +305,8 @@ class _ShareSheetState extends State<_ShareSheet>
                       _AppIcon(
                           icon: Icons.more_horiz_rounded,
                           label: 'More',
-                          color: AuroraColors.ofContext(context).textSecondary),
+                          color: AuroraColors.ofContext(context).textSecondary,
+                          onTap: () => FeatureNotice.unavailable(context, 'المشاركة الخارجية')), 
                     ]),
                 const SizedBox(height: 20),
                 // Options
@@ -373,7 +315,7 @@ class _ShareSheetState extends State<_ShareSheet>
                     label: 'Send as Message',
                     sub: 'Share directly to a friend',
                     accent: _accent,
-                    onTap: () => Navigator.pop(context)),
+                    onTap: () => FeatureNotice.unavailable(context, 'إرسال المنشور في محادثة')),
                 _Option(
                     icon: Icons.link_rounded,
                     label: 'Copy Link',
@@ -385,7 +327,7 @@ class _ShareSheetState extends State<_ShareSheet>
                     label: 'More Options',
                     sub: 'Share outside the app',
                     accent: _accent,
-                    onTap: () => Navigator.pop(context)),
+                    onTap: () => FeatureNotice.unavailable(context, 'المشاركة خارج التطبيق')),
               ])),
         ]),
       ),
@@ -408,7 +350,11 @@ class _AppIcon extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
       onTap: () {
         HapticFeedback.selectionClick();
-        onTap?.call();
+        if (onTap != null) {
+          onTap!.call();
+        } else {
+          FeatureNotice.unavailable(context, 'المشاركة عبر $label');
+        }
       },
       child: Column(children: [
         Container(

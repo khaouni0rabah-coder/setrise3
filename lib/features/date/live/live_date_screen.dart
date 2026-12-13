@@ -27,19 +27,20 @@ class LiveDateScreen extends StatefulWidget {
 }
 
 class _LiveDateScreenState extends State<LiveDateScreen>
-    with TickerProviderStateMixin, WidgetsBindingObserver {
+    with TickerProviderStateMixin {
   final DateStore _s = DateStore.I;
   final math.Random _rnd = math.Random();
-  late final AnimationController _amb =
-      AnimationController(vsync: this, duration: const Duration(seconds: 12))..repeat();
+  late final AnimationController _amb;
+  bool _reduceMotion = false;
+  bool _motionPreferenceKnown = false;
 
   _Phase _phase = _Phase.idle;
   DateProfile? _partner;
   Timer? _tick, _searchTick, _grace;
-  int _token = 0, _seconds = 0, _searchSeconds = 0, _extensions = 0, _quality = 3;
-  bool _mic = true, _cam = true, _front = true, _chat = false;
-  bool _speaking = false, _typing = false, _partnerCam = true, _timeUp = false, _mutual = false;
-  int _unread = 0, _lineIdx = 0;
+  int _token = 0, _seconds = 0, _searchSeconds = 0, _extensions = 0;
+  bool _chat = false;
+  bool _typing = false, _timeUp = false, _mutual = false;
+  int _unread = 0, _lineIdx = 0, _pendingReplies = 0;
   final List<DateMsg> _msgs = [];
   final ValueNotifier<String?> _reaction = ValueNotifier(null);
 
@@ -50,24 +51,39 @@ class _LiveDateScreenState extends State<LiveDateScreen>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    _amb = AnimationController(vsync: this, duration: const Duration(seconds: 12));
     _s.addListener(_r);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final reduce = MediaQuery.of(context).disableAnimations;
+    if (!_motionPreferenceKnown || reduce != _reduceMotion) {
+      _motionPreferenceKnown = true;
+      _reduceMotion = reduce;
+    }
+    _syncRadarAnimation();
+  }
+
+  // Animate the radar only while the search UI is visible. Keeping an
+  // AnimationController running while idle/live wastes frames and battery.
+  void _syncRadarAnimation() {
+    if (!mounted) return;
+    final shouldAnimate = !_reduceMotion &&
+        (_phase == _Phase.searching || _phase == _Phase.connecting);
+    if (shouldAnimate) {
+      if (!_amb.isAnimating) _amb.repeat();
+    } else if (_amb.isAnimating) {
+      _amb.stop();
+      _amb.value = 0;
+    }
   }
 
   void _r() { if (mounted) setState(() {}); }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if ((state == AppLifecycleState.paused || state == AppLifecycleState.hidden) &&
-        _phase == _Phase.live) {
-      setState(() { _mic = false; _cam = false; });
-      _toast('تم إيقاف الكاميرا والميكروفون في الخلفية');
-    }
-  }
-
-  @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     _s.removeListener(_r);
     _token++;
     _tick?.cancel(); _searchTick?.cancel(); _grace?.cancel();
@@ -91,8 +107,10 @@ class _LiveDateScreenState extends State<LiveDateScreen>
       _phase = _Phase.searching;
       _partner = null; _msgs.clear(); _unread = 0; _chat = false;
       _seconds = 0; _searchSeconds = 0; _extensions = 0;
-      _timeUp = false; _mutual = false; _lineIdx = 0; _partnerCam = true;
+      _timeUp = false; _mutual = false; _lineIdx = 0;
+      _typing = false; _pendingReplies = 0;
     });
+    _syncRadarAnimation();
     _searchTick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || token != _token) return;
       setState(() => _searchSeconds++);
@@ -103,11 +121,13 @@ class _LiveDateScreenState extends State<LiveDateScreen>
       final pool = _pool;
       if (pool.isEmpty) {
         setState(() => _phase = _Phase.idle);
+        _syncRadarAnimation();
         _toast('لا أحد مطابق للفلاتر — وسّع البحث');
         return;
       }
       final p = pool[_rnd.nextInt(pool.length)];
       setState(() { _partner = p; _phase = _Phase.connecting; });
+      _syncRadarAnimation();
       Future<void>.delayed(const Duration(milliseconds: 850)).then((__) {
         if (!mounted || token != _token) return;
         _begin(p, token);
@@ -116,17 +136,14 @@ class _LiveDateScreenState extends State<LiveDateScreen>
   }
 
   void _begin(DateProfile p, int token) {
-    setState(() { _phase = _Phase.live; _seconds = 0; _quality = 3; });
+    setState(() { _phase = _Phase.live; _seconds = 0; });
+    _syncRadarAnimation();
     HapticFeedback.mediumImpact();
     final lines = liveReplyLines[p.id.hashCode.abs() % liveReplyLines.length];
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || token != _token) return;
       setState(() {
         _seconds++;
-        _speaking = _rnd.nextDouble() > 0.42;
-        if (_seconds % 5 == 0) _quality = (_quality + _rnd.nextInt(3) - 1).clamp(1, 3).toInt();
-        if (_seconds % 23 == 0 && _rnd.nextDouble() > 0.85) _partnerCam = false;
-        if (!_partnerCam && _seconds % 11 == 0) _partnerCam = true;
       });
       if (_seconds >= _limit * (_extensions + 1) && !_timeUp) {
         setState(() => _timeUp = true);
@@ -147,30 +164,37 @@ class _LiveDateScreenState extends State<LiveDateScreen>
     setState(() {
       _msgs.add(DateMsg(id: 'p${DateTime.now().microsecondsSinceEpoch}',
           text: text, mine: false));
-      _typing = false;
       if (!_chat) _unread++;
     });
   }
 
   void _send(String text) {
-    if (_phase != _Phase.live || _partner == null) return;
+    if (_phase != _Phase.live || _partner == null || text.trim().isEmpty) return;
     final token = _token;
-    final lines = liveReplyLines[_partner!.id.hashCode.abs() % liveReplyLines.length];
+    final partnerId = _partner!.id;
+    final lines = liveReplyLines[partnerId.hashCode.abs() % liveReplyLines.length];
+    final reply = lines[_lineIdx % lines.length];
+    _lineIdx++;
+    _pendingReplies++;
     setState(() => _msgs.add(DateMsg(
         id: 'm${DateTime.now().microsecondsSinceEpoch}', text: text, mine: true)));
     Future<void>.delayed(const Duration(milliseconds: 500)).then((_) {
-      if (!mounted || token != _token) return;
+      if (!mounted || token != _token || _phase != _Phase.live || _partner?.id != partnerId) return;
       setState(() => _typing = true);
     });
     Future<void>.delayed(Duration(milliseconds: 1500 + _rnd.nextInt(800))).then((_) {
-      if (!mounted || token != _token || _phase != _Phase.live) return;
-      _incoming(lines[_lineIdx % lines.length]);
-      _lineIdx++;
+      if (!mounted || token != _token || _phase != _Phase.live || _partner?.id != partnerId) return;
+      _msgs.add(DateMsg(
+          id: 'p${DateTime.now().microsecondsSinceEpoch}', text: reply, mine: false));
+      _pendingReplies = math.max(0, _pendingReplies - 1).toInt();
+      _typing = _pendingReplies > 0;
+      if (!_chat) _unread++;
+      setState(() {});
     });
   }
 
   void _like() {
-    if (_phase != _Phase.live || _partner == null) return;
+    if (_phase != _Phase.live || _partner == null || _mutual) return;
     HapticFeedback.heavyImpact();
     _reaction.value = '💗';
     setState(() {
@@ -190,20 +214,48 @@ class _LiveDateScreenState extends State<LiveDateScreen>
 
   void _skip() { _end(); _start(); }
 
+  void _cancelSearch() {
+    _searchTick?.cancel();
+    _tick?.cancel();
+    _grace?.cancel();
+    _token++;
+    setState(() {
+      _phase = _Phase.idle;
+      _partner = null;
+      _chat = false;
+      _typing = false;
+      _pendingReplies = 0;
+      _timeUp = false;
+    });
+    _syncRadarAnimation();
+  }
+
   void _end({bool matched = false}) {
-    _tick?.cancel(); _grace?.cancel();
+    _tick?.cancel();
+    _searchTick?.cancel();
+    _grace?.cancel();
     _token++;
     if (_phase == _Phase.live) _s.registerLive(seconds: _seconds, matched: matched || _mutual);
-    setState(() { _phase = _Phase.ended; _chat = false; _timeUp = false; });
+    setState(() {
+      _phase = _Phase.ended;
+      _chat = false;
+      _timeUp = false;
+      _typing = false;
+      _pendingReplies = 0;
+    });
+    _syncRadarAnimation();
   }
 
   void _gift(DateGift g) {
+    if (_phase != _Phase.live || _partner == null) return;
     if (!_s.spendCoins(g.cost)) { _toast('رصيدك لا يكفي لـ${g.name}'); return; }
+    final token = _token;
+    final partnerId = _partner!.id;
     _reaction.value = g.emoji;
     setState(() => _msgs.add(DateMsg(id: 'g${DateTime.now().microsecondsSinceEpoch}',
         text: 'أرسلت ${g.emoji} ${g.name}', mine: true, kind: MsgKind.gift)));
     Future<void>.delayed(const Duration(milliseconds: 1200)).then((_) {
-      if (!mounted || _phase != _Phase.live) return;
+      if (!mounted || token != _token || _phase != _Phase.live || _partner?.id != partnerId) return;
       _incoming('شكراً على ${g.name} ${g.emoji}!');
     });
   }
@@ -240,7 +292,11 @@ class _LiveDateScreenState extends State<LiveDateScreen>
       child: WillPopScope(
         onWillPop: () async {
           if (_chat) { setState(() => _chat = false); return false; }
-          if (_phase == _Phase.live || _phase == _Phase.searching) { _end(); return false; }
+          if (_phase == _Phase.live) { _end(); return false; }
+          if (_phase == _Phase.searching || _phase == _Phase.connecting) {
+            _cancelSearch();
+            return true;
+          }
           return true;
         },
         child: Scaffold(backgroundColor: c.background, body: body),
@@ -250,28 +306,28 @@ class _LiveDateScreenState extends State<LiveDateScreen>
 
   Widget _stage(AvPalette c) {
     final p = _partner;
-    return AnimatedBuilder(
-      animation: _amb,
-      builder: (_, __) => DecoratedBox(
+    return DecoratedBox(
         decoration: BoxDecoration(gradient: AvFx.mediaArt(p?.id ?? 'live_idle')),
         child: Stack(fit: StackFit.expand, children: [
           if (p != null && _phase == _Phase.live)
             Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               TweenAnimationBuilder<double>(
-                tween: Tween(end: _speaking ? 1.0 : 0.0),
-                duration: AvMotion.standard,
-                builder: (_, v, child) => Container(
-                  width: 180 + v * 10, height: 180 + v * 10,
+                tween: Tween(begin: 0.92, end: 1.0),
+                duration: MediaQuery.of(context).disableAnimations
+                    ? Duration.zero : AvMotion.emphasized,
+                curve: AvMotion.emphasizedCurve,
+                builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
+                child: Container(
+                  width: 180, height: 180,
                   decoration: BoxDecoration(shape: BoxShape.circle,
-                    border: Border.all(color: Color.lerp(c.divider, c.secondary, v)!, width: 2),
-                    boxShadow: [BoxShadow(color: c.secondary.withOpacity(0.10 + v * 0.18),
-                        blurRadius: 32)]),
-                  child: child),
-                child: Center(child: Text(_partnerCam ? p.cover : '🎙️',
-                    style: const TextStyle(fontSize: 84))),
+                    border: Border.all(color: c.secondary, width: 2),
+                    boxShadow: [BoxShadow(color: c.secondary.withOpacity(0.16), blurRadius: 32)]),
+                  child: Center(child: Text(p.cover, style: const TextStyle(fontSize: 84))),
+                ),
               ),
               const SizedBox(height: AvSpace.s16),
-              Text(_partnerCam ? (_speaking ? 'يتحدث الآن…' : 'يستمع إليك') : 'الكاميرا مغلقة',
+              Text('صورة ملف تجريبي — لا يوجد بث فيديو فعلي',
+                  textAlign: TextAlign.center,
                   style: AvText.caption.copyWith(color: Colors.white)),
               const SizedBox(height: AvSpace.s12),
               Wrap(spacing: 6, alignment: WrapAlignment.center,
@@ -280,29 +336,31 @@ class _LiveDateScreenState extends State<LiveDateScreen>
           IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(
               gradient: AvFx.mediaScrim(p?.id ?? 'live_idle')))),
         ]),
-      ),
-    );
+      );
   }
 
   Widget _idle(AvPalette c) => SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(20, 110, 20, 190 + _bottomPad),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          AvPill(text: 'LIVE', icon: Icons.circle, tint: c.success),
+          AvPill(text: 'معاينة محلية', icon: Icons.science_outlined, tint: c.info),
           const SizedBox(height: AvSpace.s16),
           Text('مواعدة لايف', style: AvText.displayLarge.copyWith(color: Colors.white)),
           const SizedBox(height: AvSpace.s8),
-          Text('مكالمة فيديو عشوائية خلال ثوانٍ. اسحب يساراً للتخطي، يميناً للإعجاب — والدردشة والهدايا متاحة أثناء المكالمة.',
-              style: AvText.bodyLarge.copyWith(color: Colors.white.withOpacity(0.85))),
+          Text('معاينة تفاعلية محلية لتجربة المواعدة. لا يوجد اتصال فيديو أو صوت أو مستخدمون حقيقيون في هذه النسخة؛ الملفات والردود تجريبية فقط.',
+              style: AvText.bodyLarge.copyWith(color: Colors.white.withOpacity(0.9))),
           const SizedBox(height: AvSpace.s24),
           Row(children: [
-            _kpi(c, '${_pool.length}', 'متاح الآن'),
+            _kpi(c, '${_pool.length}', 'ملفات تجريبية'),
             const SizedBox(width: AvSpace.s12),
-            _kpi(c, '${_s.liveSessions}', 'مكالماتك'),
+            _kpi(c, '${_s.liveSessions}', 'معايناتك'),
             const SizedBox(width: AvSpace.s12),
-            _kpi(c, '${_s.liveMatches}', 'تطابقات'),
+            _kpi(c, '${_s.liveMatches}', 'تفاعلات متبادلة'),
           ]),
+          const SizedBox(height: AvSpace.s8),
+          Text('الإحصاءات والنتائج محلية ومؤقتة داخل الجلسة.',
+              style: AvText.overline.copyWith(color: Colors.white70)),
           const SizedBox(height: AvSpace.s24),
-          AvButton(label: 'ابدأ البحث', icon: Icons.videocam, onTap: _start),
+          AvButton(label: 'ابدأ المعاينة', icon: Icons.play_arrow_rounded, onTap: _start),
           const SizedBox(height: AvSpace.s12),
           AvButton(label: 'الفلاتر — ${_s.prefs.summary}', icon: Icons.tune, filled: false,
               onTap: () => avSheet(context, title: 'فلاتر الاكتشاف',
@@ -330,17 +388,14 @@ class _LiveDateScreenState extends State<LiveDateScreen>
                 builder: (_, __) => CustomPaint(painter: _Radar(_amb.value, c)))),
           const SizedBox(height: AvSpace.s24),
           Text(_phase == _Phase.connecting
-              ? 'جاري الاتصال بـ${_partner?.name ?? ''}…' : 'نبحث عن شخص مناسب…',
+              ? 'تحميل ملف تجريبي…' : 'نبحث ضمن ملفات تجريبية محلية…',
               style: AvText.titleLarge.copyWith(color: Colors.white)),
           const SizedBox(height: AvSpace.s8),
-          Text('$_searchSeconds ثانية • ${_pool.length} متاح • ${_s.prefs.summary}',
+          Text('بحث محلي تجريبي • $_searchSeconds ثانية • ${_pool.length} ملف مطابق • ${_s.prefs.summary}',
               textAlign: TextAlign.center,
               style: AvText.caption.copyWith(color: Colors.white70)),
           const SizedBox(height: AvSpace.s20),
-          AvButton(label: 'إلغاء', filled: false, small: true, onTap: () {
-            _token++; _searchTick?.cancel();
-            setState(() => _phase = _Phase.idle);
-          }),
+          AvButton(label: 'إلغاء', filled: false, small: true, onTap: _cancelSearch),
         ]),
       );
 
@@ -351,20 +406,20 @@ class _LiveDateScreenState extends State<LiveDateScreen>
           decoration: BoxDecoration(color: c.surface, borderRadius: AvRadius.r(AvRadius.cardLarge),
             border: Border.all(color: AvColors.hairline(c)), boxShadow: AvFx.elevation1(c)),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('انتهت المكالمة', style: AvText.titleLarge.copyWith(color: c.textPrimary)),
+            Text('انتهت المعاينة', style: AvText.titleLarge.copyWith(color: c.textPrimary)),
             const SizedBox(height: AvSpace.s16),
             Row(children: [
               _kpi(c, '${_seconds}s', 'المدة'),
               const SizedBox(width: AvSpace.s8),
               _kpi(c, '${_msgs.length}', 'رسائل'),
               const SizedBox(width: AvSpace.s8),
-              _kpi(c, _mutual ? 'نعم' : 'لا', 'تطابق'),
+              _kpi(c, _mutual ? 'نعم' : 'لا', 'تطابق تجريبي'),
             ]),
             const SizedBox(height: AvSpace.s20),
             if (_mutual && _partner != null)
               AvButton(label: 'افتح المحادثة', icon: Icons.chat, onTap: _openMatchChat),
             const SizedBox(height: AvSpace.s12),
-            AvButton(label: 'مكالمة جديدة', icon: Icons.videocam, filled: false, onTap: _start),
+            AvButton(label: 'معاينة جديدة', icon: Icons.refresh, filled: false, onTap: _start),
             const SizedBox(height: AvSpace.s8),
             TextButton(
               onPressed: () {
@@ -409,29 +464,23 @@ class _LiveDateScreenState extends State<LiveDateScreen>
   Widget _selfPreview(AvPalette c) => Positioned(
         right: 14,
         top: MediaQuery.of(context).padding.top + 110,
-        child: GestureDetector(
-          onTap: () => setState(() => _front = !_front),
-          child: Container(
-            width: 100, height: 140,
-            decoration: BoxDecoration(borderRadius: AvRadius.r(AvRadius.shop),
-              border: Border.all(color: _cam ? c.secondary : c.divider, width: 1.4),
-              boxShadow: AvFx.elevation1(c)),
-            child: ClipRRect(
-              borderRadius: AvRadius.r(AvRadius.shop - 1),
-              child: Stack(fit: StackFit.expand, children: [
-                AvMedia(seed: 'me_${_s.me.cover}', glyph: _cam ? _s.me.cover : '📷', glyphSize: 36),
-                if (!_cam)
-                  ColoredBox(color: c.background.withOpacity(0.7),
-                    child: Center(child: Text('الكاميرا مغلقة',
-                        style: AvText.overline.copyWith(color: Colors.white)))),
-                Positioned(left: 6, bottom: 6, child: Row(children: [
-                  Icon(_mic ? Icons.mic : Icons.mic_off, size: 12,
-                      color: _mic ? c.success : c.error),
-                  const SizedBox(width: 4),
-                  Text(_s.me.name, style: AvText.overline.copyWith(color: Colors.white)),
-                ])),
-              ]),
-            ),
+        child: Container(
+          width: 100, height: 140,
+          decoration: BoxDecoration(borderRadius: AvRadius.r(AvRadius.shop),
+            border: Border.all(color: c.divider, width: 1.4),
+            boxShadow: AvFx.elevation1(c)),
+          child: ClipRRect(
+            borderRadius: AvRadius.r(AvRadius.shop - 1),
+            child: Stack(fit: StackFit.expand, children: [
+              AvMedia(seed: 'me_${_s.me.cover}', glyph: _s.me.cover, glyphSize: 36),
+              ColoredBox(color: c.background.withOpacity(0.62),
+                child: Center(child: Text('صورة ملفك\nليست كاميرا', textAlign: TextAlign.center,
+                    style: AvText.overline.copyWith(color: Colors.white)))),
+              Positioned(left: 6, right: 6, bottom: 6,
+                child: Text(_s.me.name, textAlign: TextAlign.center,
+                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: AvText.overline.copyWith(color: Colors.white))),
+            ]),
           ),
         ),
       );
@@ -443,14 +492,21 @@ class _LiveDateScreenState extends State<LiveDateScreen>
       child: Column(children: [
         Row(children: [
           AvIconBtn(icon: Icons.close, onTap: () {
-            if (_phase == _Phase.live) { _end(); }
-            else if (widget.embedded) { setState(() => _phase = _Phase.idle); }
-            else { Navigator.pop(context); }
+            if (_phase == _Phase.live) {
+              _end();
+            } else if (_phase == _Phase.searching || _phase == _Phase.connecting) {
+              _cancelSearch();
+              if (!widget.embedded) Navigator.pop(context);
+            } else if (widget.embedded) {
+              _cancelSearch();
+            } else {
+              Navigator.pop(context);
+            }
           }),
           const SizedBox(width: AvSpace.s8),
           if (p != null && _phase == _Phase.live)
             Expanded(child: AvPill(
-              text: '${p.cover} ${p.name}، ${p.age} • ${p.flag} ${p.city}',
+              text: 'ملف تجريبي · ${p.cover} ${p.name}، ${p.age} • ${p.flag} ${p.city}',
               icon: p.verified ? Icons.verified : null, tint: Colors.white))
           else const Spacer(),
           const SizedBox(width: AvSpace.s8),
@@ -462,9 +518,9 @@ class _LiveDateScreenState extends State<LiveDateScreen>
         const SizedBox(height: AvSpace.s8),
         Row(children: [
           if (_phase == _Phase.live) ...[
-            AvPill(text: 'LIVE • ${_remaining}s', icon: Icons.circle, tint: c.success),
+            AvPill(text: 'معاينة • ${_remaining}s', icon: Icons.science_outlined, tint: c.info),
             const SizedBox(width: AvSpace.s8),
-            AvPill(text: 'الشبكة ${'▮' * _quality}', tint: Colors.white),
+            AvPill(text: 'صوت/فيديو غير متصل', icon: Icons.videocam_off, tint: c.warning),
           ],
           const Spacer(),
           GestureDetector(
@@ -503,22 +559,26 @@ class _LiveDateScreenState extends State<LiveDateScreen>
       padding: const EdgeInsets.fromLTRB(14, 0, 14, 0),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          AvIconBtn(icon: _front ? Icons.cameraswitch : Icons.photo_camera, size: 20,
-              onTap: live ? () => setState(() => _front = !_front) : null),
+          Tooltip(message: 'الكاميرا غير متصلة في المعاينة',
+            child: AvIconBtn(icon: Icons.cameraswitch, size: 20,
+                tint: c.textSecondary, onTap: null)),
           AvIconBtn(icon: Icons.favorite, size: 20, tint: c.like, onTap: live ? _like : null),
           AvIconBtn(icon: Icons.call_end, size: 20, tint: c.error,
               onTap: live ? () => _end() : null),
         ]),
         const SizedBox(height: AvSpace.s8),
+        Padding(
+          padding: const EdgeInsets.only(bottom: AvSpace.s8),
+          child: Text('الكاميرا والميكروفون غير موصولين في وضع المعاينة.',
+              style: AvText.overline.copyWith(color: c.textSecondary)),
+        ),
         Row(children: [
-          AvIconBtn(icon: _mic ? Icons.mic : Icons.mic_off,
-              tint: _mic ? c.textPrimary : c.error,
-              onTap: live ? () => setState(() => _mic = !_mic) : null),
-          AvIconBtn(icon: _cam ? Icons.videocam : Icons.videocam_off,
-              tint: _cam ? c.textPrimary : c.error,
-              onTap: live ? () => setState(() => _cam = !_cam) : null),
-          const SizedBox(width: AvSpace.s8),
-          Expanded(child: AvButton(label: live ? 'التالي' : 'ابدأ البحث',
+          Tooltip(message: 'الميكروفون غير متصل في المعاينة',
+            child: AvIconBtn(icon: Icons.mic_off, tint: c.textSecondary, onTap: null)),
+          Tooltip(message: 'الكاميرا غير متصلة في المعاينة',
+            child: AvIconBtn(icon: Icons.videocam_off, tint: c.textSecondary, onTap: null)),
+          const SizedBox(width: AvSpace.s4),
+          Expanded(child: AvButton(label: live ? 'التالي' : 'ابدأ المعاينة',
               icon: Icons.skip_next, onTap: live ? _skip : _start)),
           const SizedBox(width: AvSpace.s8),
           AvIconBtn(icon: Icons.chat_bubble_outline,
@@ -538,7 +598,7 @@ class _LiveDateScreenState extends State<LiveDateScreen>
           Padding(
             padding: const EdgeInsets.fromLTRB(14, 10, 4, 4),
             child: Row(children: [
-              Text('دردشة مع ${_partner?.name ?? ''}',
+              Text('دردشة تجريبية مع ${_partner?.name ?? ''}',
                   style: AvText.titleMedium.copyWith(color: c.textPrimary)),
               const Spacer(),
               if (_typing) const AvTypingDots(),
@@ -566,6 +626,9 @@ class _LiveDateScreenState extends State<LiveDateScreen>
                     ),
                   ),
           ),
+          Padding(padding: const EdgeInsets.fromLTRB(14, 0, 14, 6),
+            child: Text('الرسائل والردود محلية ولا تصل إلى مستخدم حقيقي.',
+                style: AvText.overline.copyWith(color: c.textSecondary))),
           AvInputBar(quick: dateIcebreakers.take(3).toList(), onSend: _send),
         ]),
       );
@@ -587,9 +650,9 @@ class _LiveDateScreenState extends State<LiveDateScreen>
                 Text(_partner!.cover, style: const TextStyle(fontSize: 44)),
               ]),
               const SizedBox(height: AvSpace.s16),
-              Text('تطابق لايف!', style: AvText.displayLarge.copyWith(color: c.textPrimary)),
+              Text('تطابق تجريبي!', style: AvText.displayLarge.copyWith(color: c.textPrimary)),
               const SizedBox(height: 6),
-              Text('أنت و${_partner!.name} أعجبتما ببعضكما',
+              Text('تفاعل متبادل داخل المعاينة المحلية مع ${_partner!.name}.',
                   style: AvText.bodyMedium.copyWith(color: c.textSecondary)),
               const SizedBox(height: AvSpace.s20),
               AvButton(label: 'افتح المحادثة', icon: Icons.chat, onTap: _openMatchChat),
@@ -654,7 +717,7 @@ class _ReactionsState extends State<_Reactions> with TickerProviderStateMixin {
 
   void _on() {
     final e = widget.bus.value;
-    if (e == null || !mounted) return;
+    if (e == null || !mounted || MediaQuery.of(context).disableAnimations) return;
     final ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
     final f = _Float(e, ctrl, 0.2 + _rnd.nextDouble() * 0.6);
     setState(() => _items.add(f));

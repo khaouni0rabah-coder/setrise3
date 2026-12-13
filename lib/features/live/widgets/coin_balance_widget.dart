@@ -18,7 +18,13 @@ class CoinBalanceWidget extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.monetization_on, color: LiveColors.gold, size: 16),
           const SizedBox(width: 4),
-          Text('${controller?.balance ?? mockUserCoins}', style: const TextStyle(color: LiveColors.gold, fontWeight: FontWeight.w700)),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('${controller?.balance ?? mockUserCoins}', style: const TextStyle(color: LiveColors.gold, fontWeight: FontWeight.w700)),
+              const Text('تجريبي', style: TextStyle(color: LiveColors.text2, fontSize: 8)),
+            ],
+          ),
         ]),
       ),
     );

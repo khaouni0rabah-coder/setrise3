@@ -2,9 +2,23 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../data/mock_rize_rewind.dart';
 import '../widgets/rize_post_card.dart';
+import '../models/rize_post_model.dart';
 
-class RewindScreen extends StatelessWidget {
+class RewindScreen extends StatefulWidget {
   const RewindScreen({super.key});
+
+  @override
+  State<RewindScreen> createState() => _RewindScreenState();
+}
+
+class _RewindScreenState extends State<RewindScreen> {
+  late final List<RizePostModel> _posts = List<RizePostModel>.from(mockRewind.topPosts);
+
+  void _updatePost(RizePostModel updatedPost) {
+    final index = _posts.indexWhere((post) => post.id == updatedPost.id);
+    if (index < 0 || !mounted) return;
+    setState(() => _posts[index] = updatedPost);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +38,13 @@ class RewindScreen extends StatelessWidget {
                   const SizedBox(width: 8),
                   const Text('Your Weekly Rewind', style: TextStyle(color: NewsColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w900)),
                 ],
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                'ملخص أسبوعي ببيانات تجريبية؛ تفاعلات الإعجاب والحفظ محلية لهذه الشاشة فقط.',
+                style: TextStyle(color: NewsColors.textSecondary, height: 1.4),
               ),
             ),
             Expanded(
@@ -49,7 +70,7 @@ class RewindScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   const Text('Your Top Posts', style: TextStyle(color: NewsColors.textPrimary, fontWeight: FontWeight.w800, fontSize: 18)),
-                  ...mockRewind.topPosts.map((post) => RizePostCard(post: post, onUpdate: (_) {})),
+                  ..._posts.map((post) => RizePostCard(post: post, onUpdate: _updatePost)),
                 ],
               ),
             ),

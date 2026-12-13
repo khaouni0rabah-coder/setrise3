@@ -333,32 +333,32 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
       return;
     }
 
-    // ✅ FIX: Calculate outputPath BEFORE creating settings
-    final tempDir = await getTemporaryDirectory();
-    final outputPath = p.join(
-      tempDir.path,
-      'studio_export_${IdGenerator.newExport()}.mp4',
-    );
-
-    // ✅ FIX: Pass outputPathOverride to ExportSettings
-    final settings = ExportSettings(
-      format: _format,
-      quality: _quality,
-      includeAudio: _includeAudio,
-      aspectRatio: project.aspectRatio,
-      filterId: ref.read(selectedFilterProvider),
-      outputPathOverride: outputPath,
-    );
-
-    final exportJob = ExportJob(
-      id: IdGenerator.newExport(),
-      project: project,
-      settings: settings,
-    );
-
-    final pipeline = ExportPipeline();
-
     try {
+      // Calculate outputPath before creating settings. Keep setup inside this
+      // try so filesystem failures always reset the progress state.
+      final tempDir = await getTemporaryDirectory();
+      final outputPath = p.join(
+        tempDir.path,
+        'studio_export_${IdGenerator.newExport()}.mp4',
+      );
+
+      final settings = ExportSettings(
+        format: _format,
+        quality: _quality,
+        includeAudio: _includeAudio,
+        aspectRatio: project.aspectRatio,
+        filterId: ref.read(selectedFilterProvider),
+        outputPathOverride: outputPath,
+      );
+
+      final exportJob = ExportJob(
+        id: IdGenerator.newExport(),
+        project: project,
+        settings: settings,
+      );
+
+      final pipeline = ExportPipeline();
+
       await for (final progress in pipeline.export(exportJob)) {
         if (!mounted) return;
 
@@ -376,10 +376,19 @@ class _ExportScreenState extends ConsumerState<ExportScreen> {
 
         if (progress.stage == Stage.done) {
           final finalPath = progress.message ?? outputPath;
-          if (File(finalPath).existsSync() && finalPath != outputPath) {
-            await File(finalPath).copy(outputPath);
+          final renderedFile = File(finalPath);
+          if (!await renderedFile.exists() || await renderedFile.length() <= 0) {
+            throw StateError('اكتمل مسار التصدير دون إنشاء ملف فيديو صالح.');
           }
-          
+          if (finalPath != outputPath) {
+            await renderedFile.copy(outputPath);
+          }
+          final outputFile = File(outputPath);
+          if (!await outputFile.exists() || await outputFile.length() <= 0) {
+            throw StateError('ملف MP4 الناتج غير موجود أو فارغ.');
+          }
+
+          if (!mounted) return;
           setState(() {
             _outputPath = outputPath;
             _isExporting = false;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class ReportScreen extends StatelessWidget {
@@ -22,7 +23,7 @@ class ReportScreen extends StatelessWidget {
               _reason('احتيال'),
               const Spacer(),
               GestureDetector(
-                onTap: () {},
+                onTap: () => FeatureNotice.unavailable(context, 'report screen'),
                 child: Container(
                   width: double.infinity, height: 52,
                   decoration: BoxDecoration(color: LiveColors.accent, borderRadius: BorderRadius.circular(14)),
@@ -37,7 +38,7 @@ class ReportScreen extends StatelessWidget {
   }
 
   Widget _reason(String text) => GestureDetector(
-    onTap: () {},
+    onTap: () => FeatureNotice.unavailable(context, 'report screen'),
     child: Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(14),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../data/mock_coins.dart';
 import '../widgets/coin_package_card.dart';
@@ -35,14 +36,18 @@ class CoinShopScreen extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('رصيدك الحالي', style: TextStyle(color: LiveColors.text2, fontSize: 12)),
+                      const Text('رصيد تجريبي (غير قابل للشراء أو التحويل)', style: TextStyle(color: LiveColors.text2, fontSize: 12)),
                       Text('$mockUserCoins 🪙', style: const TextStyle(color: LiveColors.gold, fontSize: 28, fontWeight: FontWeight.w900)),
                     ],
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Text('الحزم والرصيد للمعاينة فقط؛ الشراء يحتاج مزود دفع متصلاً.', style: TextStyle(color: LiveColors.text2, height: 1.4)),
+            ),
+            const SizedBox(height: 16),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: Align(
@@ -60,14 +65,7 @@ class CoinShopScreen extends StatelessWidget {
                   return CoinPackageCard(
                     coins: pkg['coins'] as int,
                     price: (pkg['price'] as num).toDouble(),
-                    onBuy: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('تم شراء ${pkg['coins']} عملة!'),
-                          backgroundColor: LiveColors.gold,
-                        ),
-                      );
-                    },
+                    onBuy: () => FeatureNotice.unavailable(context, 'شراء العملات'),
                   );
                 },
               ),

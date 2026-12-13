@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class MonthlySubscriptionScreen extends StatefulWidget {
@@ -21,17 +22,19 @@ class _MonthlySubscriptionScreenState extends State<MonthlySubscriptionScreen> {
           child: Column(
             children: [
               _buildTopBar(context),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
+              const Text('الأسعار والخطط للمعاينة فقط؛ لا يوجد اشتراك أو دفع متصل حالياً.', textAlign: TextAlign.center, style: TextStyle(color: LiveColors.text2, fontSize: 12)),
+              const SizedBox(height: 12),
               _plan('أساسي', 4.99, 'رموز تعبيرية حصرية', 0),
               _plan('مميز', 9.99, 'هدية شهرية + شارة VIP', 1),
               _plan('أسطوري', 19.99, 'كل المزايا + مدير غرفة', 2),
               const Spacer(),
               GestureDetector(
-                onTap: () => Navigator.pop(context),
+                onTap: () => FeatureNotice.unavailable(context, 'الاشتراك الشهري والدفع'),
                 child: Container(
                   width: double.infinity, height: 52,
                   decoration: BoxDecoration(color: LiveColors.accent, borderRadius: BorderRadius.circular(14)),
-                  child: const Center(child: Text('اشترك الآن', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
+                  child: const Center(child: Text('معاينة الاشتراك', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
                 ),
               ),
             ],

@@ -41,8 +41,19 @@ class ChannelInfoScreen extends StatelessWidget {
                   ]),
                   const SizedBox(height: 16),
                   _Section(title: 'الإجراءات', children: [
-                    ListTile(title: const Text('مشاركة الرابط', style: TextStyle(color: ChatColors.accent)), onTap: () {}),
-                    ListTile(title: const Text('إلغاء الاشتراك', style: TextStyle(color: Colors.redAccent)), onTap: () => Navigator.pop(context)),
+                    ListTile(
+                      title: const Text('مشاركة الرابط', style: TextStyle(color: ChatColors.accent)),
+                      subtitle: const Text('روابط القنوات غير مفعّلة حالياً'),
+                      trailing: const Icon(Icons.link_off, color: ChatColors.text2),
+                      onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('لم يتم إعداد روابط القنوات بعد.')),
+                      ),
+                    ),
+                    ListTile(
+                      title: const Text('إلغاء الاشتراك', style: TextStyle(color: ChatColors.text2)),
+                      subtitle: const Text('إدارة الاشتراك غير متصلة'),
+                      enabled: false,
+                    ),
                   ]),
                 ],
               ),

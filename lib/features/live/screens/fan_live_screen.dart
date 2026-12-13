@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../models/fan_live_model.dart';
 import '../data/mock_fan_lives.dart';
@@ -29,7 +30,7 @@ class FanLiveScreen extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(child: Text('بث خاص (${fan.currentViewers}/${fan.maxViewers})', style: const TextStyle(color: LiveColors.text))),
                       GestureDetector(
-                        onTap: () {},
+                        onTap: () => FeatureNotice.unavailable(context, 'fan live screen'),
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(color: LiveColors.accent, borderRadius: BorderRadius.circular(12)),

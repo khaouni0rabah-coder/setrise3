@@ -3,9 +3,9 @@
 import 'dart:ui' as ui;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:setrise/core/theme/aurora.dart';
-import '../theme/app_colors.dart';
 import '../../setrize/screens/set_screen.dart';
 import '../../news/screens/rize_feed_screen.dart';
 import '../../chat/screens/inbox.dart';
@@ -28,17 +28,13 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen>
-    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+    with SingleTickerProviderStateMixin {
   int _contentTab = 0; // 0: SetRize, 1: News, 2: Chat, 3: Profile
   bool _panelOpen = false;
   late AnimationController _panelCtrl;
   late Animation<double> _panelAnim;
 
   bool _isProcessing = false;
-  DateTime _lastInteractionTime = DateTime.now();
-  static const Duration _normalDuration = Duration(milliseconds: 260);
-
-  Brightness _statusBarBrightness = Brightness.light;
 
   static const _tabLabels = ['SetRize', 'News', 'Chat', 'Profile'];
 
@@ -59,46 +55,24 @@ class _MainScreenState extends State<MainScreen>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
-
-    _panelCtrl = AnimationController(vsync: this, duration: _normalDuration);
+    _panelCtrl = AnimationController(
+      vsync: this,
+      duration: AuroraMotion.standard,
+    );
     _panelAnim = CurvedAnimation(
       parent: _panelCtrl,
-      curve: Curves.easeOutCubic,
+      curve: AuroraMotion.standardCurve,
     );
-    _panelCtrl.addListener(() => setState(() {}));
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _updateStatusBar();
-    });
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     _panelCtrl.dispose();
     super.dispose();
   }
 
-  void _updateStatusBar() {
-    final brightness = _panelOpen ? Brightness.dark : Brightness.light;
-    if (_statusBarBrightness != brightness) {
-      _statusBarBrightness = brightness;
-      SystemChrome.setSystemUIOverlayStyle(
-        SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: _panelOpen
-              ? Brightness.light
-              : Brightness.dark,
-          systemNavigationBarColor: AuroraColors.ofContext(context).background,
-          systemNavigationBarIconBrightness: Brightness.light,
-        ),
-      );
-    }
-  }
-
   Future<void> _safeRun(Future<void> Function() action) async {
-    if (_isProcessing) return;
+    if (_isProcessing || !mounted) return;
     _isProcessing = true;
     try {
       await action();
@@ -107,30 +81,46 @@ class _MainScreenState extends State<MainScreen>
     }
   }
 
+  Future<void> _animatePanel(bool open) async {
+    final target = open ? 1.0 : 0.0;
+    if (!mounted || (_panelOpen == open && _panelCtrl.value == target)) {
+      return;
+    }
+
+    // Update the semantic/open state once. AnimatedBuilder below handles
+    // frame-by-frame rendering without rebuilding the whole tab navigator.
+    setState(() => _panelOpen = open);
+
+    if (MediaQuery.of(context).disableAnimations) {
+      _panelCtrl.value = target;
+      return;
+    }
+
+    try {
+      if (open) {
+        await _panelCtrl.forward();
+      } else {
+        await _panelCtrl.reverse();
+      }
+    } on TickerCanceled {
+      // The route was disposed while the animation was running.
+    }
+  }
+
+  Future<void> _closePanelInternal() async {
+    if (!_panelOpen && _panelCtrl.value == 0) return;
+    await _animatePanel(false);
+  }
+
   void _togglePanel() {
     _safeRun(() async {
       HapticFeedback.mediumImpact();
-      if (_panelOpen) {
-        await _panelCtrl.reverse();
-      } else {
-        await _panelCtrl.forward();
-      }
-      setState(() {
-        _panelOpen = !_panelOpen;
-        _updateStatusBar();
-      });
+      await _animatePanel(!_panelOpen);
     });
   }
 
   void _closePanel() {
-    if (!_panelOpen) return;
-    _safeRun(() async {
-      await _panelCtrl.reverse();
-      setState(() {
-        _panelOpen = false;
-        _updateStatusBar();
-      });
-    });
+    _safeRun(_closePanelInternal);
   }
 
   Widget _buildTabNavigator(int index) {
@@ -164,56 +154,51 @@ class _MainScreenState extends State<MainScreen>
     }
   }
 
+  Future<void> _selectTabInternal(int index) async {
+    if (index < 0 || index >= _tabLabels.length || _contentTab == index) {
+      return;
+    }
+    await _closePanelInternal();
+    if (!mounted) return;
+    setState(() => _contentTab = index);
+    HapticFeedback.selectionClick();
+  }
+
   void _selectTab(int index) {
-    _safeRun(() async {
-      if (_contentTab == index) return;
-      _closePanel();
-      setState(() => _contentTab = index);
-      _updateStatusBar();
-    });
+    _safeRun(() => _selectTabInternal(index));
   }
 
   void _onNavTap(int i) {
     _safeRun(() async {
-      _closePanel();
+      final panelWasOpen = _panelOpen;
+      await _closePanelInternal();
+      if (!mounted) return;
 
-      // 0: Home (SetRize)
-      if (i == 0) {
-        if (_contentTab == 0) {
-          _navigatorKeys[0].currentState?.popUntil((route) => route.isFirst);
-          _togglePanel();
-        } else {
-          HapticFeedback.selectionClick();
-          _selectTab(0);
-        }
-        return;
-      }
-
-      // 1: Chat
-      if (i == 1) {
-        _selectTab(2);
-        return;
-      }
-
-      // 2: Create (+)
-      if (i == 2) {
-        _showCreateSheet();
-        return;
-      }
-
-      // 3: Alerts
-      if (i == 3) {
-        Navigator.of(
-          context,
-          rootNavigator: true,
-        ).push(CupertinoPageRoute(builder: (_) => const AlertsScreen()));
-        return;
-      }
-
-      // 4: Profile
-      if (i == 4) {
-        _selectTab(3);
-        return;
+      switch (i) {
+        case 0: // Home (SetRize)
+          if (_contentTab == 0) {
+            if (panelWasOpen) return;
+            _navigatorKeys[0].currentState?.popUntil((route) => route.isFirst);
+            await _animatePanel(true);
+          } else {
+            await _selectTabInternal(0);
+          }
+          return;
+        case 1: // Chat
+          await _selectTabInternal(2);
+          return;
+        case 2: // Create (+)
+          _showCreateSheet();
+          return;
+        case 3: // Alerts
+          await Navigator.of(
+            context,
+            rootNavigator: true,
+          ).push(CupertinoPageRoute(builder: (_) => const AlertsScreen()));
+          return;
+        case 4: // Profile
+          await _selectTabInternal(3);
+          return;
       }
     });
   }
@@ -239,32 +224,30 @@ class _MainScreenState extends State<MainScreen>
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => FilterSheet(
-        onApply: () {
-          setState(() {});
-        },
-      ),
+      builder: (_) => const FilterSheet(),
     );
   }
 
-  void _openExtraPage(int extraIndex) {
+  Future<void> _openExtraPage(int extraIndex) async {
     if (extraIndex < 0 || extraIndex >= _extraPages.length) return;
     HapticFeedback.selectionClick();
-    Navigator.of(context, rootNavigator: true).push(
+    await Navigator.of(context, rootNavigator: true).push(
       CupertinoPageRoute(builder: (_) => _extraPages[extraIndex]),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = AuroraColors.ofContext(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: _panelOpen
-            ? Brightness.light
-            : Brightness.dark,
-        systemNavigationBarColor: AuroraColors.ofContext(context).background,
-        systemNavigationBarIconBrightness: Brightness.light,
+        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        systemNavigationBarColor: colors.background,
+        systemNavigationBarIconBrightness:
+            isDark ? Brightness.light : Brightness.dark,
       ),
       child: WillPopScope(
         onWillPop: () async {
@@ -302,64 +285,74 @@ class _MainScreenState extends State<MainScreen>
           return shouldExit ?? false;
         },
         child: Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: colors.background,
           extendBodyBehindAppBar: true,
           extendBody: true,
-          body: Stack(
-            children: [
-              _buildContent(),
-              if (_panelAnim.value > 0)
-                Positioned.fill(
-                  child: GestureDetector(
-                    onTap: _closePanel,
-                    child: BackdropFilter(
-                      filter: ui.ImageFilter.blur(
-                        sigmaX: 12.0 * _panelAnim.value,
-                        sigmaY: 12.0 * _panelAnim.value,
-                      ),
-                      child: Container(
-                        color: Colors.black.withOpacity(0.4 * _panelAnim.value),
+          body: AnimatedBuilder(
+            animation: _panelCtrl,
+            child: _buildContent(),
+            builder: (context, tabContent) => Stack(
+              children: [
+                tabContent ?? const SizedBox.shrink(),
+                if (_panelAnim.value > 0)
+                  Positioned.fill(
+                    child: GestureDetector(
+                      onTap: _closePanel,
+                      child: BackdropFilter(
+                        filter: ui.ImageFilter.blur(
+                          sigmaX: 12.0 * _panelAnim.value,
+                          sigmaY: 12.0 * _panelAnim.value,
+                        ),
+                        child: Container(
+                          color: Colors.black.withOpacity(
+                            0.4 * _panelAnim.value,
+                          ),
+                        ),
                       ),
                     ),
                   ),
+                Positioned(
+                  top: -340 + (340 * _panelAnim.value),
+                  left: 0,
+                  right: 0,
+                  child: GestureDetector(
+                    onVerticalDragUpdate: (details) {
+                      if (details.delta.dy > 15) _closePanel();
+                    },
+                    child: PullDownPanel(
+                      labels: [..._tabLabels, ..._extraLabels],
+                      activeTab: _contentTab,
+                      onTabSelect: (i) {
+                        _safeRun(() async {
+                          await _closePanelInternal();
+                          if (i < _tabLabels.length) {
+                            await _selectTabInternal(i);
+                            return;
+                          }
+                          await _openExtraPage(i - _tabLabels.length);
+                        });
+                      },
+                    ),
+                  ),
                 ),
-              Positioned(
-                top: -340 + (340 * _panelAnim.value),
-                left: 0,
-                right: 0,
-                child: GestureDetector(
-                  onVerticalDragUpdate: (details) {
-                    if (details.primaryDelta! > 15) _closePanel();
-                  },
-                  child: PullDownPanel(
-                    labels: [..._tabLabels, ..._extraLabels],
-                    activeTab: _contentTab,
-                    onTabSelect: (i) {
-                      _closePanel();
-                      if (i < _tabLabels.length) {
-                        _selectTab(i);
-                        return;
-                      }
-                      _openExtraPage(i - _tabLabels.length);
+                SafeArea(
+                  child: TopBar(
+                    panelOpen: _panelOpen,
+                    onSetRizeTap: _togglePanel,
+                    onMenuTap: _showFilterSheet,
+                    activeTabName: _tabLabels[_contentTab],
+                    showSearchIcon: true,
+                    onSearchTap: () {
+                      Navigator.of(context, rootNavigator: true).push(
+                        CupertinoPageRoute(
+                          builder: (_) => const SearchScreen(),
+                        ),
+                      );
                     },
                   ),
                 ),
-              ),
-              SafeArea(
-                child: TopBar(
-                  panelOpen: _panelOpen,
-                  onSetRizeTap: _togglePanel,
-                  onMenuTap: _showFilterSheet,
-                  activeTabName: _tabLabels[_contentTab],
-                  showSearchIcon: true,
-                  onSearchTap: () {
-                    Navigator.of(context, rootNavigator: true).push(
-                      CupertinoPageRoute(builder: (_) => const SearchScreen()),
-                    );
-                  },
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
           bottomNavigationBar: BottomNav(
             onTap: _onNavTap,

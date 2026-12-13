@@ -13,7 +13,7 @@ class ShareMusicButton extends StatelessWidget {
     return GestureDetector(
       onTap: () => ShareSheet.show(context, data: ShareData(
         id: track.id, title: track.title, subtitle: track.artist, accentColor: MusicColors.accent,
-        link: 'https://setrise.app/music/${track.id}',
+        // No public track permalink has been deployed yet.
       )),
       child: const Icon(Icons.ios_share, color: MusicColors.text, size: 22),
     );

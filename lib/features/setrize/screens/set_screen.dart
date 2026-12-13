@@ -51,8 +51,6 @@ class _SetScreenState extends State<SetScreen> {
         onSwipeNext: _goNextPage,
         onSwipeRight: () => HapticFeedback.mediumImpact(),
         onSwipeLeft: () => HapticFeedback.lightImpact(),
-        onSwipeStart: () {},
-        onSwipeEnd: () {},
       ),
     );
   }

@@ -19,7 +19,18 @@ class DownloadsScreen extends StatelessWidget {
                 const Text('Downloads', style: TextStyle(color: MusicColors.text, fontSize: 22, fontWeight: FontWeight.w900)),
               ]),
             ),
-            const Expanded(child: Center(child: Text('No downloads yet', style: TextStyle(color: MusicColors.text2)))),
+            const Expanded(
+              child: Center(
+                child: Padding(
+                  padding: EdgeInsets.all(28),
+                  child: Text(
+                    'لا توجد ملفات تم تنزيلها بواسطة SetRise. دعم التنزيل وإدارة الملفات المحلية لم يُنفّذ بعد.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: MusicColors.text2, height: 1.5),
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),

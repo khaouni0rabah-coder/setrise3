@@ -45,14 +45,29 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   void _save() {
+    final name = _name.text.trim();
+    final age = int.tryParse(_age.text.trim());
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('اكتب اسمك قبل حفظ الملف.')),
+      );
+      return;
+    }
+    if (age == null || age < 18 || age > 100) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('العمر يجب أن يكون رقماً بين 18 و100.')),
+      );
+      return;
+    }
+
     _s.updateMe(
-      name: _name.text.trim().isEmpty ? null : _name.text.trim(),
+      name: name,
       bio: _bio.text.trim(), job: _job.text.trim(), school: _school.text.trim(),
-      age: int.tryParse(_age.text) ?? _s.me.age,
+      age: age,
       city: _city, goal: _goal, gender: _gender, interests: _interests,
     );
     _prompts.forEach((q, ctrl) => _s.setPrompt(q, ctrl.text));
-    _s.say('تم حفظ بروفايلك — انعكس على كل الشاشات');
+    _s.showMessage('تم حفظ بروفايلك — انعكس على كل الشاشات');
     Navigator.pop(context);
   }
 
@@ -179,6 +194,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           const SizedBox(height: 6),
           TextField(
             controller: ctrl, maxLines: lines,
+            maxLength: number ? 3 : null,
             keyboardType: number ? TextInputType.number : null,
             style: AvText.bodyLarge.copyWith(color: c.textPrimary),
             decoration: InputDecoration(

@@ -4,13 +4,26 @@ import '../services/sync_service.dart';
 class SyncController extends ChangeNotifier {
   final SyncService _service = SyncService();
   bool _syncing = false;
-  bool get syncing => _syncing;
+  String? _error;
 
-  Future<void> sync() async {
+  bool get syncing => _syncing;
+  String? get error => _error;
+  bool get isConfigured => _service.isConfigured;
+
+  Future<bool> sync() async {
+    if (_syncing) return false;
     _syncing = true;
+    _error = null;
     notifyListeners();
-    await _service.syncNow();
-    _syncing = false;
-    notifyListeners();
+    try {
+      await _service.syncNow();
+      return true;
+    } catch (error) {
+      _error = error.toString().replaceFirst('UnsupportedError: ', '');
+      return false;
+    } finally {
+      _syncing = false;
+      notifyListeners();
+    }
   }
 }

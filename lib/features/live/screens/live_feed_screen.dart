@@ -99,6 +99,18 @@ class _LiveFeedScreenState extends State<LiveFeedScreen> {
                 ],
               ),
             ),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 6),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  'معاينة محلية — الغرف وأعداد المشاهدين ليست بثوثاً حقيقية.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                ),
+              ),
+            ),
             Expanded(
               child: visibleCount == 0
                   ? _EmptyLiveState(

@@ -1,11 +1,11 @@
 workflows:
   android-apk:
-    name: SetRise Android APK
+    name: SetRise Android Debug APK (CI)
     max_build_duration: 90
 
     environment:
-      flutter: 3.50.1
-      java: 21
+      flutter: 3.50.3
+      java: 17
 
     triggering:
       events:
@@ -25,7 +25,7 @@ workflows:
           printf 'flutter.sdk=%s\n' "$FLUTTER_SDK" > "$CM_BUILD_DIR/android/local.properties"
           echo "Using Flutter SDK at: $FLUTTER_SDK"
 
-      - name: Restore Android icons
+      - name: Restore Android wrapper and launcher assets
         script: bash tool/restore_android_binaries.sh
 
       - name: Restore shop images
@@ -43,8 +43,8 @@ workflows:
       - name: Run Flutter tests
         script: flutter test --no-pub
 
-      - name: Build installable Android APK
-        script: flutter build apk --release --no-pub
+      - name: Build installable Android Debug APK
+        script: flutter build apk --debug --no-pub
 
     artifacts:
-      - build/app/outputs/flutter-apk/app-release.apk
+      - build/app/outputs/flutter-apk/app-debug.apk

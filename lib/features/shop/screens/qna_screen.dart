@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class QnaScreen extends StatelessWidget {
@@ -13,6 +14,16 @@ class QnaScreen extends StatelessWidget {
         child: Column(
           children: [
             _buildTopBar(context),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  'أسئلة وأجوبة تجريبية — لم يرد عليها بائع فعلي.',
+                  style: TextStyle(color: context.shopColors.textSecondary, fontSize: 11),
+                ),
+              ),
+            ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(16),
@@ -27,7 +38,7 @@ class QnaScreen extends StatelessWidget {
               child: Row(children: [
                 Expanded(child: TextField(style: TextStyle(color: context.shopColors.textPrimary), decoration: InputDecoration(hintText: 'اسأل عن هذا المنتج...', hintStyle: TextStyle(color: context.shopColors.textSecondary.withOpacity(0.5)), filled: true, fillColor: context.shopColors.surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none)))),
                 const SizedBox(width: 10),
-                GestureDetector(onTap: () {}, child: Container(width: 48, height: 48, decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)), child: Icon(Icons.send, color: context.shopColors.onBrandViolet))),
+                GestureDetector(onTap: () => FeatureNotice.unavailable(context, 'qna screen'), child: Container(width: 48, height: 48, decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)), child: Icon(Icons.send, color: context.shopColors.onBrandViolet))),
               ]),
             ),
           ],

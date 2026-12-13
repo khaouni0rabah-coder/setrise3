@@ -56,7 +56,7 @@ class ChatAllScreen extends StatelessWidget {
             _Item('التخزين والبيانات', (_) => DataStorageScreen()),
             _Item('الخلفية', (_) => WallpaperScreen()),
             _Item('الرسائل المختفية', (_) => DisappearingScreen()),
-            _Item('مؤقت الاختفاء', (_) => DisappearingTimerScreen(onSet: (_) {})),
+            _Item('مؤقت الاختفاء', (_) => const DisappearingTimerScreen()),
             _Item('المستخدمون المحظورون', (_) => BlockedUsersScreen(controller: BlockController())),
           ]),
           _section('النسخ والمزامنة', [
@@ -70,7 +70,7 @@ class ChatAllScreen extends StatelessWidget {
             _Item('كل المحادثات', (_) => ConversationsScreen()),
             _Item('محادثات مكتومة', (_) => MutedConversationsScreen(muted: mockConversations().where((c) => c.isMuted).toList())),
             _Item('رسائل مميزة', (_) => StarredScreen(starred: const [])),
-            _Item('جدولة رسالة', (_) => ScheduleMessageScreen(onScheduled: (_, __) {})),
+            _Item('جدولة رسالة', (_) => const ScheduleMessageScreen()),
             _Item('ردود سريعة', (_) => QuickRepliesScreen()),
             _Item('بحث متقدم', (_) => AdvancedSearchScreen()),
             _Item('بحث صوتي', (_) => VoiceSearchScreen()),

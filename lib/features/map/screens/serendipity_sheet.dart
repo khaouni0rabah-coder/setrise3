@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../models/serendipity_model.dart';
 
@@ -34,7 +35,7 @@ class SerendipitySheet extends StatelessWidget {
           )).toList()),
           const SizedBox(height: 14),
           GestureDetector(
-            onTap: () {},
+            onTap: () => FeatureNotice.unavailable(context, 'مراسلة هذا المستخدم'),
             child: Container(
               width: double.infinity, padding: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(color: MapColors.accent, borderRadius: BorderRadius.circular(14)),

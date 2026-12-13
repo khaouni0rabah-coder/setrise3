@@ -16,6 +16,18 @@ class ReviewsScreen extends StatelessWidget {
         child: Column(
           children: [
             _buildTopBar(context),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  'تقييمات معاينة محلية — لم يتم جلبها من مشترين موثقين.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: context.shopColors.textSecondary,
+                      ),
+                ),
+              ),
+            ),
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.all(16),

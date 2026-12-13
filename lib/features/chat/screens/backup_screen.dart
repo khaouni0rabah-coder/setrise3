@@ -12,7 +12,8 @@ class BackupScreen extends StatefulWidget {
 
 class _BackupScreenState extends State<BackupScreen> {
   final CloudService _cloud = CloudService();
-  String _lastBackup = '2025-01-01 10:00';
+  String _lastBackup = 'لا توجد نسخة سحابية';
+  bool _isBackingUp = false;
 
   @override
   Widget build(BuildContext context) {
@@ -45,10 +46,27 @@ class _BackupScreenState extends State<BackupScreen> {
                   ChatBackupTile(
                       lastBackup: _lastBackup,
                       onBackup: () async {
-                        await _cloud.backup();
-                        setState(() => _lastBackup =
-                            DateTime.now().toString().substring(0, 16));
+                        if (_isBackingUp) return;
+                        setState(() => _isBackingUp = true);
+                        try {
+                          await _cloud.backup();
+                        } catch (error) {
+                          if (!mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(error.toString().replaceFirst('Unsupported operation: ', ''))),
+                          );
+                        } finally {
+                          if (mounted) setState(() => _isBackingUp = false);
+                        }
                       }),
+                  const SizedBox(height: 12),
+                  const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: Text(
+                      'الرسائل النصية تحفظ محلياً على هذا الجهاز. النسخ السحابي والاستعادة غير متاحين حتى ربط مزود تخزين موثوق.',
+                      style: TextStyle(color: ChatColors.text2, height: 1.5),
+                    ),
+                  ),
                 ],
               ),
             ),

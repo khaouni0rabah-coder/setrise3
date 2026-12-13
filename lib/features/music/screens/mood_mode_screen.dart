@@ -3,6 +3,7 @@ import '../theme/app_colors.dart';
 import '../data/mock_tracks.dart';
 import '../widgets/music_card.dart';
 import 'now_playing_screen.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 
 class MoodModeScreen extends StatelessWidget {
   const MoodModeScreen({super.key});
@@ -23,6 +24,13 @@ class MoodModeScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 const Text('Mood Mode', style: TextStyle(color: MusicColors.text, fontSize: 22, fontWeight: FontWeight.w900)),
               ]),
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                'اختيارات مزاج تجريبية — لا توجد توصيات شخصية متصلة حالياً.',
+                style: TextStyle(color: MusicColors.text2, fontSize: 11),
+              ),
             ),
             Expanded(
               child: GridView.count(

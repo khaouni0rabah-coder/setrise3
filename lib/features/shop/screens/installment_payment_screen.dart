@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class InstallmentPaymentScreen extends StatefulWidget {
@@ -34,8 +35,10 @@ class _InstallmentPaymentScreenState extends State<InstallmentPaymentScreen> {
               const SizedBox(height: 20),
               Text('القسط الشهري: \$${monthly.toStringAsFixed(2)}', style: TextStyle(color: context.shopColors.brandViolet, fontSize: 20, fontWeight: FontWeight.w800)),
               const Spacer(),
+              const Text('الحساب تقديري فقط. لا توجد خدمة تمويل أو موافقة تقسيط متصلة.', style: TextStyle(color: Colors.orangeAccent, height: 1.4)),
+              const SizedBox(height: 12),
               GestureDetector(
-                onTap: () => Navigator.pop(context),
+                onTap: () => FeatureNotice.unavailable(context, 'تأكيد التقسيط'),
                 child: Container(
                   width: double.infinity, height: 52,
                   decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(14)),

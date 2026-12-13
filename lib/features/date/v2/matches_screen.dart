@@ -52,6 +52,8 @@ class _MatchesScreenState extends State<MatchesScreen> {
           child: Row(children: [
             Text('الرسائل', style: AvText.displayLarge.copyWith(color: c.textPrimary)),
             const Spacer(),
+            AvPill(text: 'تجربة محلية', icon: Icons.science_outlined, tint: c.info),
+            const SizedBox(width: AvSpace.s8),
             AvIconBtn(icon: _archivedView ? Icons.inbox : Icons.archive_outlined,
                 onTap: () => setState(() => _archivedView = !_archivedView)),
           ]),
@@ -216,7 +218,7 @@ class _ChatRowState extends State<_ChatRow> {
                                 textAlign: TextAlign.center,
                                 style: AvText.overline.copyWith(color: c.onPrimary))),
                       ]),
-                  ])))),
+                  ]))))),
         ]),
       );
     });
@@ -318,6 +320,22 @@ class _ThreadScreenState extends State<ThreadScreen> {
           ],
         ),
         body: Column(children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: c.info.withOpacity(0.08),
+                borderRadius: AvRadius.r(AvRadius.shop),
+                border: Border.all(color: c.info.withOpacity(0.25)),
+              ),
+              child: Text(
+                'محادثة تجريبية: الرسائل والردود تُحاكى محلياً وليست متصلة بمستخدمين حقيقيين.',
+                style: AvText.caption.copyWith(color: c.textSecondary),
+              ),
+            ),
+          ),
           Expanded(
             child: msgs.isEmpty
                 ? const AvEmpty(title: 'تطابق جديد ✨', body: 'ابدأ بسؤال جاهز بالأسفل.')

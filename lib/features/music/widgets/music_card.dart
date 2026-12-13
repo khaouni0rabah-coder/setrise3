@@ -49,7 +49,7 @@ class _MusicCardState extends State<MusicCard> {
                 _btn(Icons.share, MusicColors.text2, widget.onShare),
               ])),
               if (_dragX > 60) Positioned(top: 40, left: 20, child: Transform.rotate(angle: -0.2, child: Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), decoration: BoxDecoration(color: MusicColors.like, borderRadius: BorderRadius.circular(12)), child: const Text('LIKE', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900))))),
-              if (_dragX < -60) Positioned(top: 40, right: 20, child: Transform.rotate(angle: 0.2, child: Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), decoration: BoxDecoration(color: MusicColors.text2, borderRadius: BorderRadius.circular(12)), child: const Text('NEXT', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900))))),
+              if (_dragX < -60) Positioned(top: 40, right: 20, child: Transform.rotate(angle: 0.2, child: Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), decoration: BoxDecoration(color: MusicColors.text2, borderRadius: BorderRadius.circular(12)), child: const Text('SHARE', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900))))),
             ],
           ),
         ),

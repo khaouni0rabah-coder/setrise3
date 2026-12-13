@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class BundlesScreen extends StatelessWidget {
@@ -33,7 +34,7 @@ class BundlesScreen extends StatelessWidget {
                     ]),
                     const SizedBox(height: 10),
                     GestureDetector(
-                      onTap: () {},
+                      onTap: () => FeatureNotice.unavailable(context, 'bundles screen'),
                       child: Container(width: double.infinity, padding: const EdgeInsets.symmetric(vertical: 10), decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(12)), child: Center(child: Text('أضف للسلة', style: TextStyle(color: context.shopColors.onBrandViolet)))),
                     ),
                   ]),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/colors.dart';
 import '../data/conversations.dart';
 import '../models/models.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 
 class ForwardSheet {
   static void show(BuildContext context, {required Message message}) {
@@ -21,10 +22,7 @@ class ForwardSheet {
               leading: CircleAvatar(backgroundColor: ChatColors.surface, child: Text(conv.displayAvatar)),
               title: Text(conv.displayName, style: const TextStyle(color: ChatColors.text)),
               onTap: () {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('تم الإرسال إلى ${conv.displayName}'), backgroundColor: ChatColors.accent),
-                );
+                FeatureNotice.unavailable(context, 'إعادة توجيه الرسالة إلى ${conv.displayName}');
               },
             )),
           ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class ShopProfileScreen extends StatelessWidget {
@@ -22,7 +23,7 @@ class ShopProfileScreen extends StatelessWidget {
             const SizedBox(height: 20),
             // أزرار متابعة المتجر
             GestureDetector(
-              onTap: () {},
+              onTap: () => FeatureNotice.unavailable(context, 'shop profile screen'),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
                 decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(20)),

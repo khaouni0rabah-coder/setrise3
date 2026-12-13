@@ -1,22 +1,14 @@
-import 'dart:async';
-
+/// Upload is unavailable until an authenticated media-storage endpoint is
+/// configured. This service never fabricates a public URL or progress value.
 class UploadService {
-  double _progress = 0.0;
-  Stream<double> get uploadProgress => _progressStreamController.stream;
-  final _progressStreamController = StreamController<double>.broadcast();
+  Stream<double> get uploadProgress => const Stream<double>.empty();
 
   Future<String?> uploadMedia(String filePath) async {
-    // Simulate upload with progress
-    for (var i = 0; i <= 100; i += 10) {
-      await Future.delayed(const Duration(milliseconds: 200));
-      _progress = i / 100.0;
-      _progressStreamController.add(_progress);
+    if (filePath.trim().isEmpty) {
+      throw ArgumentError.value(filePath, 'filePath', 'مسار الوسائط مطلوب.');
     }
-    // Return a fake URL after upload
-    return 'https://setrise.app/media/uploaded_${DateTime.now().millisecondsSinceEpoch}.jpg';
-  }
-
-  void dispose() {
-    _progressStreamController.close();
+    throw UnsupportedError(
+      'رفع الوسائط غير متصل بخادم تخزين. لم يتم رفع الملف أو إنشاء رابط وهمي.',
+    );
   }
 }

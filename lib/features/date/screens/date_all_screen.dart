@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../data/mock_date_users.dart';
 import 'blind_date_screen.dart';
 import 'daily_questions_screen.dart';
@@ -31,7 +32,7 @@ class DateAllScreen extends StatelessWidget {
       'أنماط المواعدة': [
         ('موعد أعمى', Icons.visibility_off, const BlindDateScreen()),
         ('موعد سريع', Icons.flash_on, const SpeedDateScreen()),
-        ('اكتشاف (قديم)', Icons.explore, Scaffold(body: DiscoverTab(onNewMatch: () {}))),
+        ('اكتشاف (قديم)', Icons.explore, Scaffold(body: DiscoverTab(onNewMatch: () => FeatureNotice.unavailable(context, 'فتح محادثة التطابق')))),
         ('التطابقات (قديم)', Icons.favorite, const Scaffold(body: MatchesTab())),
         ('شاشة تطابق', Icons.celebration, MatchScreen(matchedUser: user)),
       ],

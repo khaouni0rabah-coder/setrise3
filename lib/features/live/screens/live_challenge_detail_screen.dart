@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class LiveChallengeDetailScreen extends StatefulWidget {
@@ -30,7 +31,7 @@ class _LiveChallengeDetailScreenState extends State<LiveChallengeDetailScreen> {
               const Text('40 / 100 هدية', style: TextStyle(color: LiveColors.text2)),
               const Spacer(),
               GestureDetector(
-                onTap: () {},
+                onTap: () => FeatureNotice.unavailable(context, 'live challenge detail screen'),
                 child: Container(
                   width: double.infinity, height: 52,
                   decoration: BoxDecoration(color: LiveColors.accent, borderRadius: BorderRadius.circular(14)),

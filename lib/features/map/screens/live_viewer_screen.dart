@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class LiveViewerScreen extends StatelessWidget {
@@ -22,7 +23,7 @@ class LiveViewerScreen extends StatelessWidget {
               const SizedBox(height: 24),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: MapColors.accent),
-                onPressed: () {},
+                onPressed: () => FeatureNotice.unavailable(context, 'مشاهدة البث المباشر'),
                 child: const Text('انضم للمشاهدة'),
               ),
             ]),

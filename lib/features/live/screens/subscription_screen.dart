@@ -13,6 +13,10 @@ class SubscriptionScreen extends StatelessWidget {
         child: Column(
           children: [
             _buildTopBar(context),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Text('قائمة الاشتراكات بيانات تجريبية وليست اشتراكات حسابات فعلية.', style: TextStyle(color: LiveColors.text2)),
+            ),
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.all(16),

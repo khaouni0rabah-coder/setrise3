@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class LoyaltyProgramScreen extends StatelessWidget {
@@ -29,13 +30,13 @@ class LoyaltyProgramScreen extends StatelessWidget {
                 leading: Icon(Icons.discount, color: context.shopColors.brandViolet),
                 title: Text('خصم \$5', style: TextStyle(color: context.shopColors.textPrimary)),
                 subtitle: Text('100 نقطة', style: TextStyle(color: context.shopColors.textSecondary)),
-                onTap: () {},
+                onTap: () => FeatureNotice.unavailable(context, 'loyalty program screen'),
               ),
               ListTile(
                 leading: Icon(Icons.discount, color: context.shopColors.brandViolet),
                 title: Text('خصم \$15', style: TextStyle(color: context.shopColors.textPrimary)),
                 subtitle: Text('250 نقطة', style: TextStyle(color: context.shopColors.textSecondary)),
-                onTap: () {},
+                onTap: () => FeatureNotice.unavailable(context, 'loyalty program screen'),
               ),
             ],
           ),

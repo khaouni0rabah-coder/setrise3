@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:setrise/features/news/data/mock_rize_posts.dart';
 import 'package:setrise/features/news/models/rize_post_model.dart';
 import 'package:setrise/features/news/utils/rize_post_filters.dart';
 
@@ -43,5 +44,30 @@ void main() {
 
   test('returns an empty list when no post matches', () {
     expect(filterRizePostsByHashtag(posts, '#notfound'), isEmpty);
+  });
+
+  test('filters the checked-in mock feed case-insensitively', () {
+    final result = filterRizePostsByHashtag(
+      generateMockRizePosts(),
+      '#FLUTTER',
+    );
+    expect(result, hasLength(1));
+    expect(result.single.id, '1');
+  });
+
+  test('does not match a hashtag that is only a prefix of another token', () {
+    final localPosts = [
+      RizePostModel(
+        id: 'prefix', userId: 'u1', userName: 'User One', username: '@user1',
+        text: 'This is #flutterish, not the Flutter tag.',
+      ),
+      RizePostModel(
+        id: 'exact', userId: 'u2', userName: 'User Two', username: '@user2',
+        text: 'The #flutter community is great.',
+      ),
+    ];
+
+    final result = filterRizePostsByHashtag(localPosts, 'flutter');
+    expect(result.map((post) => post.id), ['exact']);
   });
 }

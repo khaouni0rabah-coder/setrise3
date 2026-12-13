@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:setrise/core/theme/aurora.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../models/share_data.dart';
 
@@ -26,85 +27,61 @@ class _ShareSheetWidget extends StatefulWidget {
   State<_ShareSheetWidget> createState() => _ShareSheetWidgetState();
 }
 
-class _ShareSheetWidgetState extends State<_ShareSheetWidget>
-    with SingleTickerProviderStateMixin {
+class _ShareSheetWidgetState extends State<_ShareSheetWidget> {
   final _noteCtrl = TextEditingController();
-  bool _isSharing = false;
-  bool _isSuccess = false;
-  String? _selectedQuickUserId;
-  late AnimationController _anim;
-  late Animation<double> _scale;
-
-  @override
-  void initState() {
-    super.initState();
-    _anim = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 500));
-    _scale = CurvedAnimation(parent: _anim, curve: Curves.elasticOut);
-  }
 
   @override
   void dispose() {
     _noteCtrl.dispose();
-    _anim.dispose();
     super.dispose();
   }
 
   Color get _accent => widget.data.accentColor;
 
   // ─── عمليات المشاركة الأساسية ────────────────────────
-  Future<void> _shareToProfile() async {
-    if (widget.data.onShareToProfile != null) {
-      widget.data.onShareToProfile!();
-      Navigator.pop(context);
+  void _shareToProfile() {
+    final callback = widget.data.onShareToProfile;
+    if (callback == null) {
+      FeatureNotice.unavailable(context, 'إعادة النشر إلى الملف الشخصي');
       return;
     }
-    await _simulateShare('Posted to profile!');
-  }
-
-  Future<void> _shareToStory() async {
-    if (widget.data.onShareToStory != null) {
-      widget.data.onShareToStory!();
-      Navigator.pop(context);
-      return;
-    }
-    await _simulateShare('Added to your story!');
-  }
-
-  Future<void> _shareToQuickUser(QuickShareUser user) async {
-    setState(() => _selectedQuickUserId = user.id);
-    await _simulateShare('Sent to ${user.name} ✉️');
-    setState(() => _selectedQuickUserId = null);
-  }
-
-  Future<void> _simulateShare(String successMsg) async {
-    FocusScope.of(context).unfocus();
-    HapticFeedback.mediumImpact();
-    setState(() => _isSharing = true);
-    await Future.delayed(const Duration(milliseconds: 700));
-    if (!mounted) return;
-    setState(() {
-      _isSharing = false;
-      _isSuccess = true;
-    });
-    _anim.forward();
-    HapticFeedback.heavyImpact();
-    await Future.delayed(const Duration(milliseconds: 1400));
-    if (!mounted) return;
+    callback();
     Navigator.pop(context);
-    _showSnack(successMsg);
   }
 
-  void _copyLink() {
-    final link =
-        widget.data.link ?? 'https://setrise.app/item/${widget.data.id}';
-    Clipboard.setData(ClipboardData(text: link));
+  void _shareToStory() {
+    final callback = widget.data.onShareToStory;
+    if (callback == null) {
+      FeatureNotice.unavailable(context, 'إضافة المحتوى إلى القصة');
+      return;
+    }
+    callback();
+    Navigator.pop(context);
+  }
+
+  void _shareToQuickUser(QuickShareUser user) {
+    final callback = widget.data.onShareToUser;
+    if (callback == null) {
+      FeatureNotice.unavailable(context, 'إرسال المحتوى إلى ${user.name} عبر المحادثة');
+      return;
+    }
+    callback(user);
+    Navigator.pop(context);
+  }
+
+  Future<void> _copyLink() async {
+    final link = widget.data.link?.trim();
+    final uri = link == null ? null : Uri.tryParse(link);
+    if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+      FeatureNotice.unavailable(context, 'نسخ رابط عام؛ لم يتم إعداد نطاق وروابط عامة منشورة');
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: link));
+    if (!mounted) return;
     HapticFeedback.selectionClick();
-    if (widget.data.onCopyLink != null) {
-      widget.data.onCopyLink!();
-    }
+    widget.data.onCopyLink?.call();
     Navigator.pop(context);
-    _showSnack('Link copied!');
+    _showSnack('تم نسخ الرابط الممرّر إلى المشاركة.');
   }
 
   void _showSnack(String msg) {
@@ -170,7 +147,7 @@ class _ShareSheetWidgetState extends State<_ShareSheetWidget>
                     _QuickUsersRow(
                       users: widget.data.quickShareUsers!,
                       accent: _accent,
-                      selectedUserId: _selectedQuickUserId,
+                      selectedUserId: null,
                       onUserTap: _shareToQuickUser,
                     ),
                   ],
@@ -191,9 +168,6 @@ class _ShareSheetWidgetState extends State<_ShareSheetWidget>
                 ],
               ),
             ),
-            // مؤشر المشاركة (يظهر فوق الكل)
-            if (_isSharing || _isSuccess)
-              _SharingOverlay(isSuccess: _isSuccess, scale: _scale),
           ]),
         );
       },
@@ -202,9 +176,7 @@ class _ShareSheetWidgetState extends State<_ShareSheetWidget>
 
   // فتح خيارات مشاركة خارجية (يمكن أن تكون منفصلة)
   void _showExternalShareSheet() {
-    // يمكنك هنا فتح Bottom Sheet آخر أو الاعتماد على حزمة share_plus (لكننا نتجنب الخارجية)
-    // سنكتفي بعرض SnackBar تجريبية
-    _showSnack('External share coming soon');
+    FeatureNotice.unavailable(context, 'المشاركة الخارجية؛ لم تتم إضافة واجهة النظام بعد');
   }
 }
 
@@ -385,10 +357,7 @@ class _QuickShareRow extends StatelessWidget {
             icon: Icons.chat_rounded,
             label: 'Chat',
             color: AuroraColors.ofContext(context).success,
-            onTap: () {
-              // يمكن فتح قائمة المحادثات أو مشاركة سريعة
-              HapticFeedback.selectionClick();
-            },
+            onTap: () => FeatureNotice.unavailable(context, 'إرسال المحتوى إلى محادثة'),
           ),
           _QuickShareIcon(
             icon: Icons.link_rounded,
@@ -682,39 +651,3 @@ class _CancelButton extends StatelessWidget {
       );
 }
 
-class _SharingOverlay extends StatelessWidget {
-  final bool isSuccess;
-  final Animation<double> scale;
-  const _SharingOverlay({required this.isSuccess, required this.scale});
-
-  @override
-  Widget build(BuildContext context) => Positioned.fill(
-        child: Container(
-          color: Colors.black.withOpacity(0.85),
-          child: Center(
-            child: isSuccess
-                ? ScaleTransition(
-                    scale: scale,
-                    child:
-                        const Column(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.check_circle_rounded,
-                          color: SharColors.success, size: 64),
-                      SizedBox(height: 12),
-                      Text('Done!',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800)),
-                    ]),
-                  )
-                : const Column(mainAxisSize: MainAxisSize.min, children: [
-                    CircularProgressIndicator(
-                        color: Colors.white, strokeWidth: 3),
-                    SizedBox(height: 16),
-                    Text('Sharing...',
-                        style: TextStyle(color: Colors.white, fontSize: 14)),
-                  ]),
-          ),
-        ),
-      );
-}

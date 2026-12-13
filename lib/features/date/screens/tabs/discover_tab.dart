@@ -1,6 +1,7 @@
 // lib/features/date/screens/tabs/discover_tab.dart
 
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import 'package:flutter/services.dart';
 import 'package:setrise/core/theme/aurora.dart';
 import 'package:setrise/features/date/models/dating_profile_model.dart';
@@ -165,7 +166,7 @@ class _DatingAppBar extends StatelessWidget {
         const Spacer(),
         _BarBtn(icon: Icons.tune_rounded,   onTap: onFilter),
         const SizedBox(width: 8),
-        _BarBtn(icon: Icons.search_rounded, onTap: () {}),
+        _BarBtn(icon: Icons.search_rounded, onTap: () => FeatureNotice.unavailable(context, 'البحث في المواعدة')),
       ]),
     );
   }

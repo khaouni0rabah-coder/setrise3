@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../models/live_room_model.dart';
 import '../models/live_comment_model.dart';
@@ -19,7 +19,6 @@ import '../widgets/floating_hearts.dart';
 import '../widgets/unified_host_dashboard.dart';
 import '../widgets/guest_grid.dart';
 import '../widgets/vip_status_card.dart';
-import '../controllers/gift_controller.dart';
 import '../controllers/chat_live_controller.dart';
 import '../controllers/coin_controller.dart';
 import '../controllers/vip_controller.dart';
@@ -45,7 +44,6 @@ class LiveRoomScreen extends StatefulWidget {
 }
 
 class _LiveRoomScreenState extends State<LiveRoomScreen> {
-  final GiftController _giftCtrl = GiftController();
   final ChatLiveController _chatCtrl = ChatLiveController();
   final CoinController _coinCtrl = CoinController();
   final VipController _vipCtrl = VipController();
@@ -60,27 +58,9 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   final List<LiveCommentModel> _comments = List.from(mockLiveComments);
 
   void _sendGift(GiftModel gift) {
-    HapticFeedback.mediumImpact();
-    setState(() {
-      _giftCtrl.sendGift(gift);
-      _currentGiftEmoji = gift.animationEmoji;
-      _coinCtrl.spendCoins(gift.coinValue);
-      _comments.insert(
-        0,
-        LiveCommentModel(
-          id: 'gc_${DateTime.now().millisecondsSinceEpoch}',
-          userId: 'me',
-          userName: 'You',
-          text: 'أرسل ${gift.name}',
-          isGift: true,
-          giftEmoji: gift.animationEmoji,
-          sentAt: DateTime.now(),
-        ),
-      );
-    });
-    Future.delayed(const Duration(seconds: 2), () {
-      if (mounted) setState(() => _currentGiftEmoji = null);
-    });
+    // The displayed balance and gift catalogue are fixtures. Do not deduct
+    // preview coins or create a fake "gift sent" event without a gift backend.
+    FeatureNotice.unavailable(context, 'إرسال ${gift.name} وخصم العملات');
   }
 
   void _sendComment(String text) {
@@ -148,6 +128,30 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
         child: Stack(
           fit: StackFit.expand,
           children: [
+            // This route is a UI preview until a real RTC/video source is wired.
+            Positioned(
+              top: 8,
+              left: 0,
+              right: 0,
+              child: SafeArea(
+                child: Center(
+                  child: IgnorePointer(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.62),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: LiveColors.gold.withOpacity(0.55)),
+                      ),
+                      child: const Text(
+                        'معاينة محلية — لا يوجد بث أو هدايا حقيقية',
+                        style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
             // خلفية البث
             Container(
               color: LiveColors.surface,

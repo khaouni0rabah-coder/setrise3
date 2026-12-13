@@ -188,7 +188,7 @@ class _CommentsScreenState extends State<CommentsScreen>
         title: c.userName,
         subtitle: c.text,
         accentColor: widget.accent,
-        link: 'https://setrise.app/comment/${c.id}',
+        // No public comment permalink has been deployed yet.
       ),
     );
   }

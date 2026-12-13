@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class WalletLiveEarningsScreen extends StatelessWidget {
@@ -30,7 +31,7 @@ class WalletLiveEarningsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               GestureDetector(
-                onTap: () {},
+                onTap: () => FeatureNotice.unavailable(context, 'wallet live earnings screen'),
                 child: Container(
                   width: double.infinity,
                   height: 52,

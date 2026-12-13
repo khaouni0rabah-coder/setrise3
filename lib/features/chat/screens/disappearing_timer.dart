@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/colors.dart';
 
 class DisappearingTimerScreen extends StatefulWidget {
-  final Function(Duration?) onSet;
-  const DisappearingTimerScreen({super.key, required this.onSet});
+  final Function(Duration?)? onSet;
+  const DisappearingTimerScreen({super.key, this.onSet});
 
   @override
   State<DisappearingTimerScreen> createState() => _DisappearingTimerScreenState();
@@ -27,7 +28,16 @@ class _DisappearingTimerScreenState extends State<DisappearingTimerScreen> {
                 children: options.map((d) => ListTile(
                   title: Text(d == null ? 'إيقاف' : _format(d), style: const TextStyle(color: ChatColors.text)),
                   trailing: _selected == d ? const Icon(Icons.check, color: ChatColors.accent) : null,
-                  onTap: () { setState(() => _selected = d); widget.onSet(d); Navigator.pop(context); },
+                  onTap: () {
+                    final callback = widget.onSet;
+                    if (callback == null) {
+                      FeatureNotice.unavailable(context, 'حفظ إعداد مؤقت اختفاء الرسائل');
+                      return;
+                    }
+                    setState(() => _selected = d);
+                    callback(d);
+                    Navigator.pop(context);
+                  },
                 )).toList(),
               ),
             ),

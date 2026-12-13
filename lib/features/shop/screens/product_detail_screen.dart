@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 
 import '../models/product_model.dart';
 import '../theme/app_colors.dart';
@@ -6,6 +7,7 @@ import '../widgets/share_product_button.dart';
 import '../widgets/wishlist_button.dart';
 import '../widgets/shop_product_image.dart';
 import '../services/cart_service.dart';
+import '../controllers/wishlist_controller.dart';
 import '../../comment/screens/comments_screen.dart';
 
 class ProductDetailScreen extends StatelessWidget {
@@ -104,7 +106,13 @@ class ProductDetailScreen extends StatelessWidget {
                               color: context.shopColors.brandViolet),
                         ),
                         const SizedBox(width: 12),
-                        WishlistButton(isInWishlist: false, onToggle: () {}),
+                        AnimatedBuilder(
+                          animation: WishlistController(),
+                          builder: (context, _) => WishlistButton(
+                            isInWishlist: WishlistController().isInWishlist(product.id),
+                            onToggle: () => WishlistController().toggle(product),
+                          ),
+                        ),
                         const SizedBox(width: 12),
                         ShareProductButton(
                           productId: product.id,
@@ -151,7 +159,7 @@ class ProductDetailScreen extends StatelessWidget {
                         const SizedBox(width: 12),
                         Expanded(
                           child: GestureDetector(
-                            onTap: () {},
+                            onTap: () => FeatureNotice.unavailable(context, 'product detail screen'),
                             child: Container(
                               height: 50,
                               decoration: BoxDecoration(

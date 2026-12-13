@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/colors.dart';
 
 class DisappearingScreen extends StatefulWidget {
@@ -29,13 +30,20 @@ class _DisappearingScreenState extends State<DisappearingScreen> {
                 ],
               ),
             ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                'معاينة فقط: إعدادات اختفاء الرسائل غير محفوظة ولا تُطبّق على المحادثات حالياً.',
+                style: TextStyle(color: ChatColors.text2, height: 1.4),
+              ),
+            ),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: options.map((o) => ListTile(
                   title: Text(o, style: const TextStyle(color: ChatColors.text)),
                   trailing: _selected == o ? const Icon(Icons.check, color: ChatColors.accent) : null,
-                  onTap: () { setState(() => _selected = o); Navigator.pop(context); },
+                  onTap: () => FeatureNotice.unavailable(context, 'تطبيق إعداد اختفاء الرسائل على المحادثة'),
                 )).toList(),
               ),
             ),

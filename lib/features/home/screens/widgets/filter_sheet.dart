@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_colors.dart';
+import 'package:setrise/core/theme/aurora.dart';
 
 /// Lightweight discovery filters sheet used by the home screen.
 ///
-/// The selected values are returned through [onApply]; callers can connect
-/// them to a repository/query layer without coupling this widget to a backend.
+/// Preview-only controls. The discovery data source is not connected yet,
+/// so this sheet deliberately does not claim to filter the feed.
 class FilterSheet extends StatefulWidget {
-  const FilterSheet({super.key, required this.onApply});
-
-  final VoidCallback onApply;
+  const FilterSheet({super.key});
 
   @override
   State<FilterSheet> createState() => _FilterSheetState();
@@ -23,11 +21,10 @@ class _FilterSheetState extends State<FilterSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).brightness == Brightness.dark;
-    final background = tokens ? AppColors.background : Colors.white;
-    final foreground = tokens ? Colors.white : const Color(0xFF161A22);
-    final muted = tokens ? const Color(0xFFAAB2C5) : const Color(0xFF697386);
-    final accent = const Color(0xFF4CC9F0);
+    final colors = AuroraColors.ofContext(context);
+    final foreground = colors.textPrimary;
+    final muted = colors.textSecondary;
+    final accent = colors.secondary;
 
     return SafeArea(
       top: false,
@@ -75,6 +72,20 @@ class _FilterSheetState extends State<FilterSheet> {
                   child: const Text('إعادة ضبط'),
                 ),
               ],
+            ),
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: colors.secondary.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: colors.secondary.withValues(alpha: 0.22)),
+              ),
+              child: Text(
+                'معاينة فقط: لم تُربط هذه الاختيارات بمصدر المنشورات بعد.',
+                style: TextStyle(color: muted, fontSize: 12),
+              ),
             ),
             const SizedBox(height: 12),
             Text('العمر: ${_ageRange.start.round()}–${_ageRange.end.round()}',
@@ -126,11 +137,8 @@ class _FilterSheetState extends State<FilterSheet> {
             SizedBox(
               width: double.infinity,
               child: FilledButton(
-                onPressed: () {
-                  widget.onApply();
-                  Navigator.of(context).pop();
-                },
-                child: const Text('تطبيق'),
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('إغلاق'),
               ),
             ),
           ],

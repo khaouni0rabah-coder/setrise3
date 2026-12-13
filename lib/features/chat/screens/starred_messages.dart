@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/colors.dart';
 import '../models/models.dart';
 import '../widgets/bubble.dart';
@@ -29,7 +30,11 @@ class StarredScreen extends StatelessWidget {
                   ? const Center(child: Text('لا توجد رسائل مميزة', style: TextStyle(color: ChatColors.text2)))
                   : ListView.builder(
                       itemCount: starred.length,
-                      itemBuilder: (ctx, i) => MessageBubble(message: starred[i], onLongPress: (_) {}, onReact: (_, __) {}),
+                      itemBuilder: (ctx, i) => MessageBubble(
+                        message: starred[i],
+                        onLongPress: (_) => FeatureNotice.unavailable(ctx, 'إدارة الرسائل المميزة'),
+                        onReact: (_, __) => FeatureNotice.unavailable(ctx, 'التفاعل مع الرسائل المميزة'),
+                      ),
                     ),
             ),
           ],

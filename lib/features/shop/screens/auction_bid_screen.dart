@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import '../../../core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../models/auction_model.dart';
 
@@ -12,61 +12,88 @@ class AuctionBidScreen extends StatefulWidget {
 }
 
 class _AuctionBidScreenState extends State<AuctionBidScreen> {
-  final _amountCtrl = TextEditingController();
+  final TextEditingController _amountCtrl = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _amountCtrl.text = (widget.auction.currentBid + 5).toString();
+    _amountCtrl.text = (widget.auction.currentBid + 5).toStringAsFixed(2);
+  }
+
+  @override
+  void dispose() {
+    _amountCtrl.dispose();
+    super.dispose();
   }
 
   void _placeBid() {
-    HapticFeedback.mediumImpact();
-    final amount = double.tryParse(_amountCtrl.text) ?? widget.auction.currentBid + 5;
-    if (amount > widget.auction.currentBid) {
-      setState(() {
-        widget.auction.currentBid = amount;
-        widget.auction.highestBidderId = 'me';
-      });
+    final amount = double.tryParse(_amountCtrl.text.trim());
+    if (amount == null || !amount.isFinite || amount <= widget.auction.currentBid) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تمت المزايدة! السعر الجديد: \$$amount'), backgroundColor: context.shopColors.brandViolet),
+        const SnackBar(content: Text('أدخل مبلغاً صحيحاً أعلى من السعر الحالي.')),
       );
+      return;
     }
+    FeatureNotice.unavailable(context, 'المزايدة');
   }
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.shopColors;
     return Scaffold(
-      backgroundColor: context.shopColors.background,
+      backgroundColor: colors.background,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-              _buildTopBar(context),
+              Row(children: [
+                IconButton(
+                  tooltip: 'رجوع',
+                  onPressed: () => Navigator.pop(context),
+                  icon: Icon(Icons.arrow_back, color: colors.textPrimary),
+                ),
+                const SizedBox(width: 8),
+                Text('المزايدة', style: TextStyle(color: colors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
+              ]),
               const SizedBox(height: 20),
-              Text(widget.auction.productName, style: TextStyle(color: context.shopColors.textPrimary, fontSize: 24, fontWeight: FontWeight.w800)),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: colors.warning.withOpacity(0.45)),
+                ),
+                child: Text(
+                  'مزاد تجريبي للعرض فقط. لا يتم قبول عروض أو تحديث أسعار حقيقية حالياً.',
+                  style: TextStyle(color: colors.textSecondary, height: 1.4),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(widget.auction.productName, style: TextStyle(color: colors.textPrimary, fontSize: 24, fontWeight: FontWeight.w800)),
               const SizedBox(height: 10),
-              Text('السعر الحالي: \$${widget.auction.currentBid}', style: TextStyle(color: context.shopColors.brandViolet, fontSize: 28, fontWeight: FontWeight.w900)),
+              Text('السعر الحالي: \$${widget.auction.currentBid}', style: TextStyle(color: colors.brandViolet, fontSize: 28, fontWeight: FontWeight.w900)),
               const SizedBox(height: 20),
               TextField(
                 controller: _amountCtrl,
-                keyboardType: TextInputType.number,
-                style: TextStyle(color: context.shopColors.textPrimary, fontSize: 24),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                style: TextStyle(color: colors.textPrimary, fontSize: 22),
                 decoration: InputDecoration(
                   labelText: 'قيمة المزايدة',
-                  labelStyle: TextStyle(color: context.shopColors.textSecondary),
-                  filled: true, fillColor: context.shopColors.surface,
+                  labelStyle: TextStyle(color: colors.textSecondary),
+                  filled: true,
+                  fillColor: colors.surface,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
                 ),
               ),
               const Spacer(),
-              GestureDetector(
-                onTap: _placeBid,
-                child: Container(
-                  width: double.infinity, height: 56,
-                  decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(16)),
-                  child: Center(child: Text('تقديم المزايدة', style: TextStyle(color: context.shopColors.onBrandViolet, fontSize: 18, fontWeight: FontWeight.w800))),
+              SizedBox(
+                width: double.infinity,
+                height: 54,
+                child: FilledButton(
+                  onPressed: _placeBid,
+                  child: const Text('المزايدة غير متاحة حالياً'),
                 ),
               ),
             ],
@@ -75,10 +102,4 @@ class _AuctionBidScreenState extends State<AuctionBidScreen> {
       ),
     );
   }
-
-  Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: Icon(Icons.arrow_back, color: context.shopColors.textPrimary)),
-    const SizedBox(width: 12),
-    Text('المزايدة', style: TextStyle(color: context.shopColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w800)),
-  ]);
 }

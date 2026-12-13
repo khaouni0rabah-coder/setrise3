@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
 
 class LyricsScreen extends StatelessWidget {
@@ -9,28 +10,31 @@ class LyricsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: MusicColors.bg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(children: [
-                GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: MusicColors.text)),
-                const SizedBox(width: 12),
-                Text(trackTitle, style: const TextStyle(color: MusicColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
-              ]),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(24),
-                children: const [
-                  Text('[المقطع الأول]', style: TextStyle(color: MusicColors.accent, fontWeight: FontWeight.w700, fontSize: 16)),
-                  SizedBox(height: 12),
-                  Text('الكلمات تظهر هنا...', style: TextStyle(color: MusicColors.text2, height: 2)),
-                ],
+      appBar: AppBar(
+        backgroundColor: MusicColors.bg,
+        foregroundColor: MusicColors.text,
+        title: Text(trackTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.lyrics_outlined,
+                  size: 54, color: MusicColors.accent),
+              const SizedBox(height: 16),
+              const Text('الكلمات غير متاحة حالياً',
+                  style: TextStyle(color: MusicColors.text,
+                      fontSize: 18, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 8),
+              const Text(
+                'لم يتم ربط مزود كلمات الأغاني بعد. لن نعرض نصاً تجريبياً على أنه كلمات حقيقية.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: MusicColors.text2, height: 1.6),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

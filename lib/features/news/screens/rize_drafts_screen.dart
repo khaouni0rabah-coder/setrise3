@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../widgets/rize_draft_card.dart';
 import '../models/rize_post_model.dart';
@@ -35,12 +36,21 @@ class _RizeDraftsScreenState extends State<RizeDraftsScreen> {
             ),
             Expanded(
               child: _drafts.isEmpty
-                  ? const Center(child: Text('No drafts', style: TextStyle(color: NewsColors.textSecondary)))
+                  ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Text(
+                          'لا توجد مسودات Rize محفوظة. خدمة إنشاء وحفظ مسودات Rize غير موصولة بعد.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: NewsColors.textSecondary, height: 1.5),
+                        ),
+                      ),
+                    )
                   : ListView.builder(
                       itemCount: _drafts.length,
                       itemBuilder: (context, index) => RizeDraftCard(
                         draft: _drafts[index],
-                        onEdit: () {},
+                        onEdit: () => FeatureNotice.unavailable(context, 'تحرير مسودة Rize'),
                         onDelete: () {
                           setState(() => _drafts.removeAt(index));
                         },

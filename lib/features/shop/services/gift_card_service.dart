@@ -1,56 +1,22 @@
-// lib/features/shop/services/gift_card_service.dart
-//
-// خدمة بطاقات الهدايا — شراء البطاقات وإدارتها
-//
-// الإصلاحات:
-//   - تطبيق الدالة purchase فعلياً (بدل الدالة الفارغة)
-//   - إرجاع كود البطاقة المُشتراة
-//   - إضافة fetchGiftCards() و getBalance()
-//   - محاكاة زمن استجابة الشبكة
-
-import 'dart:math';
 import '../models/gift_card_model.dart';
-import '../data/mock_gift_cards.dart';
 
+/// Gift-card fulfillment is disabled until a payment gateway and issuer API
+/// are configured. A locally generated code is not a valid gift card.
 class GiftCardService {
-  /// شراء بطاقة هدية بقيمة معيّنة وإرسالها لبريد إلكتروني
-  /// يُرجِع كود البطاقة (16 رقماً)
+  List<double> get availableValues => const <double>[50, 100, 200, 500];
+  List<GiftCardModel> get purchasedCards => const <GiftCardModel>[];
+  double get totalPurchased => 0;
+
   Future<String> purchase(double amount, String email) async {
-    await Future.delayed(const Duration(seconds: 2));
-
-    // التحقق من القيمة المدعومة
-    if (!giftCardAmounts.contains(amount)) {
-      throw ArgumentError('قيمة البطاقة غير مدعومة. القيم المتاحة: $giftCardAmounts');
+    if (!availableValues.contains(amount)) {
+      throw ArgumentError.value(amount, 'amount', 'قيمة البطاقة غير مدعومة.');
     }
-
-    // توليد كود عشوائي (16 رقم)
-    final random = Random();
-    final code = List.generate(
-      16,
-      (_) => random.nextInt(10),
-    ).join();
-
-    // في تطبيق حقيقي: إرسال الكود لبريد المستلم + حفظه في DB
-    // هنا نخزّنه فقط في قائمة محلية (سيتم استبدالها بـ API)
-    _purchasedCards.add(GiftCardModel(
-      amount: amount,
-      recipientEmail: email,
-    ));
-    _purchasedCodes.add(code);
-
-    return code;
+    final normalizedEmail = email.trim();
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(normalizedEmail)) {
+      throw ArgumentError.value(email, 'email', 'أدخل بريداً إلكترونياً صحيحاً.');
+    }
+    throw UnsupportedError(
+      'إصدار بطاقات الهدايا غير متصل بمزود دفع ومصدر بطاقات. لم يتم إنشاء كود أو خصم أي مبلغ.',
+    );
   }
-
-  /// القيم المدعومة لبطاقات الهدايا
-  List<double> get availableValues => List.unmodifiable(giftCardAmounts);
-
-  /// البطاقات المشتراة (mock)
-  final List<GiftCardModel> _purchasedCards = [];
-  final List<String> _purchasedCodes = [];
-
-  List<GiftCardModel> get purchasedCards => List.unmodifiable(_purchasedCards);
-
-  /// إجمالي قيمة البطاقات المشتراة
-  double get totalPurchased =>
-      _purchasedCards.fold(0.0, (sum, c) => sum + c.amount);
 }

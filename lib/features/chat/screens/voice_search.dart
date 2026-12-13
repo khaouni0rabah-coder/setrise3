@@ -1,25 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/colors.dart';
 
-class VoiceSearchScreen extends StatefulWidget {
+class VoiceSearchScreen extends StatelessWidget {
   const VoiceSearchScreen({super.key});
-
-  @override
-  State<VoiceSearchScreen> createState() => _VoiceSearchScreenState();
-}
-
-class _VoiceSearchScreenState extends State<VoiceSearchScreen> with SingleTickerProviderStateMixin {
-  bool _listening = false;
-  late AnimationController _pulse;
-
-  @override
-  void initState() {
-    super.initState();
-    _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() { _pulse.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) {
@@ -27,26 +11,31 @@ class _VoiceSearchScreenState extends State<VoiceSearchScreen> with SingleTicker
       backgroundColor: ChatColors.bg,
       body: SafeArea(
         child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              GestureDetector(
-                onTap: () => setState(() => _listening = !_listening),
-                child: AnimatedBuilder(
-                  animation: _pulse,
-                  builder: (_, child) => Transform.scale(
-                    scale: _listening ? 1.0 + _pulse.value * 0.3 : 1.0,
-                    child: Container(
-                      width: 100, height: 100,
-                      decoration: BoxDecoration(color: _listening ? Colors.redAccent : ChatColors.accent, shape: BoxShape.circle),
-                      child: const Icon(Icons.mic, color: Colors.white, size: 48),
-                    ),
-                  ),
+          child: Padding(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.mic_off_outlined, color: ChatColors.text2, size: 64),
+                const SizedBox(height: 18),
+                const Text(
+                  'البحث الصوتي غير متصل',
+                  style: TextStyle(color: ChatColors.text, fontSize: 18, fontWeight: FontWeight.w800),
                 ),
-              ),
-              const SizedBox(height: 20),
-              Text(_listening ? 'استمع...' : 'اضغط للتحدث', style: const TextStyle(color: ChatColors.text, fontSize: 18)),
-            ],
+                const SizedBox(height: 8),
+                const Text(
+                  'لم يتم طلب إذن الميكروفون أو تشغيل التعرف على الكلام. ستتوفر الميزة بعد ربط محرك Speech Recognition.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: ChatColors.text2, height: 1.5),
+                ),
+                const SizedBox(height: 18),
+                OutlinedButton.icon(
+                  onPressed: () => FeatureNotice.unavailable(context, 'البحث الصوتي'),
+                  icon: const Icon(Icons.mic_off_outlined),
+                  label: const Text('غير متاح حالياً'),
+                ),
+              ],
+            ),
           ),
         ),
       ),

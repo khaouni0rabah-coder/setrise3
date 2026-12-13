@@ -9,7 +9,7 @@ class ChatSettingsScreen extends StatefulWidget {
 }
 
 class _ChatSettingsScreenState extends State<ChatSettingsScreen> {
-  bool _notify = true, _sound = true, _vibrate = true, _preview = true, _encrypt = false;
+  final bool _notify = true, _sound = true, _vibrate = true, _preview = true;
 
   @override
   Widget build(BuildContext context) {
@@ -32,19 +32,31 @@ class _ChatSettingsScreenState extends State<ChatSettingsScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(16),
                 children: [
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 14),
+                    child: Text(
+                      'هذه إعدادات معاينة فقط. الإشعارات والتشفير وتفضيلات الخصوصية لا تُحفظ ولا تُطبّق قبل ربط خدماتها.',
+                      style: TextStyle(color: ChatColors.text2, height: 1.5),
+                    ),
+                  ),
                   _Section(title: 'الإشعارات', children: [
-                    _Switch(title: 'تفعيل الإشعارات', value: _notify, onChanged: (v) => setState(() => _notify = v)),
-                    _Switch(title: 'الصوت', value: _sound, onChanged: (v) => setState(() => _sound = v)),
-                    _Switch(title: 'الاهتزاز', value: _vibrate, onChanged: (v) => setState(() => _vibrate = v)),
+                    _Switch(title: 'تفعيل الإشعارات', value: _notify, onChanged: null),
+                    _Switch(title: 'الصوت', value: _sound, onChanged: null),
+                    _Switch(title: 'الاهتزاز', value: _vibrate, onChanged: null),
                   ]),
                   const SizedBox(height: 16),
                   _Section(title: 'الخصوصية', children: [
-                    _Switch(title: 'معاينة الرسائل', value: _preview, onChanged: (v) => setState(() => _preview = v)),
-                    _Switch(title: 'التشفير', value: _encrypt, onChanged: (v) => setState(() => _encrypt = v)),
+                    _Switch(title: 'معاينة الرسائل', value: _preview, onChanged: null),
+                    _Switch(title: 'التشفير (غير متصل)', value: false, onChanged: null),
                   ]),
                   const SizedBox(height: 16),
                   _Section(title: 'النسخ الاحتياطي', children: [
-                    ListTile(title: const Text('نسخ احتياطي الآن', style: TextStyle(color: ChatColors.text)), trailing: const Icon(Icons.cloud_upload, color: ChatColors.accent), onTap: () {}),
+                    ListTile(
+                      title: const Text('نسخ احتياطي الآن', style: TextStyle(color: ChatColors.text2)),
+                      subtitle: const Text('خدمة النسخ السحابي غير متصلة'),
+                      trailing: const Icon(Icons.cloud_off, color: ChatColors.text2),
+                      enabled: false,
+                    ),
                   ]),
                 ],
               ),
@@ -74,7 +86,7 @@ class _Section extends StatelessWidget {
 class _Switch extends StatelessWidget {
   final String title;
   final bool value;
-  final Function(bool) onChanged;
+  final ValueChanged<bool>? onChanged;
   const _Switch({required this.title, required this.value, required this.onChanged});
 
   @override

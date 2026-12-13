@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../models/vip_system_model.dart';
 
@@ -45,7 +46,7 @@ class VipUpgradeScreen extends StatelessWidget {
                       )),
                       const SizedBox(height: 12),
                       GestureDetector(
-                        onTap: () {},
+                        onTap: () => FeatureNotice.unavailable(context, 'vip upgrade screen'),
                         child: Container(
                           width: double.infinity,
                           padding: const EdgeInsets.symmetric(vertical: 10),

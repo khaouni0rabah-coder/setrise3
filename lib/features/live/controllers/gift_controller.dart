@@ -2,12 +2,19 @@ import 'package:flutter/material.dart';
 import '../models/gift_model.dart';
 import '../data/mock_coins.dart';
 
+/// Preview-only gift state. A gift must not be deducted or recorded locally
+/// as if a server had accepted it.
 class GiftController extends ChangeNotifier {
-  int _balance = mockUserCoins;
+  final int _balance = mockUserCoins;
   int get balance => _balance;
+  bool get isPreviewData => true;
 
   void sendGift(GiftModel gift) {
-    _balance -= gift.coinValue;
-    notifyListeners();
+    if (gift.coinValue <= 0) {
+      throw ArgumentError.value(gift.coinValue, 'gift.coinValue');
+    }
+    throw UnsupportedError(
+      'خدمة الهدايا غير متصلة. لم يتم إرسال الهدية أو خصم العملات.',
+    );
   }
 }

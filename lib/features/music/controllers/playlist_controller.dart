@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
-import '../models/playlist_model.dart';
-import '../data/mock_playlists.dart';
 
+import '../models/playlist_model.dart';
+import '../services/library_service.dart';
+
+/// Local in-memory playlist controller. Shared across screens for this app
+/// session; cloud sync and durable persistence require a backend/storage layer.
 class PlaylistController extends ChangeNotifier {
-  List<PlaylistModel> _playlists = mockPlaylists;
-  List<PlaylistModel> get playlists => _playlists;
+  final LibraryService _service = LibraryService.instance;
+
+  List<PlaylistModel> get playlists => _service.playlists;
 
   void create(String name) {
-    _playlists.add(PlaylistModel(id: 'pl_${DateTime.now().millisecondsSinceEpoch}', name: name, coverEmoji: '🎵', creator: 'You', trackCount: 0));
+    _service.createPlaylist(name);
     notifyListeners();
   }
 }

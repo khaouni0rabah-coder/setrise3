@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 
 class BuyTogetherScreen extends StatelessWidget {
@@ -30,7 +31,7 @@ class BuyTogetherScreen extends StatelessWidget {
                   Text('\$150 بدلاً من \$180', style: TextStyle(color: context.shopColors.brandViolet, fontSize: 18, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 8),
                   GestureDetector(
-                    onTap: () {},
+                    onTap: () => FeatureNotice.unavailable(context, 'buy together screen'),
                     child: Container(
                       width: double.infinity, padding: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(color: context.shopColors.brandViolet, borderRadius: BorderRadius.circular(12)),

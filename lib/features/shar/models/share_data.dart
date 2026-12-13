@@ -34,6 +34,7 @@ class ShareData {
   final String title;
   final String? subtitle;
   final String? imageUrl;
+  /// A verified public URL. Do not synthesize links from fixture IDs.
   final String? link;
   final Color accentColor;
 
@@ -46,6 +47,7 @@ class ShareData {
   /// عمليات استدعاء مخصصة
   final VoidCallback? onShareToStory;
   final VoidCallback? onShareToProfile;
+  final ValueChanged<QuickShareUser>? onShareToUser;
   final VoidCallback? onCopyLink;
 
   const ShareData({
@@ -59,6 +61,7 @@ class ShareData {
     this.customOptions,
     this.onShareToStory,
     this.onShareToProfile,
+    this.onShareToUser,
     this.onCopyLink,
   });
 }

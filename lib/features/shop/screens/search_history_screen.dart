@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../data/mock_search_history.dart';
 
@@ -21,7 +22,7 @@ class SearchHistoryScreen extends StatelessWidget {
                   leading: Icon(Icons.history, color: context.shopColors.textSecondary),
                   title: Text(mockSearchHistory[i], style: TextStyle(color: context.shopColors.textPrimary)),
                   trailing: Icon(Icons.close, color: context.shopColors.textSecondary),
-                  onTap: () {},
+                  onTap: () => FeatureNotice.unavailable(context, 'search history screen'),
                 ),
               ),
             ),

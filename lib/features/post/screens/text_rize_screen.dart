@@ -5,6 +5,9 @@ import '../widgets/hashtag_suggestion.dart';
 import '../widgets/privacy_selector.dart';
 import '../widgets/publish_button.dart';
 import '../services/hashtag_service.dart';
+import '../services/draft_service.dart';
+import '../models/draft_model.dart';
+import 'package:setrise/core/widgets/feature_notice.dart';
 
 class TextRizeScreen extends StatefulWidget {
   const TextRizeScreen({super.key});
@@ -17,7 +20,7 @@ class _TextRizeScreenState extends State<TextRizeScreen> {
   final _textCtrl = TextEditingController();
   String _hashtags = '';
   String _privacy = 'Public';
-  bool _isPublishing = false;
+  bool _isSavingDraft = false;
 
   final _hashtagService = HashtagService();
 
@@ -27,20 +30,49 @@ class _TextRizeScreenState extends State<TextRizeScreen> {
     super.dispose();
   }
 
-  Future<void> _publish() async {
-    if (_textCtrl.text.trim().isEmpty) return;
-    setState(() => _isPublishing = true);
-    HapticFeedback.heavyImpact();
+  void _publish() {
+    if (_textCtrl.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('اكتب نصاً قبل محاولة النشر.')),
+      );
+      return;
+    }
+    HapticFeedback.selectionClick();
+    FeatureNotice.unavailable(context, 'نشر Rize وربطه بخادم المحتوى');
+  }
 
-    await Future.delayed(const Duration(seconds: 1));
-    if (!mounted) return;
-    Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Rize published!'),
-        backgroundColor: PostColors.accent,
-      ),
-    );
+  Future<void> _saveDraft() async {
+    final text = _textCtrl.text.trim();
+    if (text.isEmpty && _hashtags.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('أضف نصاً أو وسمًا قبل حفظ المسودة.')),
+      );
+      return;
+    }
+    setState(() => _isSavingDraft = true);
+    try {
+      await DraftService.instance.saveDraft(
+        DraftModel(
+          id: DateTime.now().microsecondsSinceEpoch.toString(),
+          caption: text,
+          hashtags: _hashtags.trim(),
+          savedAt: DateTime.now(),
+          filterSettings: <String, dynamic>{'privacy': _privacy},
+        ),
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم حفظ المسودة محلياً على هذا الجهاز.')),
+      );
+      Navigator.pop(context);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذّر حفظ المسودة: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _isSavingDraft = false);
+    }
   }
 
   @override
@@ -70,7 +102,10 @@ class _TextRizeScreenState extends State<TextRizeScreen> {
                     ),
                   ),
                   const Spacer(),
-                  const SizedBox(width: 28),
+                  TextButton(
+                    onPressed: _isSavingDraft ? null : _saveDraft,
+                    child: Text(_isSavingDraft ? 'جارٍ الحفظ…' : 'حفظ مسودة'),
+                  ),
                 ],
               ),
               const SizedBox(height: 20),
@@ -127,7 +162,7 @@ class _TextRizeScreenState extends State<TextRizeScreen> {
               // Publish Button
               PublishButton(
                 onPressed: _publish,
-                isLoading: _isPublishing,
+                label: 'النشر غير متاح حالياً',
               ),
               const SizedBox(height: 20),
             ],
