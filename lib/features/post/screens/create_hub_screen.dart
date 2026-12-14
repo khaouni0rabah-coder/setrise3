@@ -1,52 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../theme/app_colors.dart';
-import 'package:image_picker/image_picker.dart';
 import '../../live/screens/live_home_with_nav.dart';
-import 'editor_screen.dart';
 import 'gallery_screen.dart';
 import 'text_rize_screen.dart';
 import '../widgets/music_picker_sheet.dart';
-// import 'gallery_screen.dart'; // لاحقًا
-// import 'publish_screen.dart'; // عند اختيار منتج أو نص
 
 class CreateHubScreen extends StatelessWidget {
   const CreateHubScreen({super.key});
-
-  Future<void> _capture(BuildContext context, {required bool video}) async {
-    final picker = ImagePicker();
-    final XFile? f = video
-        ? await picker.pickVideo(source: ImageSource.camera, maxDuration: const Duration(minutes: 3))
-        : await picker.pickImage(source: ImageSource.camera);
-    if (f == null || !context.mounted) return;
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => EditorScreen(mediaPath: f.path, isVideo: video)),
-    );
-  }
-
-  void _cameraChoice(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: PostColors.surface,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.videocam, color: PostColors.accent),
-              title: const Text('تصوير فيديو', style: TextStyle(color: PostColors.textPrimary)),
-              onTap: () { Navigator.pop(ctx); _capture(context, video: true); },
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_camera, color: PostColors.accent),
-              title: const Text('التقاط صورة', style: TextStyle(color: PostColors.textPrimary)),
-              onTap: () { Navigator.pop(ctx); _capture(context, video: false); },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -90,7 +51,7 @@ class CreateHubScreen extends StatelessWidget {
                       icon: Icons.camera_alt_rounded,
                       label: 'Camera',
                       color: Colors.redAccent,
-                      onTap: () => _cameraChoice(context),
+                      onTap: () => GoRouter.of(context).push('/camera'),
                     ),
                     _OptionCard(
                       icon: Icons.photo_library_rounded,
