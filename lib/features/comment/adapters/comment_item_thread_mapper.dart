@@ -100,7 +100,7 @@ CommentThreadAuthor _mapAuthor(
     username: item.username,
     avatarUrl: item.avatarUrl,
     isVerified: isVerifiedUser?.call(item.authorId) ?? false,
-    isContentOwner:
-        contentOwnerId != null && item.authorId == contentOwnerId,
+    isContentOwner: (contentOwnerId ?? item.target.ownerId) != null &&
+        item.authorId == (contentOwnerId ?? item.target.ownerId),
   );
 }

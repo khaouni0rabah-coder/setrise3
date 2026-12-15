@@ -38,9 +38,11 @@ class CommentThreadController extends ChangeNotifier {
   final Set<String> _busySave = {};
 
   List<CommentItem> get comments => List.unmodifiable(_comments);
-  Map<String, List<CommentItem>> get replies => Map.unmodifiable(
-        _replies.map((key, value) => MapEntry(key, List.unmodifiable(value))),
-      );
+  Map<String, List<CommentItem>> get replies =>
+      Map<String, List<CommentItem>>.unmodifiable(<String, List<CommentItem>>{
+        for (final entry in _replies.entries)
+          entry.key: List<CommentItem>.unmodifiable(entry.value),
+      });
 
   CommentLoadStatus status = CommentLoadStatus.idle;
   String? errorMessage;

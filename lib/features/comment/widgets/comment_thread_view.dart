@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -134,6 +136,7 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
   bool _showAllLoadedReplies = false;
   bool _isLongPressed = false;
   bool _hasEntered = false;
+  Timer? _entranceTimer;
   bool _isHorizontalDragging = false;
   double _horizontalDragDelta = 0;
 
@@ -149,9 +152,19 @@ class _CommentThreadNodeTileState extends State<_CommentThreadNodeTile> {
     final delay = Duration(
       milliseconds: (widget.entranceIndex * 28).clamp(0, 168).toInt(),
     );
-    Future<void>.delayed(delay, () {
-      if (mounted) setState(() => _hasEntered = true);
-    });
+    if (delay == Duration.zero) {
+      _hasEntered = true;
+    } else {
+      _entranceTimer = Timer(delay, () {
+        if (mounted) setState(() => _hasEntered = true);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _entranceTimer?.cancel();
+    super.dispose();
   }
 
   @override
