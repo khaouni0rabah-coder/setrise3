@@ -14,15 +14,15 @@ class MusicSelector extends StatelessWidget {
         const Text('موسيقى', style: TextStyle(color: LiveColors.text, fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-          _track('🎵', 'هادي'),
-          _track('🎸', 'روك'),
-          _track('🎹', 'كلاسيك'),
+          _track(context, '🎵', 'هادي'),
+          _track(context, '🎸', 'روك'),
+          _track(context, '🎹', 'كلاسيك'),
         ]),
       ]),
     );
   }
 
-  Widget _track(String emoji, String label) => GestureDetector(
+  Widget _track(BuildContext context, String emoji, String label) => GestureDetector(
     onTap: () => FeatureNotice.unavailable(context, 'music selector'),
     child: Column(children: [
       Container(width: 44, height: 44, decoration: BoxDecoration(color: LiveColors.accent.withOpacity(0.1), borderRadius: BorderRadius.circular(12)), child: Center(child: Text(emoji, style: const TextStyle(fontSize: 22)))),
