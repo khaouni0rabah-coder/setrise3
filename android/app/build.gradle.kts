@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // builtInKotlin is explicitly disabled in gradle.properties, so apply the
@@ -12,7 +14,7 @@ rootProject.extensions.extraProperties.set("setriseFlutterCompileSdk", setriseFl
 
 // Release signing must use an uploader-owned keystore. Never silently sign a
 // release artifact with the Android debug certificate.
-val releaseProperties = java.util.Properties()
+val releaseProperties = Properties()
 val releasePropertiesFile = rootProject.file("key.properties")
 if (releasePropertiesFile.exists()) {
     releasePropertiesFile.inputStream().use { releaseProperties.load(it) }
