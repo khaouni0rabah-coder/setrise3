@@ -91,6 +91,7 @@ class CommentThreadView extends StatelessWidget {
 
 class _CommentThreadNodeTile extends StatefulWidget {
   const _CommentThreadNodeTile({
+    super.key,
     required this.node,
     required this.isRoot,
     required this.entranceIndex,

@@ -115,6 +115,7 @@ class ApiClient {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
+      case DioExceptionType.transformTimeout:
         return Exception('انتهت مهلة الاتصال');
       case DioExceptionType.connectionError:
         return Exception('تعذر الاتصال بالخادم');

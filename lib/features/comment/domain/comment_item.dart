@@ -28,7 +28,7 @@ class CommentItem {
     this.avatarUrl,
     this.parentId,
     this.rootCommentId,
-    this.attachments = const [],
+    List<CommentAttachment> attachments = const [],
     this.editedAt,
     this.likeCount = 0,
     this.replyCount = 0,

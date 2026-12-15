@@ -64,7 +64,7 @@ class _ShareSheetState extends State<_ShareSheet> {
       FeatureNotice.unavailable(context, 'نسخ رابط المنشور؛ لم يتم إعداد رابط عام موثّق');
       return;
     }
-    await Clipboard.setData(ClipboardData(text: link));
+    await Clipboard.setData(ClipboardData(text: link!));
     if (!mounted) return;
     HapticFeedback.selectionClick();
     Navigator.pop(context);

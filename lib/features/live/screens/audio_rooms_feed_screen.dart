@@ -83,7 +83,7 @@ class AudioRoomsFeedScreen extends StatelessWidget {
                         style: const TextStyle(fontSize: 24),
                       ),
                     ),
-                    Positioned(
+                    PositionedDirectional(
                       bottom: 0,
                       end: 0,
                       child: Container(

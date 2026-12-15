@@ -76,7 +76,7 @@ class _ShareSheetWidgetState extends State<_ShareSheetWidget> {
       FeatureNotice.unavailable(context, 'نسخ رابط عام؛ لم يتم إعداد نطاق وروابط عامة منشورة');
       return;
     }
-    await Clipboard.setData(ClipboardData(text: link));
+    await Clipboard.setData(ClipboardData(text: link!));
     if (!mounted) return;
     HapticFeedback.selectionClick();
     widget.data.onCopyLink?.call();

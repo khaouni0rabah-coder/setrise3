@@ -3,6 +3,7 @@ import 'package:setrise/features/comment/domain/comment_item.dart';
 import 'package:setrise/features/comment/domain/comment_target.dart';
 import 'package:setrise/features/comment/models/comment_thread_node.dart';
 import 'package:setrise/features/comment/screens/comment_thread_screen.dart';
+import 'package:setrise/features/comment/widgets/comment_thread_view.dart';
 import 'package:setrise/features/comment/widgets/comments_sheet.dart';
 
 /// Typed entry points shared by feed cards, details and product pages.
