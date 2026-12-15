@@ -61,6 +61,9 @@ PYEOF
 # Python zipfile drops the executable bit, so restore it before running Gradle.
 chmod +x "$work_dir/gradle-${gradle_version}/bin/gradle"
 mkdir -p "$work_dir/wrapper-gen"
+# Gradle 9 refuses to run in a directory without a settings file, even for
+# the built-in `wrapper` task, so create an empty one.
+: > "$work_dir/wrapper-gen/settings.gradle"
 (cd "$work_dir/wrapper-gen" && "$work_dir/gradle-${gradle_version}/bin/gradle" --no-daemon -q wrapper \
   --gradle-version "$gradle_version" \
   --gradle-distribution-sha256-sum "$distribution_sha256")
