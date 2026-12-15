@@ -18,9 +18,9 @@ class ReportScreen extends StatelessWidget {
               const SizedBox(height: 20),
               const Text('إبلاغ عن محتوى', style: TextStyle(color: LiveColors.text, fontSize: 18, fontWeight: FontWeight.w800)),
               const SizedBox(height: 12),
-              _reason('محتوى غير لائق'),
-              _reason('انتهاك حقوق'),
-              _reason('احتيال'),
+              _reason(context, 'محتوى غير لائق'),
+              _reason(context, 'انتهاك حقوق'),
+              _reason(context, 'احتيال'),
               const Spacer(),
               GestureDetector(
                 onTap: () => FeatureNotice.unavailable(context, 'report screen'),
@@ -37,7 +37,7 @@ class ReportScreen extends StatelessWidget {
     );
   }
 
-  Widget _reason(String text) => GestureDetector(
+  Widget _reason(BuildContext context, String text) => GestureDetector(
     onTap: () => FeatureNotice.unavailable(context, 'report screen'),
     child: Container(
       margin: const EdgeInsets.only(bottom: 8),
