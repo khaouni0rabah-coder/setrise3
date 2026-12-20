@@ -106,6 +106,12 @@ kotlin {
     }
 }
 
+dependencies {
+    // Same dependency the official Tencent example app declares in
+    // example/android/app/build.gradle.
+    implementation("com.tencent.tav:libpag:4.4.35-harfbuzz")
+}
+
 flutter {
     source = "../.."
 }

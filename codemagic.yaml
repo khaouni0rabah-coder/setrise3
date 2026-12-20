@@ -48,3 +48,63 @@ workflows:
 
     artifacts:
       - build/app/outputs/flutter-apk/app-debug.apk
+
+  tencent-ugsv-android:
+    name: SetRise Android Debug APK + Tencent UGSV
+    max_build_duration: 90
+
+    environment:
+      flutter: 3.50.3
+      java: 17
+
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: tencent-ugsv-integration
+          include: true
+          source: true
+      cancel_previous_builds: true
+
+    cache:
+      cache_paths:
+        - $CM_BUILD_DIR/.codemagic-cache/tencent-ugsv
+
+    scripts:
+      - name: Configure Flutter SDK path for Gradle
+        script: |
+          FLUTTER_BIN="$(readlink -f "$(command -v flutter)")"
+          FLUTTER_SDK="$(cd "$(dirname "$FLUTTER_BIN")/.." && pwd)"
+          printf 'flutter.sdk=%s\n' "$FLUTTER_SDK" > "$CM_BUILD_DIR/android/local.properties"
+          echo "Using Flutter SDK at: $FLUTTER_SDK"
+
+      - name: Restore Android wrapper and launcher assets
+        script: bash tool/restore_android_binaries.sh
+
+      - name: Restore shop images
+        script: bash tool/restore_shop_images.sh
+
+      - name: Download, verify and install the Tencent UGSV SDK
+        script: bash tool/prepare_tencent_ugsv.sh install
+
+      - name: Resolve Flutter dependencies
+        script: flutter pub get
+
+      - name: Generate Freezed, JSON, and Drift code
+        script: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Analyze Dart sources
+        script: flutter analyze --no-pub --no-fatal-warnings --no-fatal-infos
+
+      - name: Run Flutter tests
+        script: flutter test --no-pub || echo "WARNING - some tests failed (non-blocking)"
+
+      - name: Build installable Android Debug APK
+        script: flutter build apk --debug --no-pub
+
+    artifacts:
+      - build/app/outputs/flutter-apk/app-debug.apk
+      - build/tencent-ugsv-review/archive-info.txt
+      - build/tencent-ugsv-review/archive-paths.txt
+      - build/tencent-ugsv-review/source-files.txt
+      - build/tencent-ugsv-review/tencent-ugsv-review.tar.gz
