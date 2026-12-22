@@ -31,6 +31,11 @@ workflows:
       - name: Restore shop images
         script: bash tool/restore_shop_images.sh
 
+      # Temporary, for the tencent-ugsv-integration branch only: pubspec.yaml
+      # depends on packages/tencent_ugsv, which this step creates.
+      - name: Download, verify and install the Tencent UGSV SDK
+        script: bash tool/prepare_tencent_ugsv.sh install
+
       - name: Resolve Flutter dependencies
         script: flutter pub get
 
