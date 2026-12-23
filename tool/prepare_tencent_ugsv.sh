@@ -102,6 +102,8 @@ install_sdk() {
   mkdir -p "$PKG_DIR"
   cp -a "$plugin_dir/." "$PKG_DIR/"
   echo "Installed plugin -> ${PKG_DIR#"$ROOT"/}"
+  # AGP rejects the vendor's fileTree(*.aar); declare the .aar files via flatDir.
+  python3 -I "$ROOT/tool/tencent_ugsv_patch_gradle.py" "$PKG_DIR" || exit 1
   ls -l "$PKG_DIR"/android/libs
 
   res_src="$(find "$WORK" -type d -ipath '*/Resource/Android/resource' -not -path '*/__MACOSX/*' | sort | sed -n '1p')"
