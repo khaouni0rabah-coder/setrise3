@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import '../theme/app_colors.dart';
 import '../../live/screens/live_home_with_nav.dart';
 import '../data/filters_data.dart';
@@ -68,12 +67,6 @@ class CreateHubScreen extends StatelessWidget {
                   mainAxisSpacing: 16,
                   childAspectRatio: 1.1,
                   children: [
-                    _OptionCard(
-                      icon: Icons.camera_alt_rounded,
-                      label: 'Camera',
-                      color: Colors.redAccent,
-                      onTap: () => GoRouter.of(context).push('/camera'),
-                    ),
                     _OptionCard(
                       icon: Icons.photo_library_rounded,
                       label: 'Gallery',

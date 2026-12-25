@@ -11,7 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/sectioned_list_row.dart';
-import '../../studio/theme/studio_theme_provider.dart';
+import '../../../core/theme/app_theme.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -29,7 +29,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = AuroraColors.of(Theme.of(context).brightness);
-    final themeMode = ref.watch(studioThemeModeProvider);
+    final themeMode = ref.watch(auroraThemeModeProvider);
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -187,7 +187,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           onChanged: (mode) {
                             if (mode == null) return;
                             ref
-                                .read(studioThemeModeProvider.notifier)
+                                .read(auroraThemeModeProvider.notifier)
                                 .setMode(mode);
                           },
                         ),

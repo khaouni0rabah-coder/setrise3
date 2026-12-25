@@ -1,8 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:setrise/core/widgets/feature_notice.dart';
-import 'package:go_router/go_router.dart';
-import '../../studio/navigation/studio_import.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:video_player/video_player.dart';
 import '../widgets/music_picker_sheet.dart';
@@ -85,18 +83,11 @@ class _EditorScreenState extends State<EditorScreen> {
   }
 
   void _openAdvanced() {
-    final v = _video;
-    final ready = widget.isVideo && v != null && v.value.isInitialized;
-    _video?.pause();
-    _audio.pause();
-    GoRouter.of(context).push(
-      '/editor',
-      extra: StudioImport(
-        path: widget.mediaPath,
-        isVideo: widget.isVideo,
-        durationUs: ready ? v!.value.duration.inMicroseconds : 5000000,
-        width: ready ? v!.value.size.width.toInt() : 1080,
-        height: ready ? v!.value.size.height.toInt() : 1920,
+    // The old advanced editor was removed. Full editing now happens in
+    // "Tencent Studio" (Create screen), which does not accept media from here.
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Advanced editing is now in Tencent Studio (Create screen).'),
       ),
     );
   }
