@@ -30,7 +30,6 @@ dependencies:
   # ─── 📷 Camera ──────────────────────────────────────────────────────────
 
   # ─── 📁 Gallery ─────────────────────────────────────────────────────────
-  wechat_assets_picker: ^9.3.0
   photo_manager: ^3.0.0
 
   # ─── ✂️ Video editing ───────────────────────────────────────────────────
@@ -49,17 +48,13 @@ dependencies:
   just_audio: ^0.9.40
 
   # ─── 🗄️ Drafts ──────────────────────────────────────────────────────────
-  drift: ^2.20.0
-  sqlite3_flutter_libs: ^0.5.24
 
   # ─── ☁️ Background upload ───────────────────────────────────────────────
-  background_downloader: ^9.5.4
   dio: ^5.7.0
 
   # ─── 🎭 Face detection & background removal ─────────────────────────────
 
   # ─── 😀 Stickers / text ─────────────────────────────────────────────────
-  emoji_picker_flutter: ^3.1.0
   detectable_text_field: ^3.0.2
 
   # ─── 🖼️ Image editor ────────────────────────────────────────────────────
@@ -81,8 +76,6 @@ dependencies:
   path: ^1.9.0
   uuid: ^4.5.1
   collection: ^1.18.0
-  freezed_annotation: ^3.0.0
-  json_annotation: ^4.9.0
   file_picker: ^8.1.3
 
   # ─── 💾 Save to gallery ─────────────────────────────────────────────────
@@ -104,24 +97,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^4.0.0
 
-  build_runner: ^2.4.13
-  freezed: ^3.0.0
-  json_serializable: ^6.8.0
-  drift_dev: ^2.20.0
   mocktail: ^1.0.4
-
-# video_editor_2 pins 0.6.x, whose Android Gradle script calls the removed
-# jcenter() API. 0.7.2+ keeps the thumbnail API and uses mavenCentral().
-dependency_overrides:
-  get_thumbnail_video: ^0.7.2
-  # Whisper imports this package name, but its Android plugin duplicates the
-  # full FFmpeg plugin. The local shim forwards its Dart API to the full plugin.
-  ffmpeg_kit_flutter_new_min:
-    path: third_party/ffmpeg_kit_flutter_new_min_shim
-  # record 5.2.1 locks in the broken Linux implementation; the local 1.1.1
-  # fork restores current startStream and hasPermission API compatibility.
-  record_linux:
-    path: third_party/record_linux
 
 flutter:
   uses-material-design: true

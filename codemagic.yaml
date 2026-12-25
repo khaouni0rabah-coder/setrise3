@@ -39,9 +39,6 @@ workflows:
       - name: Resolve Flutter dependencies
         script: flutter pub get
 
-      - name: Generate Freezed, JSON, and Drift code
-        script: dart run build_runner build --delete-conflicting-outputs
-
       - name: Analyze Dart sources
         script: flutter analyze --no-pub --no-fatal-warnings --no-fatal-infos
 
@@ -100,9 +97,6 @@ workflows:
       - name: Resolve Flutter dependencies
         script: flutter pub get
 
-      - name: Generate Freezed, JSON, and Drift code
-        script: dart run build_runner build --delete-conflicting-outputs
-
       - name: Analyze Dart sources
         script: flutter analyze --no-pub --no-fatal-warnings --no-fatal-infos
 
@@ -111,7 +105,7 @@ workflows:
 
       - name: Build installable Android Debug APK
         script: |
-          flutter build apk --debug --no-pub \
+          flutter build apk --debug --no-pub --target-platform android-arm64 \
             --dart-define=TENCENT_LICENSE_URL="${TENCENT_LICENSE_URL:-}" \
             --dart-define=TENCENT_LICENSE_KEY="${TENCENT_LICENSE_KEY:-}"
 
