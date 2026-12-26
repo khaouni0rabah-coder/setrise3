@@ -31,11 +31,6 @@ workflows:
       - name: Restore shop images
         script: bash tool/restore_shop_images.sh
 
-      # Temporary, for the tencent-ugsv-integration branch only: pubspec.yaml
-      # depends on packages/tencent_ugsv, which this step creates.
-      - name: Download, verify and install the Tencent UGSV SDK
-        script: bash tool/prepare_tencent_ugsv.sh install
-
       - name: Resolve Flutter dependencies
         script: flutter pub get
 
@@ -51,16 +46,11 @@ workflows:
     artifacts:
       - build/app/outputs/flutter-apk/app-debug.apk
 
-  tencent-ugsv-android:
-    name: SetRise Android Debug APK + Tencent UGSV
-    max_build_duration: 90
+  imgly-android:
+    name: SetRise Android Debug APK + IMG.LY
+    max_build_duration: 60
 
     environment:
-      # After creating the Codemagic variable group "tencent_ugsv" (variables
-      # TENCENT_LICENSE_URL and TENCENT_LICENSE_KEY, both secure), uncomment
-      # these two lines:
-      # groups:
-      #   - tencent_ugsv
       flutter: 3.50.3
       java: 17
 
@@ -68,14 +58,10 @@ workflows:
       events:
         - push
       branch_patterns:
-        - pattern: tencent-ugsv-integration
+        - pattern: imgly-integration
           include: true
           source: true
       cancel_previous_builds: true
-
-    cache:
-      cache_paths:
-        - $CM_BUILD_DIR/.codemagic-cache/tencent-ugsv
 
     scripts:
       - name: Configure Flutter SDK path for Gradle
@@ -91,49 +77,17 @@ workflows:
       - name: Restore shop images
         script: bash tool/restore_shop_images.sh
 
-      - name: Download, verify and install the Tencent UGSV SDK
-        script: bash tool/prepare_tencent_ugsv.sh install
-
       - name: Resolve Flutter dependencies
         script: flutter pub get
+
+      - name: Print IMG.LY package source (read-only)
+        script: bash tool/print_imgly_sdk.sh
 
       - name: Analyze Dart sources
         script: flutter analyze --no-pub --no-fatal-warnings --no-fatal-infos
 
-      - name: Run Flutter tests
-        script: flutter test --no-pub || echo "WARNING - some tests failed (non-blocking)"
-
       - name: Build installable Android Debug APK
-        script: |
-          flutter build apk --debug --no-pub --target-platform android-arm64 \
-            --dart-define=TENCENT_LICENSE_URL="${TENCENT_LICENSE_URL:-}" \
-            --dart-define=TENCENT_LICENSE_KEY="${TENCENT_LICENSE_KEY:-}"
+        script: flutter build apk --debug --no-pub --target-platform android-arm64
 
     artifacts:
       - build/app/outputs/flutter-apk/app-debug.apk
-      - build/tencent-ugsv-review/archive-info.txt
-      - build/tencent-ugsv-review/archive-paths.txt
-      - build/tencent-ugsv-review/source-files.txt
-      - build/tencent-ugsv-review/tencent-ugsv-review.tar.gz
-
-
-  imgly-inspect:
-    name: IMG.LY inspect only (no app build)
-    max_build_duration: 15
-
-    environment:
-      flutter: 3.50.3
-      java: 17
-
-    # No triggering block: this workflow runs only when started by hand.
-    scripts:
-      - name: Resolve IMG.LY packages and save their source
-        script: bash tool/inspect_imgly_sdk.sh
-
-    artifacts:
-      - build/imgly-review/environment.txt
-      - build/imgly-review/pub-get.log
-      - build/imgly-review/summary.txt
-      - build/imgly-review/packages.txt
-      - build/imgly-review/probe-pubspec.lock
-      - build/imgly-review/imgly-packages.tar.gz
