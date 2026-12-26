@@ -48,7 +48,10 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "app.setrise.setrise"
+        // Test builds can override the id with SETRISE_APPLICATION_ID (set only in
+        // the Tencent trial workflow). Without it the real id is used.
+        applicationId = System.getenv("SETRISE_APPLICATION_ID")?.takeIf { it.isNotBlank() }
+            ?: "app.setrise.setrise"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

@@ -56,11 +56,13 @@ workflows:
     max_build_duration: 90
 
     environment:
-      # After creating the Codemagic variable group "tencent_ugsv" (variables
-      # TENCENT_LICENSE_URL and TENCENT_LICENSE_KEY, both secure), uncomment
-      # these two lines:
-      # groups:
-      #   - tencent_ugsv
+      # Variable group "tencent_ugsv" holds TENCENT_LICENSE_URL and
+      # TENCENT_LICENSE_KEY (both secure). SETRISE_APPLICATION_ID makes this
+      # trial build install as a separate neutral app.
+      groups:
+        - tencent_ugsv
+      vars:
+        SETRISE_APPLICATION_ID: app.test.editor
       flutter: 3.50.3
       java: 17
 
