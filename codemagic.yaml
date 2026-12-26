@@ -15,6 +15,9 @@ workflows:
         - pattern: main
           include: true
           source: false
+        - pattern: test1
+          include: true
+          source: true
       cancel_previous_builds: true
 
     scripts:
@@ -59,9 +62,6 @@ workflows:
         - push
       branch_patterns:
         - pattern: imgly-integration
-          include: true
-          source: true
-        - pattern: vectoria
           include: true
           source: true
       cancel_previous_builds: true
