@@ -4,6 +4,7 @@ import '../../user/screens/user_preview_sheet.dart';
 import '../data/mock_live_rooms.dart';
 import '../models/live_room_model.dart';
 import 'live_room_screen.dart';
+import 'stream_settings_screen.dart';
 
 Widget _cover(BuildContext context, LiveRoomModel r, {required bool liked}) =>
     Container(
@@ -52,6 +53,51 @@ Widget _cover(BuildContext context, LiveRoomModel r, {required bool liked}) =>
       ]),
     );
 
+
+void _prepareLive(BuildContext context) {
+  var title = '';
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (sheet) => Padding(
+      padding: EdgeInsets.fromLTRB(
+          16, 16, 16, 16 + MediaQuery.viewInsetsOf(sheet).bottom),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        TextField(
+          maxLength: 60,
+          onChanged: (v) => title = v,
+          decoration: const InputDecoration(labelText: 'عنوان البث'),
+        ),
+        TextButton.icon(
+          icon: const Icon(Icons.tune),
+          label: const Text('إعدادات البث'),
+          onPressed: () => Navigator.push(sheet,
+              MaterialPageRoute(builder: (_) => const StreamSettingsScreen())),
+        ),
+        FilledButton(
+          onPressed: () {
+            Navigator.pop(sheet);
+            Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => LiveRoomScreen(
+                        isHost: true,
+                        room: LiveRoomModel(
+                            id: 'my_live',
+                            hostId: 'u1',
+                            hostName: 'Ahmed K.',
+                            hostAvatar: '🧑',
+                            title: title.trim().isEmpty
+                                ? 'بثي المباشر'
+                                : title.trim()))));
+          },
+          child: const Text('ابدأ البث (معاينة)'),
+        ),
+      ]),
+    ),
+  );
+}
+
 class LiveFeedScreen extends StatefulWidget {
   const LiveFeedScreen({super.key});
   @override
@@ -72,17 +118,7 @@ class _LiveFeedScreenState extends State<LiveFeedScreen> {
         child: FilledButton.icon(
           icon: const Icon(Icons.videocam),
           label: const Text('ابدأ بث (معاينة)'),
-          onPressed: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (_) => LiveRoomScreen(
-                      isHost: true,
-                      room: LiveRoomModel(
-                          id: 'my_live',
-                          hostId: 'u1',
-                          hostName: 'Ahmed K.',
-                          hostAvatar: '🧑',
-                          title: 'بثي المباشر')))),
+          onPressed: () => _prepareLive(context),
         ),
       ),
       Expanded(
