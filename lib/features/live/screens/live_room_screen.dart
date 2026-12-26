@@ -3,370 +3,261 @@ import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../models/live_room_model.dart';
 import '../models/live_comment_model.dart';
-import '../models/gift_model.dart';
 import '../data/mock_gifts.dart';
 import '../data/mock_live_comments.dart';
+import '../controllers/coin_controller.dart';
+import '../controllers/follow_controller.dart';
 import '../widgets/enhanced_gift_panel.dart';
 import '../widgets/live_chat_bar.dart';
-import '../widgets/live_room_header.dart';
-import '../widgets/live_reactions.dart';
-import '../widgets/coin_balance_widget.dart';
-import '../widgets/share_live_button.dart';
-import '../widgets/viewer_list_sheet.dart';
-import '../widgets/gift_animation.dart';
-import '../widgets/flying_comments_layer.dart';
 import '../widgets/floating_hearts.dart';
 import '../widgets/unified_host_dashboard.dart';
-import '../widgets/guest_grid.dart';
-import '../widgets/vip_status_card.dart';
-import '../controllers/chat_live_controller.dart';
-import '../controllers/coin_controller.dart';
-import '../controllers/vip_controller.dart';
-import '../controllers/follow_controller.dart';
-import '../models/speaker_model.dart';
+import '../widgets/viewer_list_sheet.dart';
+import '../widgets/coin_balance_widget.dart';
+import '../../shar/screens/share_sheet.dart';
+import '../../shar/models/share_data.dart';
+import '../../user/screens/user_preview_sheet.dart';
+import '../../comment/screens/comments_screen.dart';
+import '../../comment/models/comment_model.dart';
+import 'live_end_screen.dart';
 import 'live_guest_invite_screen.dart';
 import 'vip_upgrade_screen.dart';
 import 'live_shop_integration_screen.dart';
 import 'live_music_integration_screen.dart';
-import 'live_map_integration_screen.dart';
 import 'live_challenge_detail_screen.dart';
 import 'group_gift_detail_screen.dart';
-import '../../comment/screens/comments_screen.dart';
-import '../../user/screens/user_preview_sheet.dart';
-import '../../comment/models/comment_model.dart';
 
 class LiveRoomScreen extends StatefulWidget {
   final LiveRoomModel room;
-  const LiveRoomScreen({super.key, required this.room});
-
+  final bool isHost;
+  const LiveRoomScreen({super.key, required this.room, this.isHost = false});
   @override
   State<LiveRoomScreen> createState() => _LiveRoomScreenState();
 }
 
 class _LiveRoomScreenState extends State<LiveRoomScreen> {
-  final ChatLiveController _chatCtrl = ChatLiveController();
-  final CoinController _coinCtrl = CoinController();
-  final VipController _vipCtrl = VipController();
-  final FollowController _followCtrl = FollowController();
-  
-  bool _showGiftPanel = false;
-  String? _currentGiftEmoji;
-  bool _showHearts = false;
-  bool _showUnifiedDashboard = false;
-  SpeakerModel? _selectedGuest;
-  final List<SpeakerModel> _guests = [];
-  final List<LiveCommentModel> _comments = List.from(mockLiveComments);
+  final _input = TextEditingController();
+  final _coins = CoinController();
+  final _follow = FollowController();
+  final _started = DateTime.now();
+  final List<LiveCommentModel> _comments = [];
+  bool _gifts = false, _hearts = false;
 
-  void _sendGift(GiftModel gift) {
-    // The displayed balance and gift catalogue are fixtures. Do not deduct
-    // preview coins or create a fake "gift sent" event without a gift backend.
-    FeatureNotice.unavailable(context, 'إرسال ${gift.name} وخصم العملات');
+  LiveRoomModel get room => widget.room;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.isHost) _comments.addAll(mockLiveComments);
   }
 
-  void _sendComment(String text) {
-    setState(() {
-      _comments.insert(
+  @override
+  void dispose() {
+    _input.dispose();
+    _coins.dispose();
+    _follow.dispose();
+    super.dispose();
+  }
+
+  void _send(String value) {
+    final text = value.trim();
+    if (text.isEmpty) return;
+    setState(() => _comments.insert(
         0,
         LiveCommentModel(
-          id: 'c_${DateTime.now().millisecondsSinceEpoch}',
-          userId: 'me',
-          userName: 'You',
-          text: text,
-          isGift: false,
-          sentAt: DateTime.now(),
-        ),
-      );
-    });
+            id: 'c_${DateTime.now().microsecondsSinceEpoch}',
+            userId: 'me',
+            userName: 'أنت',
+            text: text,
+            isGift: false,
+            sentAt: DateTime.now())));
+    _input.clear();
   }
 
-  void _triggerHearts() {
-    setState(() => _showHearts = true);
+  void _like() {
+    setState(() => _hearts = true);
     Future.delayed(const Duration(seconds: 1), () {
-      if (mounted) setState(() => _showHearts = false);
+      if (mounted) setState(() => _hearts = false);
     });
   }
 
-  void _openComments(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => CommentsScreen(
-          contextId: widget.room.id,
-          contextName: widget.room.hostName,
-          accent: LiveColors.accent,
-          contextType: CommentContextType.live,
-        ),
-      ),
-    );
+  void _open(Widget page) =>
+      Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+
+  void _sheet(Widget child) => showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: LiveColors.surface,
+      builder: (_) => SafeArea(child: child));
+
+  Future<void> _endLive() async {
+    final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(title: const Text('إنهاء البث؟'), actions: [
+              TextButton(
+                  onPressed: () => Navigator.pop(c, false),
+                  child: const Text('متابعة البث')),
+              FilledButton(
+                  onPressed: () => Navigator.pop(c, true),
+                  child: const Text('إنهاء')),
+            ]));
+    if (ok != true || !mounted) return;
+    Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+            builder: (_) => LiveEndScreen(
+                viewers: 0,
+                gifts: 0,
+                durationMinutes:
+                    DateTime.now().difference(_started).inMinutes)));
   }
 
-  void _openHostProfile(BuildContext context) {
-    showUserPreviewSheet(
-      context,
-      userId: widget.room.hostId,
-      userName: widget.room.hostName,
-      username: '@${widget.room.hostName}',
-      accent: LiveColors.accent,
-    );
+  void _more() {
+    final items = <(IconData, String, VoidCallback)>[
+      (Icons.forum_outlined, 'كل التعليقات', () => _open(CommentsScreen(
+          contextId: room.id,
+          contextName: room.hostName,
+          accent: LiveColors.accent,
+          contextType: CommentContextType.live))),
+      (Icons.emoji_events_outlined, 'التحديات', () => _open(const LiveChallengeDetailScreen())),
+      (Icons.group_outlined, 'هدية جماعية', () => _open(const GroupGiftDetailScreen())),
+      (Icons.shopping_bag_outlined, 'المتجر', () => _open(const LiveShopIntegrationScreen())),
+      (Icons.music_note_outlined, 'الموسيقى', () => _open(const LiveMusicIntegrationScreen())),
+      (Icons.workspace_premium_outlined, 'ترقية VIP', () => _open(const VipUpgradeScreen())),
+    ];
+    _sheet(SingleChildScrollView(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        CoinBalanceWidget(controller: _coins),
+        for (final (icon, label, action) in items)
+          ListTile(
+              leading: Icon(icon, color: Colors.white),
+              title: Text(label, style: const TextStyle(color: Colors.white)),
+              onTap: () {
+                Navigator.pop(context);
+                action();
+              }),
+      ]),
+    ));
   }
-  
-  Widget _quickBtn(IconData icon, VoidCallback onTap) => GestureDetector(
-    onTap: onTap,
-    child: Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(color: LiveColors.surface.withOpacity(0.8), shape: BoxShape.circle),
-      child: Icon(icon, color: LiveColors.text, size: 22),
-    ),
-  );
+
+  Widget _btn(IconData icon, String label, VoidCallback onTap) => IconButton(
+      tooltip: label,
+      onPressed: onTap,
+      icon: Icon(icon),
+      style: IconButton.styleFrom(
+          backgroundColor: Colors.black54, foregroundColor: Colors.white));
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: LiveColors.bg,
-      body: GestureDetector(
-        onDoubleTap: _triggerHearts,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // This route is a UI preview until a real RTC/video source is wired.
-            Positioned(
-              top: 8,
-              left: 0,
-              right: 0,
-              child: SafeArea(
-                child: Center(
-                  child: IgnorePointer(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.62),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: LiveColors.gold.withOpacity(0.55)),
-                      ),
-                      child: const Text(
-                        'معاينة محلية — لا يوجد بث أو هدايا حقيقية',
-                        style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
-                      ),
+    final following = UserRelations.isFollowing(room.hostId, false);
+    return PopScope(
+      canPop: !widget.isHost,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _endLive();
+      },
+      child: Scaffold(
+        backgroundColor: LiveColors.bg,
+        body: Stack(fit: StackFit.expand, children: [
+          GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onDoubleTap: _like,
+              onTap: () => FocusScope.of(context).unfocus(),
+              child: Center(
+                  child: Text(room.thumbnailEmoji ?? '🔴',
+                      style: const TextStyle(fontSize: 96)))),
+          FloatingHearts(show: _hearts),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Column(children: [
+                Row(children: [
+                  Expanded(
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      onTap: () => showUserPreviewSheet(context,
+                          userId: room.hostId,
+                          userName: room.hostName,
+                          username: '@${room.hostName}'),
+                      leading: CircleAvatar(child: Text(room.hostAvatar)),
+                      title: Text(room.hostName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white)),
                     ),
                   ),
-                ),
-              ),
-            ),
-            // خلفية البث
-            Container(
-              color: LiveColors.surface,
-              child: Center(
-                child: Text(
-                  widget.room.thumbnailEmoji ?? '🔴',
-                  style: const TextStyle(fontSize: 120),
-                ),
-              ),
-            ),
-
-            // التعليقات الطائرة
-            FlyingCommentsLayer(comments: _comments),
-
-            // القلوب المتطايرة
-            FloatingHearts(show: _showHearts),
-
-            // أنيميشن الهدية
-            if (_currentGiftEmoji != null)
-              Positioned.fill(
-                child: Center(
-                  child: GiftAnimation(
-                    emoji: _currentGiftEmoji!,
-                    onComplete: () => setState(() => _currentGiftEmoji = null),
+                  if (!widget.isHost)
+                    FilledButton.tonal(
+                        onPressed: () => setState(() =>
+                            UserRelations.setFollowing(room.hostId, !following)),
+                        child: Text(following ? 'متابَع' : 'متابعة')),
+                  _btn(Icons.people_outline, 'المشاهدون',
+                      () => _sheet(const ViewerListSheet())),
+                  _btn(Icons.close, widget.isHost ? 'إنهاء البث' : 'خروج',
+                      widget.isHost ? _endLive : () => Navigator.pop(context)),
+                ]),
+                const Text('معاينة محلية، لا يوجد بث أو هدايا حقيقية',
+                    style: TextStyle(color: Colors.white70, fontSize: 11)),
+                Expanded(
+                  child: FractionallySizedBox(
+                    alignment: AlignmentDirectional.bottomStart,
+                    widthFactor: 0.8,
+                    heightFactor: 0.55,
+                    child: LiveChatBar(comments: _comments),
                   ),
                 ),
-              ),
-
-            // شريط المضيف المحسن
-            SafeArea(
-              child: GestureDetector(
-                onTap: () => _openHostProfile(context),
-                child: LiveRoomHeader(room: widget.room),
-              ),
-            ),
-
-            // شبكة الضيوف
-            if (_guests.isNotEmpty)
-              Positioned(
-                top: 80, left: 10, right: 10,
-                child: GuestGrid(guests: _guests, onGuestTap: (guest) => setState(() => _selectedGuest = guest)),
-              ),
-
-            // الدردشة الجانبية (VIP)
-            Positioned(
-              bottom: 80,
-              left: 10,
-              right: 80,
-              height: 150,
-              child: LiveChatBar(comments: _comments),
-            ),
-
-            // رصيد العملات
-            Positioned(
-              top: 60,
-              right: 10,
-              child: CoinBalanceWidget(controller: _coinCtrl),
-            ),
-
-            // زر VIP Status
-            Positioned(
-              top: 140, left: 10,
-              child: GestureDetector(
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VipUpgradeScreen())),
-                child: VipStatusCard(
-                  currentLevel: _vipCtrl.currentLevel.name,
-                  currentCoins: _coinCtrl.balance,
-                  coinsToNextLevel: (_vipCtrl.currentLevel.name == 'VIP') ? 150 : 0,
-                  onUpgrade: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VipUpgradeScreen())),
-                ),
-              ),
-            ),
-
-            // التفاعلات السريعة
-            Positioned(
-              bottom: 30,
-              right: 10,
-              child: LiveReactions(
-                onLike: _triggerHearts,
-                onComment: () => _sendComment('👍'),
-              ),
-            ),
-
-            // زر المشاركة
-            Positioned(
-              top: 60,
-              left: 10,
-              child: ShareLiveButton(room: widget.room),
-            ),
-
-            // زر التعليقات الموحدة
-            Positioned(
-              top: 100,
-              left: 10,
-              child: GestureDetector(
-                onTap: () => _openComments(context),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: LiveColors.surface.withOpacity(0.8),
-                    shape: BoxShape.circle,
+                Row(children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _input,
+                      onSubmitted: _send,
+                      textInputAction: TextInputAction.send,
+                      style: const TextStyle(color: Colors.white),
+                      decoration: const InputDecoration(
+                          hintText: 'اكتب تعليقاً',
+                          hintStyle: TextStyle(color: Colors.white60),
+                          filled: true,
+                          fillColor: Colors.black54,
+                          isDense: true),
+                    ),
                   ),
-                  child: const Icon(Icons.chat_bubble, color: LiveColors.text, size: 20),
-                ),
-              ),
-            ),
-
-            // زر قائمة المشاهدين
-            Positioned(
-              top: 100,
-              right: 10,
-              child: GestureDetector(
-                onTap: () => showModalBottomSheet(
-                  context: context,
-                  backgroundColor: Colors.transparent,
-                  builder: (_) => const ViewerListSheet(),
-                ),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: LiveColors.surface.withOpacity(0.8),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.people, color: LiveColors.text),
-                ),
-              ),
-            ),
-
-            // أزرار الوصول السريع
-            Positioned(
-              top: 180, left: 10,
-              child: Column(children: [
-                _quickBtn(Icons.emoji_events, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LiveChallengeDetailScreen()))),
-                const SizedBox(height: 8),
-                _quickBtn(Icons.card_giftcard, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GroupGiftDetailScreen()))),
-                const SizedBox(height: 8),
-                _quickBtn(Icons.shopping_bag, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LiveShopIntegrationScreen()))),
-                const SizedBox(height: 8),
-                _quickBtn(Icons.music_note, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LiveMusicIntegrationScreen()))),
-                const SizedBox(height: 8),
-                _quickBtn(Icons.map, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LiveMapIntegrationScreen()))),
+                  if (widget.isHost) ...[
+                    _btn(Icons.person_add_alt, 'دعوة ضيف',
+                        () => _open(LiveGuestInviteScreen(followCtrl: _follow))),
+                    _btn(Icons.tune, 'لوحة المضيف',
+                        () => _sheet(UnifiedHostDashboard(onEndStream: () {
+                              Navigator.pop(context);
+                              _endLive();
+                            }))),
+                  ] else ...[
+                    _btn(Icons.card_giftcard, 'هدية',
+                        () => setState(() => _gifts = true)),
+                    _btn(Icons.favorite_border, 'إعجاب', _like),
+                  ],
+                  _btn(Icons.share_outlined, 'مشاركة', () => ShareSheet.show(context,
+                      data: ShareData(
+                          id: room.id,
+                          title: room.title,
+                          subtitle: room.hostName,
+                          accentColor: LiveColors.accent))),
+                  if (!widget.isHost) _btn(Icons.more_horiz, 'المزيد', _more),
+                ]),
               ]),
             ),
-
-            // زر دعوة ضيوف
+          ),
+          if (_gifts)
             Positioned(
-              top: 120, right: 10,
-              child: GestureDetector(
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LiveGuestInviteScreen(followCtrl: _followCtrl))),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(color: LiveColors.surface.withOpacity(0.8), shape: BoxShape.circle),
-                  child: const Icon(Icons.person_add, color: LiveColors.text),
-                ),
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: EnhancedGiftPanel(
+                gifts: mockGifts,
+                onSend: (gift, message) {
+                  FeatureNotice.unavailable(context, 'إرسال ${gift.name}');
+                  setState(() => _gifts = false);
+                },
+                onClose: () => setState(() => _gifts = false),
               ),
             ),
-
-            // لوحة الهدايا المتقدمة
-            if (_showGiftPanel)
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: EnhancedGiftPanel(
-                  gifts: mockGifts,
-                  onSend: (gift, message) {
-                    _sendGift(gift);
-                    if (message != null && message.isNotEmpty) {
-                      _sendComment(message);
-                    }
-                    setState(() => _showGiftPanel = false);
-                  },
-                  onClose: () => setState(() => _showGiftPanel = false),
-                ),
-              ),
-
-            // زر فتح الهدايا
-            if (!_showGiftPanel)
-              Positioned(
-                bottom: 20,
-                left: 20,
-                child: GestureDetector(
-                  onTap: () => setState(() => _showGiftPanel = true),
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: LiveColors.gold,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.card_giftcard, color: Colors.white),
-                  ),
-                ),
-              ),
-
-            // زر فتح اللوحة الموحدة
-            Positioned(
-              bottom: 20, right: 20,
-              child: GestureDetector(
-                onTap: () => setState(() => _showUnifiedDashboard = !_showUnifiedDashboard),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: LiveColors.surface.withOpacity(0.8), shape: BoxShape.circle),
-                  child: Icon(_showUnifiedDashboard ? Icons.close : Icons.dashboard, color: LiveColors.text),
-                ),
-              ),
-            ),
-
-            // لوحة التحكم الموحدة
-            if (_showUnifiedDashboard)
-              Positioned(
-                bottom: 0, left: 0, right: 0,
-                child: UnifiedHostDashboard(onEndStream: () => Navigator.pop(context)),
-              ),
-          ],
-        ),
+        ]),
       ),
     );
   }

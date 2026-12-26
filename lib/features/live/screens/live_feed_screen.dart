@@ -67,10 +67,23 @@ class _LiveFeedScreenState extends State<LiveFeedScreen> {
         .where((r) => r.isLive && !_disliked.contains(r.id))
         .toList();
     return Column(children: [
-      const Padding(
-        padding: EdgeInsets.all(8),
-        child: Text('معاينة محلية، البثوث غير حقيقية',
-            style: TextStyle(fontSize: 11)),
+      Padding(
+        padding: const EdgeInsets.all(8),
+        child: FilledButton.icon(
+          icon: const Icon(Icons.videocam),
+          label: const Text('ابدأ بث (معاينة)'),
+          onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (_) => LiveRoomScreen(
+                      isHost: true,
+                      room: LiveRoomModel(
+                          id: 'my_live',
+                          hostId: 'u1',
+                          hostName: 'Ahmed K.',
+                          hostAvatar: '🧑',
+                          title: 'بثي المباشر')))),
+        ),
       ),
       Expanded(
         child: rooms.isEmpty
