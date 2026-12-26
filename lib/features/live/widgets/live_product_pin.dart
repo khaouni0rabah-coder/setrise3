@@ -1,22 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../shop/data/mock_products.dart';
+import '../../shop/models/product_model.dart';
 
 /// بطاقة منتج مثبّتة في البث: الضغط عليها يأخذ المشاهد لمتجر صاحب البث.
 class LiveProductPin extends StatelessWidget {
+  final ProductModel product;
   final VoidCallback onOpenStore;
   final VoidCallback? onClose;
 
   const LiveProductPin({
     super.key,
+    required this.product,
     required this.onOpenStore,
     this.onClose,
   });
 
   @override
   Widget build(BuildContext context) {
-    final product = mockProducts.first;
     return Align(
       alignment: AlignmentDirectional.bottomStart,
       child: Padding(
