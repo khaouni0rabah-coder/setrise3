@@ -4,6 +4,7 @@ import '../../user/screens/user_preview_sheet.dart';
 import '../data/mock_live_rooms.dart';
 import '../models/live_room_model.dart';
 import 'live_room_screen.dart';
+import '../widgets/live_category_tabs.dart';
 import 'stream_settings_screen.dart';
 import 'schedule_live_screen.dart';
 
@@ -141,12 +142,34 @@ class LiveFeedScreen extends StatefulWidget {
 
 class _LiveFeedScreenState extends State<LiveFeedScreen> {
   final Set<String> _liked = {}, _disliked = {};
+  String _tab = 'الكل';
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
-    final rooms = mockLiveRooms
+    var rooms = mockLiveRooms
         .where((r) => r.isLive && !_disliked.contains(r.id))
+        .where((r) {
+          final q = _query.trim();
+          if (q.isEmpty) return true;
+          return r.title.contains(q) ||
+              r.hostName.contains(q) ||
+              (r.category?.contains(q) ?? false) ||
+              r.tags.any((tag) => tag.contains(q));
+        })
+        .where((r) => switch (_tab) {
+              'القريب' => r.lat != null && r.lng != null,
+              'الألعاب' => r.category == 'ألعاب' || r.tags.contains('ألعاب'),
+              'الدردشة' =>
+                r.category == 'حوار' || r.tags.contains('تفاعل'),
+              'الموسيقى' =>
+                r.category == 'موسيقى' || r.tags.contains('موسيقى'),
+              _ => true,
+            })
         .toList();
+    if (_tab == 'الشائع') {
+      rooms.sort((a, b) => b.viewerCount.compareTo(a.viewerCount));
+    }
     return Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -181,9 +204,14 @@ class _LiveFeedScreenState extends State<LiveFeedScreen> {
           onPressed: () => _prepareLive(context),
         ),
       ),
+      LiveCategoryTabs(
+        selected: _tab,
+        onSelected: (v) => setState(() => _tab = v),
+      ),
+      LiveSearchField(onChanged: (v) => setState(() => _query = v)),
       Expanded(
         child: rooms.isEmpty
-            ? const Center(child: Text('لا توجد بثوث حالياً'))
+            ? Center(child: Text(_query.isEmpty ? 'لا توجد بثوث في هذا القسم' : 'لا نتائج لـ «$_query»', style: const TextStyle(color: Colors.white70)))
             : GridView.builder(
                 padding: const EdgeInsets.all(8),
                 gridDelegate:
