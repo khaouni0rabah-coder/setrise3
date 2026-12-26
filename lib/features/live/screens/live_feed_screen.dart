@@ -5,6 +5,7 @@ import '../data/mock_live_rooms.dart';
 import '../models/live_room_model.dart';
 import 'live_room_screen.dart';
 import 'stream_settings_screen.dart';
+import 'schedule_live_screen.dart';
 
 Widget _cover(BuildContext context, LiveRoomModel r, {required bool liked}) =>
     Container(
@@ -67,6 +68,12 @@ void _prepareLive(BuildContext context) {
           maxLength: 60,
           onChanged: (v) => title = v,
           decoration: const InputDecoration(labelText: 'عنوان البث'),
+        ),
+        TextButton.icon(
+          icon: const Icon(Icons.schedule_outlined),
+          label: const Text('جدولة بث قادم'),
+          onPressed: () => Navigator.push(sheet,
+              MaterialPageRoute(builder: (_) => const ScheduleLiveScreen())),
         ),
         TextButton.icon(
           icon: const Icon(Icons.tune),
