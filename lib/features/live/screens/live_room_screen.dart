@@ -193,12 +193,12 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                 ]),
                 const Text('معاينة محلية، لا يوجد بث أو هدايا حقيقية',
                     style: TextStyle(color: Colors.white70, fontSize: 11)),
-                if (widget.isHost) const LiveGuestsStrip(),
+                Flexible(child: LiveGuestsGrid(isHost: widget.isHost)),
                 Expanded(
                   child: FractionallySizedBox(
                     alignment: AlignmentDirectional.bottomStart,
                     widthFactor: 0.8,
-                    heightFactor: 0.55,
+                    heightFactor: 1,
                     child: LiveChatBar(comments: _comments),
                   ),
                 ),

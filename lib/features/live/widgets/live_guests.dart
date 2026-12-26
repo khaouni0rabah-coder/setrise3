@@ -1,24 +1,43 @@
 import 'package:flutter/material.dart';
 import '../data/mock_viewers.dart';
 
-class LiveGuestsStrip extends StatefulWidget {
-  const LiveGuestsStrip({super.key});
+class LiveGuestsGrid extends StatefulWidget {
+  final bool isHost;
+  const LiveGuestsGrid({super.key, required this.isHost});
   @override
-  State<LiveGuestsStrip> createState() => _LiveGuestsStripState();
+  State<LiveGuestsGrid> createState() => _LiveGuestsGridState();
 }
 
-class _LiveGuestsStripState extends State<LiveGuestsStrip> {
-  static const _max = 8;
-  final List<ViewerModel> _guests = [];
-  final Set<String> _muted = {};
+class _LiveGuestsGridState extends State<LiveGuestsGrid> {
+  final List<ViewerModel?> _seats = List.filled(9, null);
+  final Set<String> _muted = {}, _camOff = {};
+  int _size = 4;
+  int? _requested;
 
-  Future<void> _invite() async {
-    final free = mockViewers.where((v) => !_guests.contains(v)).toList();
-    final picked = await showModalBottomSheet<ViewerModel>(
-      context: context,
-      builder: (c) => SafeArea(
-        child: ListView(shrinkWrap: true, children: [
-          if (free.isEmpty) const ListTile(title: Text('لا يوجد مشاهدون للدعوة')),
+  void _toggle(Set<String> set, String id) => setState(() {
+        if (!set.remove(id)) set.add(id);
+      });
+
+  Future<T?> _sheet<T>(List<Widget> Function(BuildContext) items) =>
+      showModalBottomSheet<T>(
+        context: context,
+        builder: (c) => SafeArea(
+            child: ListView(shrinkWrap: true, children: items(c))),
+      );
+
+  Widget _item(BuildContext c, IconData icon, String text, VoidCallback run) =>
+      ListTile(
+        leading: Icon(icon),
+        title: Text(text),
+        onTap: () {
+          Navigator.pop(c);
+          run();
+        },
+      );
+
+  Future<void> _invite(int seat) async {
+    final free = mockViewers.where((v) => !_seats.contains(v)).toList();
+    final v = await _sheet<ViewerModel>((c) => [
           for (final v in free)
             ListTile(
               leading: CircleAvatar(child: Text(v.avatar)),
@@ -26,83 +45,110 @@ class _LiveGuestsStripState extends State<LiveGuestsStrip> {
               trailing: const Icon(Icons.person_add_alt),
               onTap: () => Navigator.pop(c, v),
             ),
-        ]),
-      ),
-    );
-    if (picked != null && mounted) setState(() => _guests.add(picked));
+        ]);
+    if (v != null && mounted) setState(() => _seats[seat] = v);
   }
 
-  void _manage(ViewerModel v) => showModalBottomSheet<void>(
-        context: context,
-        builder: (c) => SafeArea(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            ListTile(
-              leading: Icon(_muted.contains(v.id) ? Icons.mic : Icons.mic_off),
-              title: Text(_muted.contains(v.id) ? 'إلغاء الكتم' : 'كتم'),
-              onTap: () {
-                setState(() {
-                  if (!_muted.remove(v.id)) _muted.add(v.id);
-                });
-                Navigator.pop(c);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.person_remove),
-              title: const Text('إخراج من البث'),
-              onTap: () {
-                setState(() {
-                  _guests.remove(v);
-                  _muted.remove(v.id);
-                });
-                Navigator.pop(c);
-              },
+  void _manage(int seat, ViewerModel v) => _sheet<void>((c) => [
+        _item(c, Icons.mic_off, _muted.contains(v.id) ? 'إلغاء الكتم' : 'كتم',
+            () => _toggle(_muted, v.id)),
+        _item(c, Icons.videocam_off,
+            _camOff.contains(v.id) ? 'تشغيل الكاميرا' : 'إطفاء الكاميرا',
+            () => _toggle(_camOff, v.id)),
+        _item(c, Icons.person_remove, 'إخراج من البث', () {
+          setState(() {
+            _seats[seat] = null;
+            _muted.remove(v.id);
+            _camOff.remove(v.id);
+          });
+        }),
+      ]);
+
+  Widget _seat(int i) {
+    final v = _seats[i];
+    final waiting = _requested == i;
+    final Widget content;
+    if (v == null) {
+      content = Column(
+          key: ValueKey('empty$waiting'),
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(waiting ? Icons.hourglass_top : Icons.add,
+                color: Colors.white70, size: 28),
+            Text(waiting ? 'بانتظار الموافقة' : (widget.isHost ? 'دعوة' : 'انضم'),
+                style: const TextStyle(color: Colors.white70, fontSize: 11)),
+          ]);
+    } else {
+      content = Stack(key: ValueKey(v.id), fit: StackFit.expand, children: [
+        Center(
+          child: _camOff.contains(v.id)
+              ? const Icon(Icons.videocam_off, color: Colors.white54)
+              : Text(v.avatar, style: const TextStyle(fontSize: 36)),
+        ),
+        PositionedDirectional(
+          start: 6,
+          end: 6,
+          bottom: 4,
+          child: Row(children: [
+            Icon(_muted.contains(v.id) ? Icons.mic_off : Icons.mic,
+                size: 12, color: Colors.white),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(v.userName,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 11)),
             ),
           ]),
         ),
-      );
-
-  Widget _tile(Widget child, String label, VoidCallback onTap) => Padding(
-        padding: const EdgeInsetsDirectional.only(end: 8),
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: 68,
-            decoration: BoxDecoration(
-              color: Colors.black54,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.white24),
-            ),
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              child,
-              Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontSize: 11)),
-            ]),
-          ),
+      ]);
+    }
+    return Material(
+      color: v == null ? Colors.black45 : const Color(0xFF2C2C2E),
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          if (widget.isHost) {
+            v == null ? _invite(i) : _manage(i, v);
+          } else if (v == null) {
+            setState(() => _requested = waiting ? null : i);
+          }
+        },
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 300),
+          switchInCurve: Curves.easeOutBack,
+          transitionBuilder: (child, a) =>
+              ScaleTransition(scale: a, child: child),
+          child: content,
         ),
-      );
+      ),
+    );
+  }
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-        height: 80,
-        child: ListView(scrollDirection: Axis.horizontal, children: [
-          for (final v in _guests)
-            TweenAnimationBuilder<double>(
-              key: ValueKey(v.id),
-              tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 350),
-              curve: Curves.easeOutBack,
-              builder: (_, t, child) => Transform.scale(scale: t, child: child),
-              child: _tile(
-                Text(_muted.contains(v.id) ? '🔇' : v.avatar,
-                    style: const TextStyle(fontSize: 26)),
-                v.userName,
-                () => _manage(v),
+  Widget build(BuildContext context) =>
+      Column(mainAxisSize: MainAxisSize.min, children: [
+        if (widget.isHost)
+          Wrap(spacing: 8, children: [
+            for (final n in const [4, 6, 9])
+              ChoiceChip(
+                label: Text('$n'),
+                selected: _size == n,
+                // لا نصغّر الشبكة إذا ضيف راح يختفي
+                onSelected: _seats.skip(n).any((v) => v != null)
+                    ? null
+                    : (_) => setState(() => _size = n),
               ),
-            ),
-          if (_guests.length < _max)
-            _tile(const Icon(Icons.add, color: Colors.white), 'دعوة', _invite),
-        ]),
-      );
+          ]),
+        Flexible(
+          child: GridView.count(
+            shrinkWrap: true,
+            crossAxisCount: _size == 4 ? 2 : 3,
+            mainAxisSpacing: 4,
+            crossAxisSpacing: 4,
+            childAspectRatio: _size == 4 ? 1.3 : 1,
+            children: [for (var i = 0; i < _size; i++) _seat(i)],
+          ),
+        ),
+      ]);
 }
