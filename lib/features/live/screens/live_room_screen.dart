@@ -23,6 +23,7 @@ import '../widgets/live_top_bar.dart';
 import '../widgets/live_access.dart';
 import '../widgets/live_pk_panel.dart';
 import '../widgets/live_games.dart';
+import '../widgets/live_tap_layer.dart';
 import 'live_end_screen.dart';
 import 'live_battle_screen.dart';
 import 'leaderboard_screen.dart';
@@ -245,10 +246,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       child: Scaffold(
         backgroundColor: LiveColors.bg,
         body: Stack(fit: StackFit.expand, children: [
-          GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onDoubleTap: _like,
-              onTap: () => FocusScope.of(context).unfocus(),
+          LiveTapLayer(
               child: Center(
                   child: _isHost && !_camOn
                       ? const Column(
@@ -314,6 +312,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                         ? null
                         : () => setState(() => _showPin = false),
                   ),
+                const LiveJoinBanner(),
                 LiveRoleBar(
                   role: _role,
                   input: _input,
