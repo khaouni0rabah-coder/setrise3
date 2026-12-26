@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'creator_style.dart';
 
 enum CreatorTier {
   normal('عادي', Colors.white54, 0, 'إطار بسيط'),
@@ -44,14 +45,22 @@ class TierAvatar extends StatelessWidget {
   const TierAvatar({super.key, required this.userId, required this.avatar});
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(2),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border:
-              Border.all(color: CreatorStats.of(userId).tier.color, width: 2),
-        ),
-        child: CircleAvatar(radius: 18, child: Text(avatar)),
+  Widget build(BuildContext context) => ValueListenableBuilder(
+        valueListenable: CreatorStyle.saved,
+        builder: (_, __, ___) {
+          final s = CreatorStyle.of(userId);
+          return Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: s.color, width: s.width),
+              boxShadow: [
+                if (s.glow) BoxShadow(color: s.color, blurRadius: 12),
+              ],
+            ),
+            child: CircleAvatar(radius: 18, child: Text(avatar)),
+          );
+        },
       );
 }
 

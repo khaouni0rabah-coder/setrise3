@@ -25,6 +25,7 @@ import '../widgets/live_pk_panel.dart';
 import '../widgets/live_games.dart';
 import '../widgets/live_tap_layer.dart';
 import '../widgets/creator_tier.dart';
+import '../widgets/creator_style.dart';
 import 'live_end_screen.dart';
 import 'live_battle_screen.dart';
 import 'leaderboard_screen.dart';
@@ -181,6 +182,8 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       if (_isHost) ...[
         (Icons.admin_panel_settings_outlined, 'المشاهدون وطلبات الضيوف', _members),
         (Icons.sell_outlined, 'اختيار منتج للبث', _pickProduct),
+        (Icons.palette_outlined, 'تخصيص الإطار',
+            () => _sheet(CreatorStyleSheet(userId: room.hostId))),
         (Icons.lock_outline, 'الخصوصية والأرباح',
             () => _sheet(LiveAccessSheet(access: LiveAccess.of(room.id)))),
         (Icons.schedule_outlined, 'جدولة بث', () => _open(const ScheduleLiveScreen())),
