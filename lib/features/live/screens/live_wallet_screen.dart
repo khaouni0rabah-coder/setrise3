@@ -10,57 +10,74 @@ class LiveWalletScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final still = MediaQuery.of(context).disableAnimations;
     return Scaffold(
       backgroundColor: LiveColors.bg,
+      appBar: AppBar(
+        backgroundColor: LiveColors.bg,
+        foregroundColor: LiveColors.text,
+        title: const Text('المحفظة'),
+      ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              _buildTopBar(context),
-              const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: [LiveColors.gold.withOpacity(0.3), LiveColors.surface]),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(children: [
-                  const Icon(Icons.monetization_on, size: 48, color: LiveColors.gold),
-                  const SizedBox(height: 10),
-                  Text('${coinController.balance} 🪙', style: const TextStyle(color: LiveColors.gold, fontSize: 32, fontWeight: FontWeight.w900)),
-                  const Text('رصيدك الحالي', style: TextStyle(color: LiveColors.text2)),
-                ]),
+        child: ListView(padding: const EdgeInsets.all(16), children: [
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 36),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF3A3A3C), Color(0xFF151516)],
               ),
-              const SizedBox(height: 20),
-              _btn('شراء عملات', Icons.add_shopping_cart, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CoinShopScreen()))),
-              _btn('سحب الأرباح', Icons.credit_card, () => Navigator.push(context, MaterialPageRoute(builder: (_) => const WithdrawScreen()))),
-            ],
+            ),
+            child: Column(children: [
+              const Text('الرصيد التجريبي',
+                  style: TextStyle(color: Colors.white70)),
+              const SizedBox(height: 8),
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: coinController.balance.toDouble()),
+                duration: still
+                    ? Duration.zero
+                    : const Duration(milliseconds: 900),
+                curve: Curves.easeOutCubic,
+                builder: (_, v, __) => Text('${v.round()} 🪙',
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 40,
+                        fontWeight: FontWeight.w900)),
+              ),
+            ]),
           ),
-        ),
+          const SizedBox(height: 20),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: Colors.black,
+                minimumSize: const Size.fromHeight(52)),
+            icon: const Icon(Icons.add),
+            label: const Text('شحن العملات'),
+            onPressed: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const CoinShopScreen())),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: Colors.white24),
+                minimumSize: const Size.fromHeight(52)),
+            icon: const Icon(Icons.account_balance_outlined),
+            label: const Text('سحب الأرباح'),
+            onPressed: () => Navigator.push(context,
+                MaterialPageRoute(builder: (_) => const WithdrawScreen())),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'معاينة محلية. الشحن والسحب يحتاجان مزوّد دفع وسيرفر.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: LiveColors.text2, fontSize: 12),
+          ),
+        ]),
       ),
     );
   }
-
-  Widget _btn(String label, IconData icon, VoidCallback onTap) => GestureDetector(
-    onTap: onTap,
-    child: Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: LiveColors.surface, borderRadius: BorderRadius.circular(14)),
-      child: Row(children: [
-        Icon(icon, color: LiveColors.accent),
-        const SizedBox(width: 12),
-        Text(label, style: const TextStyle(color: LiveColors.text, fontWeight: FontWeight.w600)),
-        const Spacer(),
-        const Icon(Icons.chevron_right, color: LiveColors.text2),
-      ]),
-    ),
-  );
-
-  Widget _buildTopBar(BuildContext context) => Row(children: [
-    GestureDetector(onTap: () => Navigator.pop(context), child: const Icon(Icons.arrow_back, color: LiveColors.text)),
-    const SizedBox(width: 12),
-    const Text('محفظة Live', style: TextStyle(color: LiveColors.text, fontSize: 20, fontWeight: FontWeight.w800)),
-  ]);
 }
