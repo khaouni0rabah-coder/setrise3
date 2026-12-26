@@ -15,10 +15,33 @@ Widget _cover(BuildContext context, LiveRoomModel r, {required bool liked}) =>
       padding: const EdgeInsets.all(10),
       child: Column(children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text('👁 ${r.viewerCount}',
-              style: const TextStyle(color: Colors.white70)),
-          if (liked)
-            const Icon(Icons.favorite, color: Colors.white, size: 18),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+            decoration: BoxDecoration(
+                color: Colors.white, borderRadius: BorderRadius.circular(6)),
+            child: const Text('LIVE',
+                style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900)),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+            decoration: BoxDecoration(
+                color: Colors.black54,
+                borderRadius: BorderRadius.circular(999)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.remove_red_eye_outlined,
+                  size: 13, color: Colors.white),
+              const SizedBox(width: 4),
+              Text('${r.viewerCount}',
+                  style: const TextStyle(color: Colors.white, fontSize: 11)),
+              if (liked) ...[
+                const SizedBox(width: 6),
+                const Icon(Icons.favorite, color: Colors.white, size: 14),
+              ],
+            ]),
+          ),
         ]),
         Expanded(
           child: Center(
@@ -29,6 +52,11 @@ Widget _cover(BuildContext context, LiveRoomModel r, {required bool liked}) =>
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        if (r.category != null)
+          Text(r.category!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white54, fontSize: 11)),
         const SizedBox(height: 6),
         GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -120,6 +148,31 @@ class _LiveFeedScreenState extends State<LiveFeedScreen> {
         .where((r) => r.isLive && !_disliked.contains(r.id))
         .toList();
     return Column(children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        child: Row(children: [
+          const Text('مباشر',
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900)),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(999)),
+            child: Text('LIVE ${rooms.length}',
+                style: const TextStyle(
+                    color: Colors.black,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900)),
+          ),
+          const Spacer(),
+          const Text('مربعات • سواب • فوق وتحت',
+              style: TextStyle(color: Colors.white54, fontSize: 11)),
+        ]),
+      ),
       Padding(
         padding: const EdgeInsets.all(8),
         child: FilledButton.icon(
@@ -287,7 +340,54 @@ class _SwipeToDecideState extends State<_SwipeToDecide>
                   offset: Offset(_x.value, 0),
                   child: Transform.rotate(
                     angle: (_x.value / 1500).clamp(-0.25, 0.25),
-                    child: SizedBox.expand(child: widget.child),
+                    child: Stack(fit: StackFit.expand, children: [
+                      SizedBox.expand(child: widget.child),
+                      PositionedDirectional(
+                        top: 18,
+                        start: 18,
+                        child: Opacity(
+                          opacity: (_x.value / 120).clamp(0.0, 1.0),
+                          child: Transform.rotate(
+                            angle: -0.18,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(10)),
+                              child: const Text('يهمني',
+                                  style: TextStyle(
+                                      color: Colors.black,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w900)),
+                            ),
+                          ),
+                        ),
+                      ),
+                      PositionedDirectional(
+                        top: 18,
+                        end: 18,
+                        child: Opacity(
+                          opacity: (-_x.value / 120).clamp(0.0, 1.0),
+                          child: Transform.rotate(
+                            angle: 0.18,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                      color: Colors.white, width: 2)),
+                              child: const Text('ما يهمنيش',
+                                  style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w900)),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ]),
                   ),
                 ),
               ),
@@ -296,12 +396,12 @@ class _SwipeToDecideState extends State<_SwipeToDecide>
           const SizedBox(height: 12),
           Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
             IconButton.filledTonal(
-                tooltip: 'لم يعجبني',
+                tooltip: 'ما يهمنيش',
                 iconSize: 32,
                 onPressed: () => _commit(false),
                 icon: const Icon(Icons.close)),
             IconButton.filled(
-                tooltip: 'أعجبني',
+                tooltip: 'يهمني',
                 iconSize: 32,
                 onPressed: () => _commit(true),
                 icon: const Icon(Icons.favorite)),
