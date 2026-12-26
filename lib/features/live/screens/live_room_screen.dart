@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../models/live_room_model.dart';
@@ -55,6 +56,8 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   bool _micOn = true, _camOn = true;
   final LiveStage _stage = LiveStage();
   bool _showPin = true;
+  Timer? _preview;
+  bool _previewOver = false;
   var _product = mockProducts.first;
 
   void _pickProduct() => _sheet(SizedBox(
@@ -89,12 +92,18 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     super.initState();
     if (!_isHost) _comments.addAll(mockLiveComments);
     _stage.addListener(_refresh);
+    final a = LiveAccess.of(room.id);
+    if (!_isHost && !a.canEnter('u1') && a.previewSeconds > 0) {
+      _preview = Timer(Duration(seconds: a.previewSeconds),
+          () => setState(() => _previewOver = true));
+    }
   }
 
   @override
   void dispose() {
     _input.dispose();
     _coins.dispose();
+    _preview?.cancel();
     _stage.dispose();
     super.dispose();
   }
@@ -167,11 +176,8 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       if (_isHost) ...[
         (Icons.admin_panel_settings_outlined, 'المشاهدون وطلبات الضيوف', _members),
         (Icons.sell_outlined, 'اختيار منتج للبث', _pickProduct),
-        (Icons.lock_outline, 'من يشاهد البث', () => _sheet(LiveAccessSheet(
-              access: LiveAccess.of(room.id),
-              onPreview: () => _open(LiveAccessGate(
-                  access: LiveAccess.of(room.id), hostName: room.hostName)),
-            ))),
+        (Icons.lock_outline, 'الخصوصية والأرباح',
+            () => _sheet(LiveAccessSheet(access: LiveAccess.of(room.id)))),
         (Icons.schedule_outlined, 'جدولة بث', () => _open(const ScheduleLiveScreen())),
         (Icons.flash_on_outlined, 'بدء تحدي PK', () => _open(const LiveBattleScreen())),
       ] else ...[
@@ -215,8 +221,13 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   @override
   Widget build(BuildContext context) {
     final access = LiveAccess.of(room.id);
-    if (!_isHost && !access.canEnter('u1')) {
-      return LiveAccessGate(access: access, hostName: room.hostName);
+    if (!_isHost &&
+        !access.canEnter('u1') &&
+        (access.previewSeconds == 0 || _previewOver)) {
+      return LiveAccessGate(
+          access: access,
+          hostName: room.hostName,
+          onUnlocked: () => setState(() {}));
     }
     final following = UserRelations.isFollowing(room.hostId, false);
     return PopScope(
@@ -263,6 +274,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                   onViewers: _members,
                   onClose: _isHost ? _endLive : () => Navigator.pop(context),
                 ),
+                LiveGoalBar(access: access),
                 if (room.category == 'ضيوف متعددين' ||
                     _role == LiveRole.guest ||
                     _stage.seats.any((v) => v != null))
