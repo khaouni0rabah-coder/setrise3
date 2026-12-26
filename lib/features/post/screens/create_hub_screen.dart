@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:imgly_editor/imgly_editor.dart';
 import '../theme/app_colors.dart';
 import '../../live/screens/live_home_with_nav.dart';
 import 'gallery_screen.dart';
@@ -8,12 +9,32 @@ import '../widgets/music_picker_sheet.dart';
 class CreateHubScreen extends StatelessWidget {
   const CreateHubScreen({super.key});
 
-  /// The IMG.LY editor is not wired yet. This is a visible placeholder, not a
-  /// fake result: nothing is opened and no media is produced.
-  void _openStudio(BuildContext context) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Video Studio (IMG.LY): integration in progress')),
-    );
+  /// Opens the IMG.LY CreativeEditor (CE.SDK) video editor.
+  ///
+  /// A null license runs the SDK in evaluation mode with a watermark;
+  /// replace it with the commercial license before publishing.
+  Future<void> _openStudio(BuildContext context) async {
+    try {
+      final result = await IMGLYEditor.openEditor(
+        preset: EditorPreset.video,
+        settings: EditorSettings(license: null),
+      );
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            result == null
+                ? 'Video Studio closed without exporting'
+                : 'Video Studio export finished',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Video Studio failed to open: $e')),
+      );
+    }
   }
 
   @override
