@@ -41,8 +41,3 @@ linux/flutter/generated_plugin_registrant.cc
 .DS_Store
 Thumbs.db
 
-# Tencent UGSV SDK: downloaded at build time, never committed
-# (one .aar is ~119 MB, above GitHub's 100 MB file limit)
-/packages/tencent_ugsv/
-/android/app/src/main/assets/resource/
-.codemagic-cache/
