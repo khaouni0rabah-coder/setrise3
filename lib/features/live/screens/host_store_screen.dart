@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../shop/data/mock_products.dart';
 import '../../shop/widgets/product_card.dart';
-import '../../user/screens/user_preview_sheet.dart';
+import '../../profile/screens/profile_screen.dart';
 import '../models/live_room_model.dart';
 import '../theme/app_colors.dart';
 
@@ -38,11 +38,11 @@ class _HostStoreScreenState extends State<HostStoreScreen> {
               child: Row(
                 children: [
                   GestureDetector(
-                    onTap: () => showUserPreviewSheet(
+                    onTap: () => Navigator.push(
                       context,
-                      userId: room.hostId,
-                      userName: room.hostName,
-                      username: '@${room.hostName}',
+                      MaterialPageRoute(
+                        builder: (_) => ProfileScreen(userId: room.hostId),
+                      ),
                     ),
                     child: CircleAvatar(
                       radius: 28,
