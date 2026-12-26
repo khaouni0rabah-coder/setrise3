@@ -5,6 +5,7 @@ import '../data/mock_live_rooms.dart';
 import '../models/live_room_model.dart';
 import 'live_room_screen.dart';
 import '../widgets/live_category_tabs.dart';
+import '../widgets/live_mini_player.dart';
 import 'stream_settings_screen.dart';
 import 'schedule_live_screen.dart';
 import 'go_live_setup_screen.dart';
@@ -145,6 +146,7 @@ class _LiveFeedScreenState extends State<LiveFeedScreen> {
   final Set<String> _liked = {}, _disliked = {};
   String _tab = 'الكل';
   String _query = '';
+  LiveRoomModel? _pip;
 
   @override
   Widget build(BuildContext context) {
@@ -171,7 +173,8 @@ class _LiveFeedScreenState extends State<LiveFeedScreen> {
     if (_tab == 'الشائع') {
       rooms.sort((a, b) => b.viewerCount.compareTo(a.viewerCount));
     }
-    return Column(children: [
+    return Stack(children: [
+      Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
         child: Row(children: [
@@ -235,11 +238,34 @@ class _LiveFeedScreenState extends State<LiveFeedScreen> {
                                 disliked: _disliked)));
                     if (mounted) setState(() {});
                   },
+                  onLongPress: () {
+                    HapticFeedback.mediumImpact();
+                    setState(() => _pip = rooms[i]);
+                  },
                   child: _cover(context, rooms[i],
                       liked: _liked.contains(rooms[i].id)),
                 ),
               ),
       ),
+      ]),
+      if (_pip != null)
+        LiveMiniPlayer(
+          room: _pip!,
+          onClose: () => setState(() => _pip = null),
+          onOpen: () async {
+            final room = _pip!;
+            setState(() => _pip = null);
+            await Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => _LivePager(
+                        rooms: rooms,
+                        start: rooms.indexOf(room).clamp(0, rooms.length - 1),
+                        liked: _liked,
+                        disliked: _disliked)));
+            if (mounted) setState(() {});
+          },
+        ),
     ]);
   }
 }
