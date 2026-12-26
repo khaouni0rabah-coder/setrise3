@@ -22,6 +22,18 @@ class _GiftSheet extends StatefulWidget {
 
 class _GiftSheetState extends State<_GiftSheet> {
   GiftModel? _selected;
+  String _category = 'الكل';
+  int _qty = 1;
+
+  List<GiftModel> get _gifts => mockGifts.where((g) => switch (_category) {
+        'الشائع' => g.category == 'free' || g.category == 'paid',
+        'VIP' => g.category == 'premium',
+        'حقيبة الظهر' => g.category == 'free',
+        _ => true,
+      }).toList();
+
+  int get _total => (_selected?.coinValue ?? 0) * _qty;
+  bool get _affordable => _selected != null && _total <= widget.balance;
 
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -29,10 +41,49 @@ class _GiftSheetState extends State<_GiftSheet> {
           height: MediaQuery.sizeOf(context).height * 0.5,
           child: Column(children: [
             Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text('رصيد تجريبي: ${widget.balance} 🪙',
-                  style: const TextStyle(color: Colors.white)),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Row(children: [
+                Text('رصيد تجريبي: ${widget.balance} 🪙',
+                    style: const TextStyle(
+                        color: Colors.white, fontWeight: FontWeight.w800)),
+                const Spacer(),
+                if (_selected != null)
+                  Text('المجموع: $_total 🪙',
+                      style: TextStyle(
+                          color: _affordable ? Colors.white : Colors.white54,
+                          fontWeight: FontWeight.w800)),
+              ]),
             ),
+            SizedBox(
+              height: 40,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                children: [
+                  for (final cat in const ['الكل', 'الشائع', 'VIP', 'حقيبة الظهر'])
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: ChoiceChip(
+                        label: Text(cat),
+                        selected: _category == cat,
+                        selectedColor: Colors.white,
+                        backgroundColor: Colors.white10,
+                        labelStyle: TextStyle(
+                            color: _category == cat
+                                ? Colors.black
+                                : Colors.white70,
+                            fontWeight: FontWeight.w800),
+                        side: const BorderSide(color: Colors.white14),
+                        onSelected: (_) => setState(() {
+                          _category = cat;
+                          _selected = null;
+                        }),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
             Expanded(
               child: GridView.builder(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -41,9 +92,9 @@ class _GiftSheetState extends State<_GiftSheet> {
                     mainAxisSpacing: 8,
                     crossAxisSpacing: 8,
                     childAspectRatio: 0.75),
-                itemCount: mockGifts.length,
+                itemCount: _gifts.length,
                 itemBuilder: (_, i) {
-                  final g = mockGifts[i];
+                  final g = _gifts[i];
                   final on = _selected?.id == g.id;
                   return Semantics(
                     button: true,
@@ -88,6 +139,29 @@ class _GiftSheetState extends State<_GiftSheet> {
               ),
             ),
             Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(children: [
+                const Text('العدد:',
+                    style: TextStyle(color: Colors.white70)),
+                const SizedBox(width: 8),
+                for (final q in const [1, 10, 20, 50])
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: ChoiceChip(
+                      label: Text('×$q'),
+                      selected: _qty == q,
+                      selectedColor: Colors.white,
+                      backgroundColor: Colors.white10,
+                      labelStyle: TextStyle(
+                          color: _qty == q ? Colors.black : Colors.white70,
+                          fontWeight: FontWeight.w800),
+                      side: const BorderSide(color: Colors.white14),
+                      onSelected: (_) => setState(() => _qty = q),
+                    ),
+                  ),
+              ]),
+            ),
+            Padding(
               padding: const EdgeInsets.all(12),
               child: FilledButton(
                 style: FilledButton.styleFrom(
@@ -95,10 +169,14 @@ class _GiftSheetState extends State<_GiftSheet> {
                     foregroundColor: Colors.black,
                     disabledBackgroundColor: Colors.white24,
                     minimumSize: const Size.fromHeight(48)),
-                onPressed: _selected == null
-                    ? null
-                    : () => Navigator.pop(context, _selected),
-                child: const Text('معاينة الهدية'),
+                onPressed: _affordable
+                    ? () => Navigator.pop(context, _selected)
+                    : null,
+                child: Text(_selected == null
+                    ? 'اختر هدية'
+                    : _affordable
+                        ? 'معاينة ×$_qty • $_total 🪙'
+                        : 'الرصيد لا يكفي'),
               ),
             ),
           ]),
