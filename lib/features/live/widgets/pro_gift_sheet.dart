@@ -73,7 +73,7 @@ class _GiftSheetState extends State<_GiftSheet> {
                                 ? Colors.black
                                 : Colors.white70,
                             fontWeight: FontWeight.w800),
-                        side: const BorderSide(color: Colors.white14),
+                        side: const BorderSide(color: Colors.white12),
                         onSelected: (_) => setState(() {
                           _category = cat;
                           _selected = null;
@@ -155,7 +155,7 @@ class _GiftSheetState extends State<_GiftSheet> {
                       labelStyle: TextStyle(
                           color: _qty == q ? Colors.black : Colors.white70,
                           fontWeight: FontWeight.w800),
-                      side: const BorderSide(color: Colors.white14),
+                      side: const BorderSide(color: Colors.white12),
                       onSelected: (_) => setState(() => _qty = q),
                     ),
                   ),

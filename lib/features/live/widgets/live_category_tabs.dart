@@ -51,7 +51,7 @@ class LiveCategoryTabs extends StatelessWidget {
                   color: active ? Colors.white : Colors.white10,
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(
-                    color: active ? Colors.white : Colors.white14,
+                    color: active ? Colors.white : Colors.white12,
                   ),
                 ),
                 child: Row(

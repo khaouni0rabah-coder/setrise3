@@ -198,7 +198,7 @@ class _GoLiveSetupScreenState extends State<GoLiveSetupScreen> {
                         color:
                             _cover == cover ? Colors.white : Colors.white10,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.white14),
+                        border: Border.all(color: Colors.white12),
                       ),
                       child: Text(cover,
                           style: const TextStyle(fontSize: 26)),
@@ -231,7 +231,7 @@ class _GoLiveSetupScreenState extends State<GoLiveSetupScreen> {
                       fontWeight: FontWeight.w700,
                     ),
                     backgroundColor: Colors.white10,
-                    side: const BorderSide(color: Colors.white14),
+                    side: const BorderSide(color: Colors.white12),
                     onSelected: (on) => setState(() {
                       if (on) {
                         _tags.add(tag);
@@ -318,7 +318,7 @@ class _TypeCard extends StatelessWidget {
             color: selected ? Colors.white : Colors.white10,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: selected ? Colors.white : Colors.white14,
+              color: selected ? Colors.white : Colors.white12,
             ),
           ),
           child: Column(
