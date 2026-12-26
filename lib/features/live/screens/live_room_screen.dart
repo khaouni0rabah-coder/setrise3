@@ -24,6 +24,7 @@ import '../widgets/live_access.dart';
 import '../widgets/live_pk_panel.dart';
 import '../widgets/live_games.dart';
 import '../widgets/live_tap_layer.dart';
+import '../widgets/creator_tier.dart';
 import 'live_end_screen.dart';
 import 'live_battle_screen.dart';
 import 'leaderboard_screen.dart';
@@ -192,6 +193,8 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
             () => _notice('الحظر الحقيقي يحتاج سيرفر')),
       ],
       (Icons.flash_on_outlined, 'تحدي PK', () => setState(() => _pk = true)),
+      (Icons.workspace_premium_outlined, 'مستوى صانع المحتوى',
+          () => _sheet(CreatorCard(userId: room.hostId, name: room.hostName))),
       (Icons.casino_outlined, 'عجلة الحظ',
           () => _sheet(LiveWheel(isHost: _isHost))),
       (Icons.poll_outlined, 'تصويت',

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/live_room_model.dart';
 import 'live_role_bar.dart';
+import 'creator_tier.dart';
 
 class LiveTopBar extends StatelessWidget {
   final LiveRoomModel room;
@@ -28,7 +29,7 @@ class LiveTopBar extends StatelessWidget {
           child: ListTile(
             contentPadding: EdgeInsets.zero,
             onTap: onProfile,
-            leading: CircleAvatar(child: Text(room.hostAvatar)),
+            leading: TierAvatar(userId: room.hostId, avatar: room.hostAvatar),
             title: Text(room.hostName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
