@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/live_audio_room_model.dart';
+import '../models/speaker_model.dart';
+import '../widgets/mic_queue_sheet.dart';
 import '../../user/screens/user_preview_sheet.dart';
 
 class LiveAudioRoomScreen extends StatefulWidget {
@@ -15,6 +17,7 @@ class _LiveAudioRoomScreenState extends State<LiveAudioRoomScreen>
   late final AnimationController _pulse = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 1200));
   bool _hand = false;
+  late final List<SpeakerModel> _speakers = List.of(widget.room.speakers);
 
   @override
   void didChangeDependencies() {
@@ -95,10 +98,10 @@ class _LiveAudioRoomScreenState extends State<LiveAudioRoomScreen>
               crossAxisCount: 4,
               childAspectRatio: 0.8,
               children: [
-                for (final s in room.speakers)
+                for (final s in _speakers)
                   _seat(s.userId, s.userName, s.avatar,
                       muted: s.isMuted, speaking: s.isSpeaking),
-                for (var i = room.speakers.length; i < 8; i++)
+                for (var i = _speakers.length; i < 8; i++)
                   const Column(children: [
                     SizedBox(height: 8),
                     CircleAvatar(
@@ -127,6 +130,21 @@ class _LiveAudioRoomScreenState extends State<LiveAudioRoomScreen>
                 ),
               ),
               const SizedBox(width: 12),
+              IconButton.filledTonal(
+                tooltip: 'قائمة انتظار المايك',
+                icon: const Icon(Icons.queue_outlined),
+                onPressed: () => showMicQueueSheet(
+                  context,
+                  seatedIds: _speakers.map((s) => s.userId).toSet(),
+                  onAccept: (v) => setState(() => _speakers.add(
+                        SpeakerModel(
+                          userId: v.id,
+                          userName: v.userName,
+                          avatar: v.avatar,
+                        ),
+                      )),
+                ),
+              ),
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 style: TextButton.styleFrom(foregroundColor: Colors.white),
