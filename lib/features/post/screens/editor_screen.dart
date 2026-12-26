@@ -84,10 +84,10 @@ class _EditorScreenState extends State<EditorScreen> {
 
   void _openAdvanced() {
     // The old advanced editor was removed. Full editing now happens in
-    // "Tencent Studio" (Create screen), which does not accept media from here.
+    // "Video Studio" (Create screen), which does not accept media from here.
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Advanced editing is now in Tencent Studio (Create screen).'),
+        content: Text('Advanced editing is available in Video Studio (Create screen).'),
       ),
     );
   }
