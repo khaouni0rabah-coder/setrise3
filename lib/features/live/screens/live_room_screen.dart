@@ -41,6 +41,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   final _started = DateTime.now();
   final List<LiveCommentModel> _comments = [];
   bool _hearts = false;
+  bool _micOn = true, _camOn = true;
 
   LiveRoomModel get room => widget.room;
 
@@ -165,8 +166,19 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
               onDoubleTap: _like,
               onTap: () => FocusScope.of(context).unfocus(),
               child: Center(
-                  child: Text(room.thumbnailEmoji ?? '🔴',
-                      style: const TextStyle(fontSize: 96)))),
+                  child: widget.isHost && !_camOn
+                      ? const Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.videocam_off,
+                                color: Colors.white54, size: 72),
+                            SizedBox(height: 10),
+                            Text('الكاميرا مطفأة',
+                                style: TextStyle(color: Colors.white70)),
+                          ],
+                        )
+                      : Text(room.thumbnailEmoji ?? '🔴',
+                          style: const TextStyle(fontSize: 96)))),
           FloatingHearts(show: _hearts),
           SafeArea(
             child: Padding(
@@ -197,6 +209,33 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                   _btn(Icons.close, widget.isHost ? 'إنهاء البث' : 'خروج',
                       widget.isHost ? _endLive : () => Navigator.pop(context)),
                 ]),
+                Row(children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(999)),
+                    child: Text(widget.isHost ? 'أنت صاحب البث' : 'أنت مشاهد',
+                        style: const TextStyle(
+                            color: Colors.black,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w900)),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.remove_red_eye_outlined,
+                      size: 15, color: Colors.white70),
+                  const SizedBox(width: 4),
+                  Text('${room.viewerCount}',
+                      style: const TextStyle(color: Colors.white70)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(room.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white70)),
+                  ),
+                ]),
                 const Text('معاينة محلية، لا يوجد بث أو هدايا حقيقية',
                     style: TextStyle(color: Colors.white70, fontSize: 11)),
                 Flexible(child: LiveGuestsGrid(isHost: widget.isHost)),
@@ -208,6 +247,42 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                     child: LiveChatBar(comments: _comments, isHost: widget.isHost),
                   ),
                 ),
+                if (widget.isHost)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          _btn(_micOn ? Icons.mic : Icons.mic_off,
+                              _micOn ? 'كتم المايك' : 'تشغيل المايك',
+                              () => setState(() => _micOn = !_micOn)),
+                          _btn(
+                              _camOn
+                                  ? Icons.videocam
+                                  : Icons.videocam_off,
+                              _camOn ? 'إطفاء الكاميرا' : 'تشغيل الكاميرا',
+                              () => setState(() => _camOn = !_camOn)),
+                          _btn(Icons.flip_camera_ios_outlined, 'قلب الكاميرا',
+                              () => ScaffoldMessenger.of(context)
+                                  .showSnackBar(const SnackBar(
+                                      content: Text(
+                                          'قلب الكاميرا يحتاج كاميرا حقيقية')))),
+                          _btn(Icons.tune, 'لوحة المضيف',
+                              () => _sheet(UnifiedHostDashboard(
+                                  onEndStream: () {
+                                    Navigator.pop(context);
+                                    _endLive();
+                                  }))),
+                          _btn(Icons.more_horiz, 'المزيد', _more),
+                          FilledButton(
+                            style: FilledButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                foregroundColor: Colors.black),
+                            onPressed: _endLive,
+                            child: const Text('إنهاء'),
+                          ),
+                        ]),
+                  ),
                 Row(children: [
                   Expanded(
                     child: TextField(
@@ -223,13 +298,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                           isDense: true),
                     ),
                   ),
-                  if (widget.isHost) ...[
-                    _btn(Icons.tune, 'لوحة المضيف',
-                        () => _sheet(UnifiedHostDashboard(onEndStream: () {
-                              Navigator.pop(context);
-                              _endLive();
-                            }))),
-                  ] else ...[
+                  if (!widget.isHost) ...[
                     _btn(Icons.card_giftcard, 'هدية',
                         () => showProGiftSheet(context, _coins.balance)),
                     _btn(Icons.favorite_border, 'إعجاب', _like),
