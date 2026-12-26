@@ -22,6 +22,7 @@ import '../widgets/live_role_bar.dart';
 import '../widgets/live_top_bar.dart';
 import '../widgets/live_access.dart';
 import '../widgets/live_pk_panel.dart';
+import '../widgets/live_games.dart';
 import 'live_end_screen.dart';
 import 'live_battle_screen.dart';
 import 'leaderboard_screen.dart';
@@ -190,6 +191,10 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
             () => _notice('الحظر الحقيقي يحتاج سيرفر')),
       ],
       (Icons.flash_on_outlined, 'تحدي PK', () => setState(() => _pk = true)),
+      (Icons.casino_outlined, 'عجلة الحظ',
+          () => _sheet(LiveWheel(isHost: _isHost))),
+      (Icons.poll_outlined, 'تصويت',
+          () => _sheet(const SingleChildScrollView(child: LivePoll()))),
       (Icons.add_business_outlined, 'أريد أبيع منتج',
           () => _open(const SellOnSetRiseScreen())),
       (Icons.redeem_outlined, 'المكافآت اليومية', () => _open(const DailyRewardsScreen())),
