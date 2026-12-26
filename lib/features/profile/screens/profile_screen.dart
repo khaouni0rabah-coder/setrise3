@@ -8,6 +8,7 @@ import '../data/formatters.dart';
 import '../../settings/screens/settings_screen.dart';
 import '../../user/screens/user_preview_sheet.dart' show UserRelations;
 import '../../shar/screens/share_sheet.dart';
+import '../../chat/data/conversations.dart' show userById;
 import '../../shar/models/share_data.dart';
 import '../../setrize/screens/set_screen.dart';
 import '../../shop/screens/shop_home_screen.dart';
@@ -34,8 +35,9 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   // The current repository does not expose profile records yet. These values
   // remain clearly marked as preview data rather than being presented as API data.
-  final String _displayName = 'Ahmed K.';
-  final String _username = '@ahmed_k';
+  late final chat.User? _user = userById(_isMe ? 'u1' : _targetId);
+  late final String _displayName = _user?.name ?? 'مستخدم';
+  late final String _username = _user?.username ?? '';
   final String _bio = 'Just dropped the new SetRise update 🔥 #setrise #tech';
   final int _postsCount = 47;
   final int _followersCount = 1234;

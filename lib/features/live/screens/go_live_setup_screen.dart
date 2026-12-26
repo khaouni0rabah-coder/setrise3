@@ -58,6 +58,7 @@ class _GoLiveSetupScreenState extends State<GoLiveSetupScreen> {
         context,
         MaterialPageRoute(
           builder: (_) => LiveAudioRoomScreen(
+            isHost: true,
             room: LiveAudioRoomModel(
               id: 'my_audio_live',
               hostId: 'u1',

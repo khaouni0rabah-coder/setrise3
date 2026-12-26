@@ -7,7 +7,9 @@ import '../../user/screens/user_preview_sheet.dart';
 
 class LiveAudioRoomScreen extends StatefulWidget {
   final LiveAudioRoomModel room;
-  const LiveAudioRoomScreen({super.key, required this.room});
+  final bool isHost;
+  const LiveAudioRoomScreen(
+      {super.key, required this.room, this.isHost = false});
   @override
   State<LiveAudioRoomScreen> createState() => _LiveAudioRoomScreenState();
 }
@@ -16,7 +18,7 @@ class _LiveAudioRoomScreenState extends State<LiveAudioRoomScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pulse = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 1200));
-  bool _hand = false;
+  bool _hand = false, _micOn = true;
   late final List<SpeakerModel> _speakers = List.of(widget.room.speakers);
 
   @override
@@ -89,7 +91,8 @@ class _LiveAudioRoomScreenState extends State<LiveAudioRoomScreen>
           const Text('معاينة محلية، لا يوجد صوت حقيقي',
               style: TextStyle(color: Colors.white60, fontSize: 11)),
           const SizedBox(height: 16),
-          _seat(room.hostId, room.hostName, room.hostAvatar),
+          _seat(room.hostId, room.hostName, room.hostAvatar,
+              muted: widget.isHost && !_micOn),
           Text('${room.listenerCount} مستمع',
               style: const TextStyle(color: Colors.white60, fontSize: 12)),
           const SizedBox(height: 16),
@@ -123,15 +126,21 @@ class _LiveAudioRoomScreenState extends State<LiveAudioRoomScreen>
                       minimumSize: const Size.fromHeight(48)),
                   onPressed: () {
                     HapticFeedback.selectionClick();
-                    setState(() => _hand = !_hand);
+                    setState(() =>
+                        widget.isHost ? _micOn = !_micOn : _hand = !_hand);
                   },
-                  icon: const Icon(Icons.back_hand_outlined),
-                  label: Text(_hand ? 'إنزال اليد' : 'ارفع يدك'),
+                  icon: Icon(widget.isHost
+                      ? (_micOn ? Icons.mic : Icons.mic_off)
+                      : Icons.back_hand_outlined),
+                  label: Text(widget.isHost
+                      ? (_micOn ? 'كتم المايك' : 'تشغيل المايك')
+                      : (_hand ? 'إنزال اليد' : 'ارفع يدك')),
                 ),
               ),
               const SizedBox(width: 12),
-              IconButton.filledTonal(
-                tooltip: 'قائمة انتظار المايك',
+              if (widget.isHost)
+                IconButton.filledTonal(
+                  tooltip: 'قائمة انتظار المايك',
                 icon: const Icon(Icons.queue_outlined),
                 onPressed: () => showMicQueueSheet(
                   context,
@@ -143,12 +152,12 @@ class _LiveAudioRoomScreenState extends State<LiveAudioRoomScreen>
                           avatar: v.avatar,
                         ),
                       )),
+                  ),
                 ),
-              ),
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 style: TextButton.styleFrom(foregroundColor: Colors.white),
-                child: const Text('مغادرة'),
+                child: Text(widget.isHost ? 'إنهاء الغرفة' : 'مغادرة'),
               ),
             ]),
           ),

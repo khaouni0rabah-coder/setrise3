@@ -27,3 +27,6 @@ List<Conversation> mockConversations() => [
     updatedAt: DateTime.now().subtract(const Duration(days: 1)),
   ),
 ];
+
+User? userById(String id) =>
+    [u1, u2, u3, u4].where((u) => u.id == id).firstOrNull;

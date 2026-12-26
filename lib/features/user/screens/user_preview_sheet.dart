@@ -4,6 +4,7 @@ import 'package:setrise/core/theme/aurora.dart';
 import '../../profile/screens/profile_screen.dart';
 import '../../chat/screens/chat.dart' show ChatScreen;
 import '../../chat/models/models.dart' as cm;
+import '../../chat/data/conversations.dart' show userById;
 
 /// حالة العلاقات (متابعة / حظر / إخفاء / إبلاغ) محفوظة في الذاكرة طوال الجلسة.
 /// وهمية الآن، وتُستبدل بالخادم لاحقاً.
@@ -44,6 +45,9 @@ void showUserPreviewSheet(
   Color accent = const Color(0xFF4CC9F0),
   VoidCallback? onViewProfile,
 }) {
+  final known = userById(userId);
+  userName = known?.name ?? userName;
+  username = known?.username ?? username;
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
