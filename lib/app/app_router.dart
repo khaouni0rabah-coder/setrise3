@@ -5,8 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../features/home/screens/main_screen.dart';
 
 /// App-wide router. The old studio (camera, timeline editor, export) was
-/// removed; video editing now lives in `features/studio/tencent` and is opened
-/// with `TencentRoutes.openStudio`.
+/// removed; video editing will be provided by the IMG.LY SDK.
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/',

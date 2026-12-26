@@ -37,12 +37,8 @@ dependencies:
 
   # ─── 🚀 Export ──────────────────────────────────────────────────────────
 
-  # ─── 🎞️ Tencent Cloud UGSV video editor ────────────────────────────────
-  # packages/tencent_ugsv is created by tool/prepare_tencent_ugsv.sh install
-  # (git-ignored). Run that script before `flutter pub get`.
-  tavmagic_cut_flutter:
-    path: packages/tencent_ugsv
-  super_player: ^12.7.1
+  # ─── 🎞️ IMG.LY VideoEditor SDK (commercial licence needed to publish) ───
+  video_editor_sdk: ^3.3.0
 
   # ─── 🎵 Audio ───────────────────────────────────────────────────────────
   just_audio: ^0.9.40

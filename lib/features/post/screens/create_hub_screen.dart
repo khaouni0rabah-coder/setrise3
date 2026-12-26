@@ -1,31 +1,18 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../../live/screens/live_home_with_nav.dart';
-import '../data/filters_data.dart';
-import '../../studio/tencent/navigation/tencent_routes.dart';
 import 'gallery_screen.dart';
-import 'publish_screen.dart';
 import 'text_rize_screen.dart';
 import '../widgets/music_picker_sheet.dart';
 
 class CreateHubScreen extends StatelessWidget {
   const CreateHubScreen({super.key});
 
-  /// Opens the Tencent editor and, when a video was exported, continues to the
-  /// normal publish screen. Nothing else in the post flow is changed.
-  Future<void> _openTencentStudio(BuildContext context) async {
-    final result = await TencentRoutes.openStudio(context);
-    if (result == null || !context.mounted) return;
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => PublishScreen(
-          mediaPath: result.videoPath,
-          isVideo: true,
-          filter: availableFilters.first,
-          filterIntensity: 1.0,
-        ),
-      ),
+  /// The IMG.LY editor is not wired yet. This is a visible placeholder, not a
+  /// fake result: nothing is opened and no media is produced.
+  void _openStudio(BuildContext context) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Video Studio (IMG.LY): integration in progress')),
     );
   }
 
@@ -119,9 +106,9 @@ class CreateHubScreen extends StatelessWidget {
                     ),
                     _OptionCard(
                       icon: Icons.movie_creation_rounded,
-                      label: 'Tencent Studio',
+                      label: 'Video Studio',
                       color: Colors.tealAccent,
-                      onTap: () => _openTencentStudio(context),
+                      onTap: () => _openStudio(context),
                     ),
                   ],
                 ),
