@@ -25,6 +25,7 @@ import 'schedule_live_screen.dart';
 import 'host_store_screen.dart';
 import '../widgets/live_product_pin.dart';
 import '../widgets/live_role_bar.dart';
+import '../widgets/live_top_bar.dart';
 import 'vip_upgrade_screen.dart';
 import 'live_shop_integration_screen.dart';
 import 'live_music_integration_screen.dart';
@@ -34,7 +35,9 @@ import 'group_gift_detail_screen.dart';
 class LiveRoomScreen extends StatefulWidget {
   final LiveRoomModel room;
   final bool isHost;
-  const LiveRoomScreen({super.key, required this.room, this.isHost = false});
+  final LiveRole? role;
+  const LiveRoomScreen(
+      {super.key, required this.room, this.isHost = false, this.role});
   @override
   State<LiveRoomScreen> createState() => _LiveRoomScreenState();
 }
@@ -48,7 +51,8 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   bool _micOn = true, _camOn = true;
   final Set<String> _admins = {}, _blacklist = {};
   bool _showPin = true;
-  late LiveRole _role = widget.isHost ? LiveRole.host : LiveRole.viewer;
+  late LiveRole _role =
+      widget.role ?? (widget.isHost ? LiveRole.host : LiveRole.viewer);
   bool get _isHost => _role == LiveRole.host;
 
   LiveRoomModel get room => widget.room;
@@ -272,66 +276,19 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
             child: Padding(
               padding: const EdgeInsets.all(8),
               child: Column(children: [
-                Row(children: [
-                  Expanded(
-                    child: ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      onTap: () => showUserPreviewSheet(context,
-                          userId: room.hostId,
-                          userName: room.hostName,
-                          username: '@${room.hostName}'),
-                      leading: CircleAvatar(child: Text(room.hostAvatar)),
-                      title: Text(room.hostName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white)),
-                    ),
-                  ),
-                  if (!_isHost)
-                    FilledButton.tonal(
-                        onPressed: () => setState(() =>
-                            UserRelations.setFollowing(room.hostId, !following)),
-                        child: Text(following ? 'متابَع' : 'متابعة')),
-                  _btn(Icons.people_outline, 'المشاهدون',
-                      () => _sheet(const ViewerListSheet())),
-                  _btn(Icons.close, _isHost ? 'إنهاء البث' : 'خروج',
-                      _isHost ? _endLive : () => Navigator.pop(context)),
-                ]),
-                Row(children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(999)),
-                    child: PopupMenuButton<LiveRole>(
-                      onSelected: (r) => setState(() => _role = r),
-                      itemBuilder: (_) => [
-                        for (final r in LiveRole.values)
-                          PopupMenuItem(
-                              value: r, child: Text('معاينة كـ ${r.label}')),
-                      ],
-                      child: Text('${_role.label} ▾',
-                          style: const TextStyle(
-                              color: Colors.black, fontSize: 11)),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(Icons.remove_red_eye_outlined,
-                      size: 15, color: Colors.white70),
-                  const SizedBox(width: 4),
-                  Text('${room.viewerCount}',
-                      style: const TextStyle(color: Colors.white70)),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(room.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.white70)),
-                  ),
-                ]),
-                const Text('معاينة محلية، لا يوجد بث أو هدايا حقيقية',
-                    style: TextStyle(color: Colors.white70, fontSize: 11)),
+                LiveTopBar(
+                  room: room,
+                  role: _role,
+                  following: following,
+                  onProfile: () => showUserPreviewSheet(context,
+                      userId: room.hostId,
+                      userName: room.hostName,
+                      username: '@${room.hostName}'),
+                  onFollow: () => setState(
+                      () => UserRelations.setFollowing(room.hostId, !following)),
+                  onViewers: () => _sheet(const ViewerListSheet()),
+                  onClose: _isHost ? _endLive : () => Navigator.pop(context),
+                ),
                 if (room.category == 'ضيوف متعددين' || _role == LiveRole.guest)
                   Flexible(child: LiveGuestsGrid(isHost: _isHost)),
                 Expanded(
