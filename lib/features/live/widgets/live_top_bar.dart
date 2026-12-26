@@ -22,7 +22,10 @@ class LiveTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const white = TextStyle(color: Colors.white, fontSize: 12);
+    const white = TextStyle(
+        color: Colors.white,
+        fontSize: 12,
+        shadows: [Shadow(color: Colors.black87, blurRadius: 6)]);
     return Column(children: [
       Row(children: [
         Expanded(

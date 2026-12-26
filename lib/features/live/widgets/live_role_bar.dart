@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'live_theme.dart';
 
 enum LiveRole {
   viewer('مشاهد'), guest('ضيف'), admin('أدمن'), host('صاحب البث');
@@ -10,18 +11,7 @@ enum LiveRole {
 
 Widget liveButton(IconData icon, String label, VoidCallback onTap,
         {bool active = false}) =>
-    IconButton(
-      tooltip: label,
-      onPressed: onTap,
-      style: IconButton.styleFrom(
-          backgroundColor: active ? Colors.white : Colors.black54,
-          foregroundColor: active ? Colors.black : Colors.white),
-      icon: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 220),
-        transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
-        child: Icon(icon, key: ValueKey(icon)),
-      ),
-    );
+    LiveIcon(icon: icon, label: label, onTap: onTap, active: active);
 
 class LiveRoleBar extends StatelessWidget {
   final LiveRole role;
@@ -59,9 +49,9 @@ class LiveRoleBar extends StatelessWidget {
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(children: [
-            liveButton(micOn ? Icons.mic : Icons.mic_off, 'المايك', onMic,
+            liveButton(micOn ? Icons.mic_none : Icons.mic_off, 'المايك', onMic,
                 active: !micOn),
-            liveButton(camOn ? Icons.videocam : Icons.videocam_off, 'الكاميرا',
+            liveButton(camOn ? Icons.videocam_outlined : Icons.videocam_off, 'الكاميرا',
                 onCam,
                 active: !camOn),
             if (isHost) ...[
@@ -83,13 +73,14 @@ class LiveRoleBar extends StatelessWidget {
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
               hintText: 'اكتب تعليقاً',
-              hintStyle: const TextStyle(color: Colors.white60),
-              filled: true,
-              fillColor: Colors.black54,
+              hintStyle: const TextStyle(color: Colors.white70),
               isDense: true,
-              border: OutlineInputBorder(
+              enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
-                  borderSide: BorderSide.none),
+                  borderSide: const BorderSide(color: Colors.white54)),
+              focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(24),
+                  borderSide: const BorderSide(color: Colors.white)),
             ),
           ),
         ),
@@ -97,7 +88,7 @@ class LiveRoleBar extends StatelessWidget {
           liveButton(Icons.card_giftcard, 'هدية', onGift),
           liveButton(Icons.favorite_border, 'إعجاب', onLike),
         ],
-        liveButton(Icons.share_outlined, 'مشاركة', onShare),
+        liveButton(Icons.send_outlined, 'مشاركة', onShare),
         liveButton(Icons.more_horiz, 'المزيد', onMore),
       ]),
     ]);
