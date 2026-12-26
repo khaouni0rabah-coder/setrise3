@@ -24,6 +24,7 @@ import 'daily_rewards_screen.dart';
 import 'schedule_live_screen.dart';
 import 'host_store_screen.dart';
 import '../widgets/live_product_pin.dart';
+import '../widgets/live_role_bar.dart';
 import 'vip_upgrade_screen.dart';
 import 'live_shop_integration_screen.dart';
 import 'live_music_integration_screen.dart';
@@ -47,13 +48,15 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   bool _micOn = true, _camOn = true;
   final Set<String> _admins = {}, _blacklist = {};
   bool _showPin = true;
+  late LiveRole _role = widget.isHost ? LiveRole.host : LiveRole.viewer;
+  bool get _isHost => _role == LiveRole.host;
 
   LiveRoomModel get room => widget.room;
 
   @override
   void initState() {
     super.initState();
-    if (!widget.isHost) _comments.addAll(mockLiveComments);
+    if (!_isHost) _comments.addAll(mockLiveComments);
   }
 
   @override
@@ -188,7 +191,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
 
   void _more() {
     final items = <(IconData, String, VoidCallback)>[
-      if (widget.isHost) ...[
+      if (_isHost) ...[
         (Icons.admin_panel_settings_outlined, 'أدوات الغرفة والمشرفون', _roomTools),
         (Icons.schedule_outlined, 'جدولة بث', () => _open(const ScheduleLiveScreen())),
         (Icons.flash_on_outlined, 'بدء تحدي PK', () => _open(const LiveBattleScreen())),
@@ -239,7 +242,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   Widget build(BuildContext context) {
     final following = UserRelations.isFollowing(room.hostId, false);
     return PopScope(
-      canPop: !widget.isHost,
+      canPop: !_isHost,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _endLive();
       },
@@ -251,7 +254,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
               onDoubleTap: _like,
               onTap: () => FocusScope.of(context).unfocus(),
               child: Center(
-                  child: widget.isHost && !_camOn
+                  child: _isHost && !_camOn
                       ? const Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -284,15 +287,15 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                           style: const TextStyle(color: Colors.white)),
                     ),
                   ),
-                  if (!widget.isHost)
+                  if (!_isHost)
                     FilledButton.tonal(
                         onPressed: () => setState(() =>
                             UserRelations.setFollowing(room.hostId, !following)),
                         child: Text(following ? 'متابَع' : 'متابعة')),
                   _btn(Icons.people_outline, 'المشاهدون',
                       () => _sheet(const ViewerListSheet())),
-                  _btn(Icons.close, widget.isHost ? 'إنهاء البث' : 'خروج',
-                      widget.isHost ? _endLive : () => Navigator.pop(context)),
+                  _btn(Icons.close, _isHost ? 'إنهاء البث' : 'خروج',
+                      _isHost ? _endLive : () => Navigator.pop(context)),
                 ]),
                 Row(children: [
                   Container(
@@ -301,11 +304,17 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                     decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(999)),
-                    child: Text(widget.isHost ? 'أنت صاحب البث' : 'أنت مشاهد',
-                        style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w900)),
+                    child: PopupMenuButton<LiveRole>(
+                      onSelected: (r) => setState(() => _role = r),
+                      itemBuilder: (_) => [
+                        for (final r in LiveRole.values)
+                          PopupMenuItem(
+                              value: r, child: Text('معاينة كـ ${r.label}')),
+                      ],
+                      child: Text('${_role.label} ▾',
+                          style: const TextStyle(
+                              color: Colors.black, fontSize: 11)),
+                    ),
                   ),
                   const SizedBox(width: 8),
                   const Icon(Icons.remove_red_eye_outlined,
@@ -323,92 +332,50 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                 ]),
                 const Text('معاينة محلية، لا يوجد بث أو هدايا حقيقية',
                     style: TextStyle(color: Colors.white70, fontSize: 11)),
-                Flexible(child: LiveGuestsGrid(isHost: widget.isHost)),
+                if (room.category == 'ضيوف متعددين' || _role == LiveRole.guest)
+                  Flexible(child: LiveGuestsGrid(isHost: _isHost)),
                 Expanded(
                   child: FractionallySizedBox(
                     alignment: AlignmentDirectional.bottomStart,
                     widthFactor: 0.8,
                     heightFactor: 1,
-                    child: LiveChatBar(comments: _comments, isHost: widget.isHost),
+                    child: LiveChatBar(comments: _comments, isHost: _role.canModerate),
                   ),
                 ),
                 if (_showPin)
                   LiveProductPin(
                     onOpenStore: () => _open(HostStoreScreen(room: room)),
-                    onClose: widget.isHost
+                    onClose: _isHost
                         ? null
                         : () => setState(() => _showPin = false),
                   ),
-                if (widget.isHost)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          _btn(_micOn ? Icons.mic : Icons.mic_off,
-                              _micOn ? 'كتم المايك' : 'تشغيل المايك',
-                              () => setState(() => _micOn = !_micOn)),
-                          _btn(
-                              _camOn
-                                  ? Icons.videocam
-                                  : Icons.videocam_off,
-                              _camOn ? 'إطفاء الكاميرا' : 'تشغيل الكاميرا',
-                              () => setState(() => _camOn = !_camOn)),
-                          _btn(Icons.flip_camera_ios_outlined, 'قلب الكاميرا',
-                              () => ScaffoldMessenger.of(context)
-                                  .showSnackBar(const SnackBar(
-                                      content: Text(
-                                          'قلب الكاميرا يحتاج كاميرا حقيقية')))),
-                          _btn(Icons.tune, 'لوحة المضيف',
-                              () => _sheet(UnifiedHostDashboard(
-                                  onEndStream: () {
-                                    Navigator.pop(context);
-                                    _endLive();
-                                  }))),
-                          _btn(
-                              _showPin
-                                  ? Icons.push_pin
-                                  : Icons.push_pin_outlined,
-                              _showPin ? 'إخفاء منتجي' : 'تثبيت منتجي',
-                              () => setState(() => _showPin = !_showPin)),
-                          _btn(Icons.more_horiz, 'المزيد', _more),
-                          FilledButton(
-                            style: FilledButton.styleFrom(
-                                backgroundColor: Colors.white,
-                                foregroundColor: Colors.black),
-                            onPressed: _endLive,
-                            child: const Text('إنهاء'),
-                          ),
-                        ]),
-                  ),
-                Row(children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _input,
-                      onSubmitted: _send,
-                      textInputAction: TextInputAction.send,
-                      style: const TextStyle(color: Colors.white),
-                      decoration: const InputDecoration(
-                          hintText: 'اكتب تعليقاً',
-                          hintStyle: TextStyle(color: Colors.white60),
-                          filled: true,
-                          fillColor: Colors.black54,
-                          isDense: true),
-                    ),
-                  ),
-                  if (!widget.isHost) ...[
-                    _btn(Icons.card_giftcard, 'هدية',
-                        () => showProGiftSheet(context, _coins.balance)),
-                    _btn(Icons.favorite_border, 'إعجاب', _like),
-                  ],
-                  _btn(Icons.share_outlined, 'مشاركة', () => ShareSheet.show(context,
+                LiveRoleBar(
+                  role: _role,
+                  input: _input,
+                  onSend: _send,
+                  micOn: _micOn,
+                  camOn: _camOn,
+                  pinned: _showPin,
+                  onMic: () => setState(() => _micOn = !_micOn),
+                  onCam: () => setState(() => _camOn = !_camOn),
+                  onFlip: () => _notice('قلب الكاميرا يحتاج كاميرا حقيقية'),
+                  onDashboard: () =>
+                      _sheet(UnifiedHostDashboard(onEndStream: () {
+                    Navigator.pop(context);
+                    _endLive();
+                  })),
+                  onPin: () => setState(() => _showPin = !_showPin),
+                  onLeaveSeat: () => setState(() => _role = LiveRole.viewer),
+                  onGift: () => showProGiftSheet(context, _coins.balance),
+                  onLike: _like,
+                  onShare: () => ShareSheet.show(context,
                       data: ShareData(
                           id: room.id,
                           title: room.title,
                           subtitle: room.hostName,
-                          accentColor: LiveColors.accent))),
-                  if (!widget.isHost) _btn(Icons.more_horiz, 'المزيد', _more),
-                ]),
+                          accentColor: LiveColors.accent)),
+                  onMore: _more,
+                ),
               ]),
             ),
           ),
