@@ -3,6 +3,7 @@ import '../theme/app_colors.dart';
 import '../models/live_room_model.dart';
 import '../models/live_comment_model.dart';
 import '../data/mock_live_comments.dart';
+import '../data/mock_viewers.dart';
 import '../controllers/coin_controller.dart';
 import '../widgets/live_chat_bar.dart';
 import '../widgets/floating_hearts.dart';
@@ -42,6 +43,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   final List<LiveCommentModel> _comments = [];
   bool _hearts = false;
   bool _micOn = true, _camOn = true;
+  final Set<String> _admins = {}, _blacklist = {};
 
   LiveRoomModel get room => widget.room;
 
@@ -111,12 +113,90 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                     DateTime.now().difference(_started).inMinutes)));
   }
 
+
+  void _notice(String text) => ScaffoldMessenger.of(context)
+      .showSnackBar(SnackBar(content: Text(text)));
+
+  /// أدوات غرفة المضيف: مشرفون وقائمة سوداء (محلياً حتى يتصل السيرفر).
+  void _roomTools() {
+    _sheet(StatefulBuilder(
+      builder: (sheetContext, setSheet) => SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const ListTile(
+            leading: Icon(Icons.admin_panel_settings_outlined,
+                color: Colors.white),
+            title: Text('أدوات الغرفة',
+                style: TextStyle(
+                    color: Colors.white, fontWeight: FontWeight.w900)),
+            subtitle: Text('المشرف يحذف ويكتم ويطرد مؤقتاً، ولا يتحكم في المضيف',
+                style: TextStyle(color: Colors.white60, fontSize: 11)),
+          ),
+          for (final v in mockViewers)
+            ListTile(
+              leading: CircleAvatar(child: Text(v.avatar)),
+              title: Text(v.userName,
+                  style: const TextStyle(color: Colors.white)),
+              subtitle: Text(
+                  _blacklist.contains(v.id)
+                      ? 'محظور من الغرفة'
+                      : _admins.contains(v.id)
+                          ? 'مشرف'
+                          : 'مشاهد',
+                  style: const TextStyle(color: Colors.white60)),
+              trailing: PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert, color: Colors.white),
+                onSelected: (action) => setState(() {
+                  setSheet(() {
+                    if (action == 'admin') {
+                      if (!_admins.remove(v.id)) _admins.add(v.id);
+                    } else if (action == 'block') {
+                      if (!_blacklist.remove(v.id)) {
+                        _blacklist.add(v.id);
+                        _admins.remove(v.id);
+                      }
+                    }
+                  });
+                }),
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                      value: 'admin',
+                      child: Text(_admins.contains(v.id)
+                          ? 'إلغاء الإشراف'
+                          : 'تعيين كمشرف')),
+                  const PopupMenuItem(
+                      value: 'kick', child: Text('طرد مؤقت')),
+                  PopupMenuItem(
+                      value: 'block',
+                      child: Text(_blacklist.contains(v.id)
+                          ? 'رفع الحظر'
+                          : 'حظر نهائي')),
+                ],
+              ),
+            ),
+          const Padding(
+            padding: EdgeInsets.all(12),
+            child: Text('معاينة محلية، الصلاحيات الحقيقية تحتاج سيرفر',
+                style: TextStyle(color: Colors.white60, fontSize: 11)),
+          ),
+        ]),
+      ),
+    ));
+  }
+
   void _more() {
     final items = <(IconData, String, VoidCallback)>[
-      (Icons.schedule_outlined, 'جدولة بث', () => _open(const ScheduleLiveScreen())),
+      if (widget.isHost) ...[
+        (Icons.admin_panel_settings_outlined, 'أدوات الغرفة والمشرفون', _roomTools),
+        (Icons.schedule_outlined, 'جدولة بث', () => _open(const ScheduleLiveScreen())),
+        (Icons.flash_on_outlined, 'بدء تحدي PK', () => _open(const LiveBattleScreen())),
+      ] else ...[
+        (Icons.flag_outlined, 'الإبلاغ عن البث',
+            () => _notice('تم تسجيل الإبلاغ محلياً، الإرسال يحتاج سيرفر')),
+        (Icons.block_outlined, 'حظر صاحب البث',
+            () => _notice('الحظر الحقيقي يحتاج سيرفر')),
+      ],
       (Icons.redeem_outlined, 'المكافآت اليومية', () => _open(const DailyRewardsScreen())),
       (Icons.leaderboard_outlined, 'المتصدرين', () => _open(const LeaderboardScreen())),
-      (Icons.flash_on_outlined, 'تحدي PK', () => _open(const LiveBattleScreen())),
       (Icons.forum_outlined, 'كل التعليقات', () => _open(CommentsScreen(
           contextId: room.id,
           contextName: room.hostName,
