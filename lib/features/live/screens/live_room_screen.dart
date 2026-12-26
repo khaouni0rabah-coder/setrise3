@@ -25,6 +25,9 @@ import 'leaderboard_screen.dart';
 import 'daily_rewards_screen.dart';
 import 'schedule_live_screen.dart';
 import 'host_store_screen.dart';
+import '../../shop/data/mock_products.dart';
+import '../../shop/screens/product_detail_screen.dart';
+import '../../shop/screens/sell_on_setrise_screen.dart';
 import '../widgets/live_product_pin.dart';
 import 'vip_upgrade_screen.dart';
 import 'live_shop_integration_screen.dart';
@@ -51,6 +54,29 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   bool _micOn = true, _camOn = true;
   final LiveStage _stage = LiveStage();
   bool _showPin = true;
+  var _product = mockProducts.first;
+
+  void _pickProduct() => _sheet(SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.6,
+        child: ListView(children: [
+          for (final p in mockProducts)
+            ListTile(
+              title:
+                  Text(p.name, style: const TextStyle(color: Colors.white)),
+              subtitle: Text(p.price.toStringAsFixed(0),
+                  style: const TextStyle(color: Colors.white60)),
+              trailing:
+                  const Icon(Icons.push_pin_outlined, color: Colors.white),
+              onTap: () {
+                Navigator.pop(context);
+                setState(() {
+                  _product = p;
+                  _showPin = true;
+                });
+              },
+            ),
+        ]),
+      ));
 
   LiveRoomModel get room => widget.room;
   late LiveRole _role =
@@ -139,6 +165,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
     final items = <(IconData, String, VoidCallback)>[
       if (_isHost) ...[
         (Icons.admin_panel_settings_outlined, 'المشاهدون وطلبات الضيوف', _members),
+        (Icons.sell_outlined, 'اختيار منتج للبث', _pickProduct),
         (Icons.schedule_outlined, 'جدولة بث', () => _open(const ScheduleLiveScreen())),
         (Icons.flash_on_outlined, 'بدء تحدي PK', () => _open(const LiveBattleScreen())),
       ] else ...[
@@ -149,6 +176,8 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
         (Icons.block_outlined, 'حظر صاحب البث',
             () => _notice('الحظر الحقيقي يحتاج سيرفر')),
       ],
+      (Icons.add_business_outlined, 'أريد أبيع منتج',
+          () => _open(const SellOnSetRiseScreen())),
       (Icons.redeem_outlined, 'المكافآت اليومية', () => _open(const DailyRewardsScreen())),
       (Icons.leaderboard_outlined, 'المتصدرين', () => _open(const LeaderboardScreen())),
       (Icons.forum_outlined, 'كل التعليقات', () => _open(CommentsScreen(
@@ -242,7 +271,10 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                 ),
                 if (_showPin)
                   LiveProductPin(
-                    onOpenStore: () => _open(HostStoreScreen(room: room)),
+                    product: _product,
+                    onOpenStore: () => _open(_isHost
+                        ? HostStoreScreen(room: room)
+                        : ProductDetailScreen(product: _product)),
                     onClose: _isHost
                         ? null
                         : () => setState(() => _showPin = false),
