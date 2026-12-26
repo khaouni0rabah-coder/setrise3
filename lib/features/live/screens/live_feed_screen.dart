@@ -1,215 +1,255 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../core/theme/app_colors.dart';
-import '../models/live_room_model.dart';
+import '../../user/screens/user_preview_sheet.dart';
 import '../data/mock_live_rooms.dart';
-import '../widgets/swipe_card.dart';
+import '../models/live_room_model.dart';
 import 'live_room_screen.dart';
-import 'schedule_live_screen.dart';
-import 'map_discovery_screen.dart';
+
+Widget _cover(BuildContext context, LiveRoomModel r, {required bool liked}) =>
+    Container(
+      decoration: BoxDecoration(
+          color: const Color(0xFF1C1C1E),
+          borderRadius: BorderRadius.circular(16)),
+      padding: const EdgeInsets.all(10),
+      child: Column(children: [
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text('👁 ${r.viewerCount}',
+              style: const TextStyle(color: Colors.white70)),
+          if (liked)
+            const Icon(Icons.favorite, color: Colors.white, size: 18),
+        ]),
+        Expanded(
+          child: Center(
+              child: Text(r.thumbnailEmoji ?? '🔴',
+                  style: const TextStyle(fontSize: 56))),
+        ),
+        Text(r.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        const SizedBox(height: 6),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => showUserPreviewSheet(context,
+              userId: r.hostId,
+              userName: r.hostName,
+              username: '@${r.hostName}'),
+          child: Row(children: [
+            CircleAvatar(
+                radius: 16,
+                backgroundColor: Colors.white24,
+                child: Text(r.hostAvatar)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(r.hostName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.w700)),
+            ),
+          ]),
+        ),
+      ]),
+    );
 
 class LiveFeedScreen extends StatefulWidget {
   const LiveFeedScreen({super.key});
-
   @override
   State<LiveFeedScreen> createState() => _LiveFeedScreenState();
 }
 
 class _LiveFeedScreenState extends State<LiveFeedScreen> {
-  late List<LiveRoomModel> _rooms;
-  int _currentIndex = 0;
-  int _cardGeneration = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _rooms = mockLiveRooms.where((room) => room.isLive).toList()..shuffle();
-  }
-
-  void _onSwipeRight() {
-    HapticFeedback.mediumImpact();
-    _nextRoom();
-  }
-
-  void _onSwipeLeft() {
-    HapticFeedback.lightImpact();
-    _nextRoom();
-  }
-
-  void _nextRoom() {
-    if (!mounted || _rooms.isEmpty) return;
-    setState(() {
-      if (_currentIndex < _rooms.length - 1) {
-        _currentIndex++;
-      } else {
-        _rooms = mockLiveRooms.where((room) => room.isLive).toList()..shuffle();
-        _currentIndex = 0;
-      }
-      _cardGeneration++;
-    });
-  }
+  final Set<String> _liked = {}, _disliked = {};
 
   @override
   Widget build(BuildContext context) {
-    final colors = AuroraColors.ofContext(context);
-    final remaining = math.max(0, _rooms.length - _currentIndex).toInt();
-    final visibleCount = math.min(3, remaining).toInt();
-
-    return Scaffold(
-      backgroundColor: colors.background,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
-              child: Row(
-                children: [
-                  Text(
-                    'اكتشف البث المباشر',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: colors.textPrimary,
-                          fontWeight: FontWeight.w800,
-                        ),
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    tooltip: 'اكتشف على الخريطة',
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const MapDiscoveryScreen(),
-                      ),
-                    ),
-                    icon: const Icon(Icons.map_outlined),
-                    color: colors.textPrimary,
-                  ),
-                  IconButton(
-                    tooltip: 'جدولة بث',
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const ScheduleLiveScreen(),
-                      ),
-                    ),
-                    icon: const Icon(Icons.calendar_month_outlined),
-                    color: colors.textPrimary,
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 6),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  'معاينة محلية — الغرف وأعداد المشاهدين ليست بثوثاً حقيقية.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.textSecondary,
-                      ),
+    final rooms = mockLiveRooms
+        .where((r) => r.isLive && !_disliked.contains(r.id))
+        .toList();
+    return Column(children: [
+      const Padding(
+        padding: EdgeInsets.all(8),
+        child: Text('معاينة محلية، البثوث غير حقيقية',
+            style: TextStyle(fontSize: 11)),
+      ),
+      Expanded(
+        child: rooms.isEmpty
+            ? const Center(child: Text('لا توجد بثوث حالياً'))
+            : GridView.builder(
+                padding: const EdgeInsets.all(8),
+                gridDelegate:
+                    const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 8,
+                        crossAxisSpacing: 8,
+                        childAspectRatio: 0.75),
+                itemCount: rooms.length,
+                itemBuilder: (context, i) => GestureDetector(
+                  onTap: () async {
+                    await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => _LivePager(
+                                rooms: rooms,
+                                start: i,
+                                liked: _liked,
+                                disliked: _disliked)));
+                    if (mounted) setState(() {});
+                  },
+                  child: _cover(context, rooms[i],
+                      liked: _liked.contains(rooms[i].id)),
                 ),
               ),
-            ),
-            Expanded(
-              child: visibleCount == 0
-                  ? _EmptyLiveState(
-                      foreground: colors.textPrimary,
-                      secondary: colors.textSecondary,
-                      surface: colors.surfaceVariant,
-                      border: colors.divider,
-                    )
-                  : Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        12,
-                        8,
-                        12,
-                        18,
-                      ),
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: List.generate(visibleCount, (paintIndex) {
-                          // Stack paints later children above earlier ones.
-                          // Reverse the paint order so offset 0 remains the
-                          // visible, interactive card at the front.
-                          final stackIndex = visibleCount - 1 - paintIndex;
-                          final room = _rooms[_currentIndex + stackIndex];
-                          return PositionedDirectional(
-                            bottom: stackIndex * 10.0,
-                            start: 0,
-                            end: 0,
-                            child: SwipeCard(
-                              key: ValueKey('${room.id}_$_cardGeneration'),
-                              room: room,
-                              isTop: stackIndex == 0,
-                              onSwipeRight: _onSwipeRight,
-                              onSwipeLeft: _onSwipeLeft,
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => LiveRoomScreen(room: room),
-                                ),
-                              ),
-                            ),
-                          );
-                        }),
-                      ),
-                    ),
-            ),
-          ],
-        ),
       ),
-    );
+    ]);
   }
 }
 
-class _EmptyLiveState extends StatelessWidget {
-  const _EmptyLiveState({
-    required this.foreground,
-    required this.secondary,
-    required this.surface,
-    required this.border,
-  });
+class _LivePager extends StatefulWidget {
+  final List<LiveRoomModel> rooms;
+  final int start;
+  final Set<String> liked, disliked;
+  const _LivePager(
+      {required this.rooms,
+      required this.start,
+      required this.liked,
+      required this.disliked});
+  @override
+  State<_LivePager> createState() => _LivePagerState();
+}
 
-  final Color foreground;
-  final Color secondary;
-  final Color surface;
-  final Color border;
+class _LivePagerState extends State<_LivePager> {
+  late final List<LiveRoomModel> _deck = List.of(widget.rooms);
+  late final PageController _page =
+      PageController(initialPage: widget.start);
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        margin: const EdgeInsets.all(24),
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: surface,
-          border: Border.all(color: border),
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.sensors_off_outlined, size: 42, color: secondary),
-            const SizedBox(height: 12),
-            Text(
-              'لا توجد بثوث مباشرة الآن',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: foreground,
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'ارجع لاحقاً لاكتشاف بثوث جديدة.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: secondary,
-                  ),
-            ),
-          ],
-        ),
-      ),
-    );
+  void dispose() {
+    _page.dispose();
+    super.dispose();
   }
+
+  void _decide(LiveRoomModel room, bool like) {
+    HapticFeedback.mediumImpact();
+    (like ? widget.liked : widget.disliked).add(room.id);
+    setState(() => _deck.remove(room));
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: Colors.black,
+        appBar: AppBar(
+            backgroundColor: Colors.black, foregroundColor: Colors.white),
+        body: _deck.isEmpty
+            ? const Center(
+                child: Text('خلصت البثوث',
+                    style: TextStyle(color: Colors.white)))
+            : PageView.builder(
+                controller: _page,
+                scrollDirection: Axis.vertical,
+                itemCount: _deck.length,
+                itemBuilder: (context, i) {
+                  final room = _deck[i];
+                  return _SwipeToDecide(
+                    key: ValueKey(room.id),
+                    onDecide: (like) => _decide(room, like),
+                    child: GestureDetector(
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => LiveRoomScreen(room: room))),
+                      child: _cover(context, room,
+                          liked: widget.liked.contains(room.id)),
+                    ),
+                  );
+                },
+              ),
+      );
+}
+
+class _SwipeToDecide extends StatefulWidget {
+  final Widget child;
+  final ValueChanged<bool> onDecide;
+  const _SwipeToDecide(
+      {super.key, required this.child, required this.onDecide});
+  @override
+  State<_SwipeToDecide> createState() => _SwipeToDecideState();
+}
+
+class _SwipeToDecideState extends State<_SwipeToDecide>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _x =
+      AnimationController.unbounded(vsync: this);
+  bool _done = false;
+
+  @override
+  void dispose() {
+    _x.dispose();
+    super.dispose();
+  }
+
+  Future<void> _commit(bool like) async {
+    if (_done) return;
+    _done = true;
+    final width = MediaQuery.sizeOf(context).width;
+    await _x.animateTo(like ? width * 1.5 : -width * 1.5,
+        duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+    if (mounted) widget.onDecide(like);
+  }
+
+  void _release(DragEndDetails d) {
+    if (_done) return;
+    final speed = d.primaryVelocity ?? 0;
+    final far =
+        _x.value.abs() > MediaQuery.sizeOf(context).width * 0.3;
+    final fling = speed.abs() > 700 && speed.sign == _x.value.sign;
+    if (far || fling) {
+      _commit(_x.value > 0);
+    } else {
+      _x.animateTo(0,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutBack);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(children: [
+          Expanded(
+            child: GestureDetector(
+              onHorizontalDragStart: (_) {
+                if (!_done) _x.stop();
+              },
+              onHorizontalDragUpdate: (d) {
+                if (!_done) _x.value += d.delta.dx;
+              },
+              onHorizontalDragEnd: _release,
+              child: AnimatedBuilder(
+                animation: _x,
+                builder: (_, __) => Transform.translate(
+                  offset: Offset(_x.value, 0),
+                  child: Transform.rotate(
+                    angle: (_x.value / 1500).clamp(-0.25, 0.25),
+                    child: SizedBox.expand(child: widget.child),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+            IconButton.filledTonal(
+                tooltip: 'لم يعجبني',
+                iconSize: 32,
+                onPressed: () => _commit(false),
+                icon: const Icon(Icons.close)),
+            IconButton.filled(
+                tooltip: 'أعجبني',
+                iconSize: 32,
+                onPressed: () => _commit(true),
+                icon: const Icon(Icons.favorite)),
+          ]),
+        ]),
+      );
 }
