@@ -19,6 +19,7 @@ import '../../comment/screens/comments_screen.dart';
 import '../../comment/models/comment_model.dart';
 import '../widgets/live_role_bar.dart';
 import '../widgets/live_top_bar.dart';
+import '../widgets/live_access.dart';
 import 'live_end_screen.dart';
 import 'live_battle_screen.dart';
 import 'leaderboard_screen.dart';
@@ -166,6 +167,11 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       if (_isHost) ...[
         (Icons.admin_panel_settings_outlined, 'المشاهدون وطلبات الضيوف', _members),
         (Icons.sell_outlined, 'اختيار منتج للبث', _pickProduct),
+        (Icons.lock_outline, 'من يشاهد البث', () => _sheet(LiveAccessSheet(
+              access: LiveAccess.of(room.id),
+              onPreview: () => _open(LiveAccessGate(
+                  access: LiveAccess.of(room.id), hostName: room.hostName)),
+            ))),
         (Icons.schedule_outlined, 'جدولة بث', () => _open(const ScheduleLiveScreen())),
         (Icons.flash_on_outlined, 'بدء تحدي PK', () => _open(const LiveBattleScreen())),
       ] else ...[
@@ -208,6 +214,10 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final access = LiveAccess.of(room.id);
+    if (!_isHost && !access.canEnter('u1')) {
+      return LiveAccessGate(access: access, hostName: room.hostName);
+    }
     final following = UserRelations.isFollowing(room.hostId, false);
     return PopScope(
       canPop: !_isHost,
