@@ -30,7 +30,7 @@ def show(title, path, limit=None):
     except OSError as e:
         print(f"(cannot read: {e})")
 
-pkgs = {p["name"]: root_of(p) for p in cfg["packages"] if p["name"] in ("video_editor_sdk", "imgly_sdk")}
+pkgs = {p["name"]: root_of(p) for p in cfg["packages"] if p["name"] in ("video_editor_sdk", "imgly_sdk", "imgly_editor")}
 print("packages:", pkgs)
 
 for name, root in pkgs.items():
@@ -63,5 +63,28 @@ for name, root in pkgs.items():
                 text = open(full, errors="replace").read()
                 if "class VideoEditorResult" in text or "class SerializationFile" in text:
                     show(f"{name}/" + os.path.relpath(full, root), full, 200)
+
+# --- extra: imgly_sdk android files and the CE.SDK plugin (imgly_editor) ---
+isdk = pkgs.get("imgly_sdk")
+if isdk:
+    for rel in ("android/build.gradle", "android/settings.gradle", "android/gradle.properties"):
+        show(f"imgly_sdk/{rel}", os.path.join(isdk, rel))
+
+ied = pkgs.get("imgly_editor")
+if ied:
+    show("imgly_editor/pubspec.yaml", os.path.join(ied, "pubspec.yaml"), 80)
+    show("imgly_editor/README.md", os.path.join(ied, "README.md"), 220)
+    for rel in ("android/build.gradle", "android/build.gradle.kts", "android/src/main/AndroidManifest.xml"):
+        p_ = os.path.join(ied, rel)
+        if os.path.exists(p_):
+            show(f"imgly_editor/{rel}", p_, 150)
+    for dirpath, _, files in os.walk(os.path.join(ied, "lib")):
+        for fn in sorted(files):
+            if fn.endswith(".dart"):
+                full = os.path.join(dirpath, fn)
+                text = open(full, errors="replace").read()
+                if "openEditor" in text or "EditorPreset" in text or "EditorSettings" in text:
+                    show("imgly_editor/" + os.path.relpath(full, ied), full, 200)
+
 PY
 exit 0

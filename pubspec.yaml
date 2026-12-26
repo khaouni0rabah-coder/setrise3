@@ -39,6 +39,7 @@ dependencies:
 
   # ─── 🎞️ IMG.LY VideoEditor SDK (commercial licence needed to publish) ───
   video_editor_sdk: ^3.3.0
+  imgly_editor: ^1.89.0
 
   # ─── 🎵 Audio ───────────────────────────────────────────────────────────
   just_audio: ^0.9.40
