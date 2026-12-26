@@ -28,5 +28,11 @@ List<Conversation> mockConversations() => [
   ),
 ];
 
+final Map<String, User> _seen = {};
+
+/// يحفظ من ظهر اسمه (معلّق، داعم، مشاهد) حتى يعرضه البروفايل.
+void rememberUser(String id, String name, String username) =>
+    _seen[id] = User(id: id, name: name, username: username, avatar: '👤');
+
 User? userById(String id) =>
-    [u1, u2, u3, u4].where((u) => u.id == id).firstOrNull;
+    [u1, u2, u3, u4].where((u) => u.id == id).firstOrNull ?? _seen[id];

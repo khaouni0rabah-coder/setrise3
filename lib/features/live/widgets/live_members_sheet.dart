@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/mock_viewers.dart';
 import 'live_role_bar.dart';
+import '../../user/screens/user_preview_sheet.dart';
 
 /// حالة أعضاء الغرفة: مقاعد وطلبات ومشرفون وحظر (محلية حتى يتصل سيرفر).
 class LiveStage extends ChangeNotifier {
@@ -69,6 +70,10 @@ class LiveMembersSheet extends StatelessWidget {
                   ListView(children: [
                     for (final v in viewers)
                       ListTile(
+                        onTap: () => showUserPreviewSheet(context,
+                            userId: v.id,
+                            userName: v.userName,
+                            username: '@${v.userName}'),
                         leading: CircleAvatar(child: Text(v.avatar)),
                         title: Text(v.userName, style: white),
                         subtitle: stage.admins.contains(v.id)
@@ -110,6 +115,10 @@ class LiveMembersSheet extends StatelessWidget {
                         : ListView(children: [
                             for (final v in stage.requests)
                               ListTile(
+                                onTap: () => showUserPreviewSheet(context,
+                                    userId: v.id,
+                                    userName: v.userName,
+                                    username: '@${v.userName}'),
                                 leading: CircleAvatar(child: Text(v.avatar)),
                                 title: Text(v.userName, style: white),
                                 trailing: Row(

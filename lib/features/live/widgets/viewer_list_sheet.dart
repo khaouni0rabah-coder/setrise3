@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../data/mock_viewers.dart';
+import '../../user/screens/user_preview_sheet.dart';
 
 class ViewerListSheet extends StatelessWidget {
   const ViewerListSheet({super.key});
@@ -21,6 +22,10 @@ class ViewerListSheet extends StatelessWidget {
           const Text('المشاهدون', style: TextStyle(color: LiveColors.text, fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
           ...mockViewers.map((v) => ListTile(
+            onTap: () => showUserPreviewSheet(context,
+                userId: v.id,
+                userName: v.userName,
+                username: '@${v.userName}'),
             leading: CircleAvatar(backgroundColor: LiveColors.accent.withOpacity(0.1), child: Text(v.avatar)),
             title: Text(v.userName, style: const TextStyle(color: LiveColors.text)),
             trailing: v.isModerator ? const Icon(Icons.shield, color: LiveColors.gold, size: 16) : v.isVip ? const Icon(Icons.star, color: LiveColors.gold, size: 16) : null,
