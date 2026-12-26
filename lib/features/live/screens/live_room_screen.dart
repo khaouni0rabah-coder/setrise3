@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:setrise/core/widgets/feature_notice.dart';
 import '../theme/app_colors.dart';
 import '../models/live_room_model.dart';
 import '../models/live_comment_model.dart';
-import '../data/mock_gifts.dart';
 import '../data/mock_live_comments.dart';
 import '../controllers/coin_controller.dart';
 import '../controllers/follow_controller.dart';
-import '../widgets/enhanced_gift_panel.dart';
 import '../widgets/live_chat_bar.dart';
 import '../widgets/floating_hearts.dart';
+import '../widgets/pro_gift_sheet.dart';
 import '../widgets/unified_host_dashboard.dart';
 import '../widgets/viewer_list_sheet.dart';
 import '../widgets/coin_balance_widget.dart';
@@ -40,7 +38,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   final _follow = FollowController();
   final _started = DateTime.now();
   final List<LiveCommentModel> _comments = [];
-  bool _gifts = false, _hearts = false;
+  bool _hearts = false;
 
   LiveRoomModel get room => widget.room;
 
@@ -229,7 +227,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                             }))),
                   ] else ...[
                     _btn(Icons.card_giftcard, 'هدية',
-                        () => setState(() => _gifts = true)),
+                        () => showProGiftSheet(context, _coins.balance)),
                     _btn(Icons.favorite_border, 'إعجاب', _like),
                   ],
                   _btn(Icons.share_outlined, 'مشاركة', () => ShareSheet.show(context,
@@ -243,19 +241,6 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
               ]),
             ),
           ),
-          if (_gifts)
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: EnhancedGiftPanel(
-                gifts: mockGifts,
-                onSend: (gift, message) {
-                  FeatureNotice.unavailable(context, 'إرسال ${gift.name}');
-                  setState(() => _gifts = false);
-                },
-                onClose: () => setState(() => _gifts = false),
-              ),
             ),
         ]),
       ),
