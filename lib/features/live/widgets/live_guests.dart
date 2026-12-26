@@ -3,13 +3,15 @@ import '../data/mock_viewers.dart';
 
 class LiveGuestsGrid extends StatefulWidget {
   final bool isHost;
-  const LiveGuestsGrid({super.key, required this.isHost});
+  final List<ViewerModel?> seats;
+  const LiveGuestsGrid(
+      {super.key, required this.isHost, required this.seats});
   @override
   State<LiveGuestsGrid> createState() => _LiveGuestsGridState();
 }
 
 class _LiveGuestsGridState extends State<LiveGuestsGrid> {
-  final List<ViewerModel?> _seats = List.filled(9, null);
+  List<ViewerModel?> get _seats => widget.seats;
   final Set<String> _muted = {}, _camOff = {};
   int _size = 4;
   int? _requested;
@@ -126,14 +128,17 @@ class _LiveGuestsGridState extends State<LiveGuestsGrid> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      Column(mainAxisSize: MainAxisSize.min, children: [
+  Widget build(BuildContext context) {
+    // نكبّر الشبكة إذا قُبل ضيف خارج المقاعد الظاهرة
+    final used = _seats.lastIndexWhere((v) => v != null) + 1;
+    final size = used > _size ? (used > 6 ? 9 : 6) : _size;
+    return Column(mainAxisSize: MainAxisSize.min, children: [
         if (widget.isHost)
           Wrap(spacing: 8, children: [
             for (final n in const [4, 6, 9])
               ChoiceChip(
                 label: Text('$n'),
-                selected: _size == n,
+                selected: size == n,
                 // لا نصغّر الشبكة إذا ضيف راح يختفي
                 onSelected: _seats.skip(n).any((v) => v != null)
                     ? null
@@ -143,12 +148,13 @@ class _LiveGuestsGridState extends State<LiveGuestsGrid> {
         Flexible(
           child: GridView.count(
             shrinkWrap: true,
-            crossAxisCount: _size == 4 ? 2 : 3,
+            crossAxisCount: size == 4 ? 2 : 3,
             mainAxisSpacing: 4,
             crossAxisSpacing: 4,
-            childAspectRatio: _size == 4 ? 1.3 : 1,
-            children: [for (var i = 0; i < _size; i++) _seat(i)],
+            childAspectRatio: size == 4 ? 1.3 : 1,
+            children: [for (var i = 0; i < size; i++) _seat(i)],
           ),
         ),
       ]);
+  }
 }

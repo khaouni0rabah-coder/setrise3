@@ -3,7 +3,7 @@ import '../theme/app_colors.dart';
 import '../models/live_room_model.dart';
 import '../models/live_comment_model.dart';
 import '../data/mock_live_comments.dart';
-import '../data/mock_viewers.dart';
+import '../widgets/live_members_sheet.dart';
 import '../controllers/coin_controller.dart';
 import '../widgets/live_chat_bar.dart';
 import '../widgets/floating_hearts.dart';
@@ -17,6 +17,8 @@ import '../../shar/models/share_data.dart';
 import '../../user/screens/user_preview_sheet.dart';
 import '../../comment/screens/comments_screen.dart';
 import '../../comment/models/comment_model.dart';
+import '../widgets/live_role_bar.dart';
+import '../widgets/live_top_bar.dart';
 import 'live_end_screen.dart';
 import 'live_battle_screen.dart';
 import 'leaderboard_screen.dart';
@@ -24,8 +26,6 @@ import 'daily_rewards_screen.dart';
 import 'schedule_live_screen.dart';
 import 'host_store_screen.dart';
 import '../widgets/live_product_pin.dart';
-import '../widgets/live_role_bar.dart';
-import '../widgets/live_top_bar.dart';
 import 'vip_upgrade_screen.dart';
 import 'live_shop_integration_screen.dart';
 import 'live_music_integration_screen.dart';
@@ -49,26 +49,34 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   final List<LiveCommentModel> _comments = [];
   bool _hearts = false;
   bool _micOn = true, _camOn = true;
-  final Set<String> _admins = {}, _blacklist = {};
+  final LiveStage _stage = LiveStage();
   bool _showPin = true;
+
+  LiveRoomModel get room => widget.room;
   late LiveRole _role =
       widget.role ?? (widget.isHost ? LiveRole.host : LiveRole.viewer);
   bool get _isHost => _role == LiveRole.host;
-
-  LiveRoomModel get room => widget.room;
 
   @override
   void initState() {
     super.initState();
     if (!_isHost) _comments.addAll(mockLiveComments);
+    _stage.addListener(_refresh);
   }
 
   @override
   void dispose() {
     _input.dispose();
     _coins.dispose();
+    _stage.dispose();
     super.dispose();
   }
+
+  void _refresh() => setState(() {});
+
+  void _members() => _sheet(_role.canModerate
+      ? LiveMembersSheet(stage: _stage, role: _role)
+      : const ViewerListSheet());
 
   void _send(String value) {
     final text = value.trim();
@@ -127,76 +135,10 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   void _notice(String text) => ScaffoldMessenger.of(context)
       .showSnackBar(SnackBar(content: Text(text)));
 
-  /// أدوات غرفة المضيف: مشرفون وقائمة سوداء (محلياً حتى يتصل السيرفر).
-  void _roomTools() {
-    _sheet(StatefulBuilder(
-      builder: (sheetContext, setSheet) => SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const ListTile(
-            leading: Icon(Icons.admin_panel_settings_outlined,
-                color: Colors.white),
-            title: Text('أدوات الغرفة',
-                style: TextStyle(
-                    color: Colors.white, fontWeight: FontWeight.w900)),
-            subtitle: Text('المشرف يحذف ويكتم ويطرد مؤقتاً، ولا يتحكم في المضيف',
-                style: TextStyle(color: Colors.white60, fontSize: 11)),
-          ),
-          for (final v in mockViewers)
-            ListTile(
-              leading: CircleAvatar(child: Text(v.avatar)),
-              title: Text(v.userName,
-                  style: const TextStyle(color: Colors.white)),
-              subtitle: Text(
-                  _blacklist.contains(v.id)
-                      ? 'محظور من الغرفة'
-                      : _admins.contains(v.id)
-                          ? 'مشرف'
-                          : 'مشاهد',
-                  style: const TextStyle(color: Colors.white60)),
-              trailing: PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert, color: Colors.white),
-                onSelected: (action) => setState(() {
-                  setSheet(() {
-                    if (action == 'admin') {
-                      if (!_admins.remove(v.id)) _admins.add(v.id);
-                    } else if (action == 'block') {
-                      if (!_blacklist.remove(v.id)) {
-                        _blacklist.add(v.id);
-                        _admins.remove(v.id);
-                      }
-                    }
-                  });
-                }),
-                itemBuilder: (_) => [
-                  PopupMenuItem(
-                      value: 'admin',
-                      child: Text(_admins.contains(v.id)
-                          ? 'إلغاء الإشراف'
-                          : 'تعيين كمشرف')),
-                  const PopupMenuItem(
-                      value: 'kick', child: Text('طرد مؤقت')),
-                  PopupMenuItem(
-                      value: 'block',
-                      child: Text(_blacklist.contains(v.id)
-                          ? 'رفع الحظر'
-                          : 'حظر نهائي')),
-                ],
-              ),
-            ),
-          const Padding(
-            padding: EdgeInsets.all(12),
-            child: Text('معاينة محلية، الصلاحيات الحقيقية تحتاج سيرفر',
-                style: TextStyle(color: Colors.white60, fontSize: 11)),
-          ),
-        ]),
-      ),
-    ));
-  }
-
   void _more() {
     final items = <(IconData, String, VoidCallback)>[
       if (_isHost) ...[
-        (Icons.admin_panel_settings_outlined, 'أدوات الغرفة والمشرفون', _roomTools),
+        (Icons.admin_panel_settings_outlined, 'المشاهدون وطلبات الضيوف', _members),
         (Icons.schedule_outlined, 'جدولة بث', () => _open(const ScheduleLiveScreen())),
         (Icons.flash_on_outlined, 'بدء تحدي PK', () => _open(const LiveBattleScreen())),
       ] else ...[
@@ -234,13 +176,6 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
       ]),
     ));
   }
-
-  Widget _btn(IconData icon, String label, VoidCallback onTap) => IconButton(
-      tooltip: label,
-      onPressed: onTap,
-      icon: Icon(icon),
-      style: IconButton.styleFrom(
-          backgroundColor: Colors.black54, foregroundColor: Colors.white));
 
   @override
   Widget build(BuildContext context) {
@@ -284,19 +219,25 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                       userId: room.hostId,
                       userName: room.hostName,
                       username: '@${room.hostName}'),
-                  onFollow: () => setState(
-                      () => UserRelations.setFollowing(room.hostId, !following)),
-                  onViewers: () => _sheet(const ViewerListSheet()),
+                  onFollow: () => setState(() =>
+                      UserRelations.setFollowing(room.hostId, !following)),
+                  onViewers: _members,
                   onClose: _isHost ? _endLive : () => Navigator.pop(context),
                 ),
-                if (room.category == 'ضيوف متعددين' || _role == LiveRole.guest)
-                  Flexible(child: LiveGuestsGrid(isHost: _isHost)),
+                if (room.category == 'ضيوف متعددين' ||
+                    _role == LiveRole.guest ||
+                    _stage.seats.any((v) => v != null))
+                  Flexible(child: LiveGuestsGrid(isHost: _isHost, seats: _stage.seats)),
                 Expanded(
                   child: FractionallySizedBox(
                     alignment: AlignmentDirectional.bottomStart,
                     widthFactor: 0.8,
                     heightFactor: 1,
-                    child: LiveChatBar(comments: _comments, isHost: _role.canModerate),
+                    child: LiveChatBar(
+                        comments: _comments
+                            .where((c) => !_stage.blocked.contains(c.userId))
+                            .toList(),
+                        isHost: _role.canModerate),
                   ),
                 ),
                 if (_showPin)
