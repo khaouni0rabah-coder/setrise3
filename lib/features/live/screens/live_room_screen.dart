@@ -4,10 +4,10 @@ import '../models/live_room_model.dart';
 import '../models/live_comment_model.dart';
 import '../data/mock_live_comments.dart';
 import '../controllers/coin_controller.dart';
-import '../controllers/follow_controller.dart';
 import '../widgets/live_chat_bar.dart';
 import '../widgets/floating_hearts.dart';
 import '../widgets/pro_gift_sheet.dart';
+import '../widgets/live_guests.dart';
 import '../widgets/unified_host_dashboard.dart';
 import '../widgets/viewer_list_sheet.dart';
 import '../widgets/coin_balance_widget.dart';
@@ -18,7 +18,6 @@ import '../../comment/screens/comments_screen.dart';
 import '../../comment/models/comment_model.dart';
 import 'live_end_screen.dart';
 import 'live_battle_screen.dart';
-import 'live_guest_invite_screen.dart';
 import 'vip_upgrade_screen.dart';
 import 'live_shop_integration_screen.dart';
 import 'live_music_integration_screen.dart';
@@ -36,7 +35,6 @@ class LiveRoomScreen extends StatefulWidget {
 class _LiveRoomScreenState extends State<LiveRoomScreen> {
   final _input = TextEditingController();
   final _coins = CoinController();
-  final _follow = FollowController();
   final _started = DateTime.now();
   final List<LiveCommentModel> _comments = [];
   bool _hearts = false;
@@ -53,7 +51,6 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   void dispose() {
     _input.dispose();
     _coins.dispose();
-    _follow.dispose();
     super.dispose();
   }
 
@@ -196,6 +193,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                 ]),
                 const Text('معاينة محلية، لا يوجد بث أو هدايا حقيقية',
                     style: TextStyle(color: Colors.white70, fontSize: 11)),
+                if (widget.isHost) const LiveGuestsStrip(),
                 Expanded(
                   child: FractionallySizedBox(
                     alignment: AlignmentDirectional.bottomStart,
@@ -220,8 +218,6 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                     ),
                   ),
                   if (widget.isHost) ...[
-                    _btn(Icons.person_add_alt, 'دعوة ضيف',
-                        () => _open(LiveGuestInviteScreen(followCtrl: _follow))),
                     _btn(Icons.tune, 'لوحة المضيف',
                         () => _sheet(UnifiedHostDashboard(onEndStream: () {
                               Navigator.pop(context);
