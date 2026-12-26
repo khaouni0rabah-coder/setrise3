@@ -199,7 +199,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                     alignment: AlignmentDirectional.bottomStart,
                     widthFactor: 0.8,
                     heightFactor: 1,
-                    child: LiveChatBar(comments: _comments),
+                    child: LiveChatBar(comments: _comments, isHost: widget.isHost),
                   ),
                 ),
                 Row(children: [

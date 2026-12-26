@@ -1,78 +1,114 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
+import 'package:flutter/services.dart';
 import '../models/live_comment_model.dart';
-import '../models/vip_system_model.dart';
-import 'vip_chat_badge.dart';
-import 'vip_badge.dart';
 import '../../user/screens/user_preview_sheet.dart';
+import 'vip_chat_badge.dart';
 
-class LiveChatBar extends StatelessWidget {
+class LiveChatBar extends StatefulWidget {
   final List<LiveCommentModel> comments;
-  const LiveChatBar({super.key, required this.comments});
+  final bool isHost;
+  const LiveChatBar({super.key, required this.comments, this.isHost = false});
+  @override
+  State<LiveChatBar> createState() => _LiveChatBarState();
+}
 
-  String _getVipLevel(String userId) {
-    if (userId == 'v1') return 'Diamond VIP';
-    if (userId == 'v2') return 'VIP';
-    if (userId == 'h1') return 'Legend';
-    return '';
+class _LiveChatBarState extends State<LiveChatBar> {
+  final Set<String> _deleted = {}, _muted = {};
+  LiveCommentModel? _pinned;
+
+  static const _vip = {'v1': 'Diamond VIP', 'v2': 'VIP', 'h1': 'Legend'};
+
+  void _moderate(LiveCommentModel c) {
+    HapticFeedback.mediumImpact();
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheet) {
+        Widget item(IconData icon, String text, VoidCallback run) => ListTile(
+              leading: Icon(icon),
+              title: Text(text),
+              onTap: () {
+                Navigator.pop(sheet);
+                setState(run);
+              },
+            );
+        return SafeArea(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            item(Icons.push_pin_outlined, 'تثبيت', () => _pinned = c),
+            item(Icons.delete_outline, 'حذف التعليق', () {
+              _deleted.add(c.id);
+              if (_pinned?.id == c.id) _pinned = null;
+            }),
+            if (c.userId != 'me')
+              item(Icons.volume_off_outlined, 'كتم ${c.userName}', () {
+                _muted.add(c.userId);
+                if (_pinned?.userId == c.userId) _pinned = null;
+              }),
+          ]),
+        );
+      },
+    );
+  }
+
+  Widget _bubble(LiveCommentModel c, {bool pinned = false}) {
+    final vip = _vip[c.userId];
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: GestureDetector(
+        onTap: () => showUserPreviewSheet(context,
+            userId: c.userId, userName: c.userName, username: '@${c.userName}'),
+        onLongPress: widget.isHost ? () => _moderate(c) : null,
+        child: Container(
+          margin: const EdgeInsets.only(top: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: pinned ? Colors.white24 : Colors.black54,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            if (pinned) const Icon(Icons.push_pin, size: 12, color: Colors.white),
+            if (vip != null) VipChatBadge(vipLevel: vip),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text.rich(
+                TextSpan(children: [
+                  TextSpan(
+                      text: '${c.userName}: ',
+                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                  TextSpan(text: c.text),
+                ]),
+                style: const TextStyle(color: Colors.white, fontSize: 12),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      reverse: true,
-      itemCount: comments.length,
-      itemBuilder: (_, i) {
-        final comment = comments[i];
-        final vip = _getVipLevel(comment.userId);
-        return GestureDetector(
-          onTap: () => showUserPreviewSheet(
-            context,
-            userId: comment.userId,
-            userName: comment.userName,
-            username: '@${comment.userName}',
-            accent: LiveColors.accent,
-          ),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            margin: const EdgeInsets.only(bottom: 4),
-            decoration: BoxDecoration(
-              color: vip.isNotEmpty ? LiveColors.gold.withOpacity(0.1) : Colors.black.withOpacity(0.4),
-              borderRadius: BorderRadius.circular(12),
-              border: vip.isNotEmpty ? Border.all(color: LiveColors.gold.withOpacity(0.3)) : null,
+    final visible = widget.comments
+        .where((c) => !_deleted.contains(c.id) && !_muted.contains(c.userId))
+        .toList();
+    return Column(children: [
+      if (_pinned != null) _bubble(_pinned!, pinned: true),
+      Expanded(
+        child: ListView.builder(
+          reverse: true,
+          itemCount: visible.length,
+          itemBuilder: (_, i) => TweenAnimationBuilder<double>(
+            key: ValueKey(visible[i].id),
+            tween: Tween(begin: 0, end: 1),
+            duration: const Duration(milliseconds: 250),
+            builder: (_, t, child) => Opacity(
+              opacity: t,
+              child: Transform.translate(
+                  offset: Offset(0, 12 * (1 - t)), child: child),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (vip.isNotEmpty) ...[
-                  VipChatBadge(vipLevel: vip),
-                  const SizedBox(width: 4),
-                ],
-                Flexible(
-                  child: RichText(
-                    text: TextSpan(
-                      children: [
-                        TextSpan(
-                          text: '${comment.userName}: ',
-                          style: TextStyle(
-                            color: vip.isNotEmpty ? LiveColors.gold : LiveColors.text,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12,
-                          ),
-                        ),
-                        TextSpan(
-                          text: comment.text,
-                          style: const TextStyle(color: LiveColors.text, fontSize: 12),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            child: _bubble(visible[i]),
           ),
-        );
-      },
-    );
+        ),
+      ),
+    ]);
   }
 }
