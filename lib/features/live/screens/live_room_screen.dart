@@ -22,6 +22,8 @@ import 'live_battle_screen.dart';
 import 'leaderboard_screen.dart';
 import 'daily_rewards_screen.dart';
 import 'schedule_live_screen.dart';
+import 'host_store_screen.dart';
+import '../widgets/live_product_pin.dart';
 import 'vip_upgrade_screen.dart';
 import 'live_shop_integration_screen.dart';
 import 'live_music_integration_screen.dart';
@@ -44,6 +46,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   bool _hearts = false;
   bool _micOn = true, _camOn = true;
   final Set<String> _admins = {}, _blacklist = {};
+  bool _showPin = true;
 
   LiveRoomModel get room => widget.room;
 
@@ -190,6 +193,8 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
         (Icons.schedule_outlined, 'جدولة بث', () => _open(const ScheduleLiveScreen())),
         (Icons.flash_on_outlined, 'بدء تحدي PK', () => _open(const LiveBattleScreen())),
       ] else ...[
+        (Icons.storefront_outlined, 'متجر صاحب البث',
+            () => _open(HostStoreScreen(room: room))),
         (Icons.flag_outlined, 'الإبلاغ عن البث',
             () => _notice('تم تسجيل الإبلاغ محلياً، الإرسال يحتاج سيرفر')),
         (Icons.block_outlined, 'حظر صاحب البث',
@@ -327,6 +332,13 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                     child: LiveChatBar(comments: _comments, isHost: widget.isHost),
                   ),
                 ),
+                if (_showPin)
+                  LiveProductPin(
+                    onOpenStore: () => _open(HostStoreScreen(room: room)),
+                    onClose: widget.isHost
+                        ? null
+                        : () => setState(() => _showPin = false),
+                  ),
                 if (widget.isHost)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
@@ -353,6 +365,12 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                                     Navigator.pop(context);
                                     _endLive();
                                   }))),
+                          _btn(
+                              _showPin
+                                  ? Icons.push_pin
+                                  : Icons.push_pin_outlined,
+                              _showPin ? 'إخفاء منتجي' : 'تثبيت منتجي',
+                              () => setState(() => _showPin = !_showPin)),
                           _btn(Icons.more_horiz, 'المزيد', _more),
                           FilledButton(
                             style: FilledButton.styleFrom(
