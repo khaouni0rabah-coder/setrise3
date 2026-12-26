@@ -21,6 +21,7 @@ import '../../comment/models/comment_model.dart';
 import '../widgets/live_role_bar.dart';
 import '../widgets/live_top_bar.dart';
 import '../widgets/live_access.dart';
+import '../widgets/live_pk_panel.dart';
 import 'live_end_screen.dart';
 import 'live_battle_screen.dart';
 import 'leaderboard_screen.dart';
@@ -58,6 +59,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
   bool _showPin = true;
   Timer? _preview;
   bool _previewOver = false;
+  bool _pk = false;
   var _product = mockProducts.first;
 
   void _pickProduct() => _sheet(SizedBox(
@@ -179,7 +181,6 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
         (Icons.lock_outline, 'الخصوصية والأرباح',
             () => _sheet(LiveAccessSheet(access: LiveAccess.of(room.id)))),
         (Icons.schedule_outlined, 'جدولة بث', () => _open(const ScheduleLiveScreen())),
-        (Icons.flash_on_outlined, 'بدء تحدي PK', () => _open(const LiveBattleScreen())),
       ] else ...[
         (Icons.storefront_outlined, 'متجر صاحب البث',
             () => _open(HostStoreScreen(room: room))),
@@ -188,6 +189,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
         (Icons.block_outlined, 'حظر صاحب البث',
             () => _notice('الحظر الحقيقي يحتاج سيرفر')),
       ],
+      (Icons.flash_on_outlined, 'تحدي PK', () => setState(() => _pk = true)),
       (Icons.add_business_outlined, 'أريد أبيع منتج',
           () => _open(const SellOnSetRiseScreen())),
       (Icons.redeem_outlined, 'المكافآت اليومية', () => _open(const DailyRewardsScreen())),
@@ -275,6 +277,12 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
                   onClose: _isHost ? _endLive : () => Navigator.pop(context),
                 ),
                 LiveGoalBar(access: access),
+                if (_pk)
+                  Flexible(
+                      child: LivePkPanel(
+                          room: room,
+                          isHost: _isHost,
+                          onClose: () => setState(() => _pk = false))),
                 if (room.category == 'ضيوف متعددين' ||
                     _role == LiveRole.guest ||
                     _stage.seats.any((v) => v != null))
