@@ -18,6 +18,7 @@ import '../../comment/screens/comments_screen.dart';
 import '../../comment/models/comment_model.dart';
 import 'live_end_screen.dart';
 import 'live_battle_screen.dart';
+import 'leaderboard_screen.dart';
 import 'vip_upgrade_screen.dart';
 import 'live_shop_integration_screen.dart';
 import 'live_music_integration_screen.dart';
@@ -109,6 +110,7 @@ class _LiveRoomScreenState extends State<LiveRoomScreen> {
 
   void _more() {
     final items = <(IconData, String, VoidCallback)>[
+      (Icons.leaderboard_outlined, 'المتصدرين', () => _open(const LeaderboardScreen())),
       (Icons.flash_on_outlined, 'تحدي PK', () => _open(const LiveBattleScreen())),
       (Icons.forum_outlined, 'كل التعليقات', () => _open(CommentsScreen(
           contextId: room.id,
