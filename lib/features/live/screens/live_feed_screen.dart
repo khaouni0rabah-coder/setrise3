@@ -7,6 +7,7 @@ import 'live_room_screen.dart';
 import '../widgets/live_category_tabs.dart';
 import 'stream_settings_screen.dart';
 import 'schedule_live_screen.dart';
+import 'go_live_setup_screen.dart';
 
 Widget _cover(BuildContext context, LiveRoomModel r, {required bool liked}) =>
     Container(
@@ -201,7 +202,8 @@ class _LiveFeedScreenState extends State<LiveFeedScreen> {
         child: FilledButton.icon(
           icon: const Icon(Icons.videocam),
           label: const Text('ابدأ بث (معاينة)'),
-          onPressed: () => _prepareLive(context),
+          onPressed: () => Navigator.push(context,
+              MaterialPageRoute(builder: (_) => const GoLiveSetupScreen())),
         ),
       ),
       LiveCategoryTabs(
