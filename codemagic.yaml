@@ -115,3 +115,25 @@ workflows:
       - build/tencent-ugsv-review/archive-paths.txt
       - build/tencent-ugsv-review/source-files.txt
       - build/tencent-ugsv-review/tencent-ugsv-review.tar.gz
+
+
+  imgly-inspect:
+    name: IMG.LY inspect only (no app build)
+    max_build_duration: 15
+
+    environment:
+      flutter: 3.50.3
+      java: 17
+
+    # No triggering block: this workflow runs only when started by hand.
+    scripts:
+      - name: Resolve IMG.LY packages and save their source
+        script: bash tool/inspect_imgly_sdk.sh
+
+    artifacts:
+      - build/imgly-review/environment.txt
+      - build/imgly-review/pub-get.log
+      - build/imgly-review/summary.txt
+      - build/imgly-review/packages.txt
+      - build/imgly-review/probe-pubspec.lock
+      - build/imgly-review/imgly-packages.tar.gz
