@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../shop/data/mock_products.dart';
 import '../../shop/widgets/product_card.dart';
+import '../../shop/screens/shop_home_screen.dart';
 import '../../profile/screens/profile_screen.dart';
 import '../models/live_room_model.dart';
 import '../theme/app_colors.dart';
@@ -89,10 +90,25 @@ class _HostStoreScreenState extends State<HostStoreScreen> {
                 ],
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.storefront_outlined),
+                label: const Text('تصفح متجر التطبيق كاملاً'),
+                style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const ShopHomeScreen()),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
             const Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: Text(
-                'منتجات تجريبية من متجر صاحب البث؛ الشراء والدفع غير متصلين بعد.',
+                'الضغط على منتج يفتح صفحته في متجر التطبيق. المنتجات تجريبية والشراء والدفع غير متصلين بعد.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white54, fontSize: 12),
               ),
