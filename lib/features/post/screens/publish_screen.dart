@@ -4,7 +4,7 @@ import '../theme/app_colors.dart';
 import '../models/draft_model.dart';
 import '../data/filters_data.dart';
 import '../services/draft_service.dart';
-import '../../../core/widgets/feature_notice.dart';
+import 'local_post_viewer_screen.dart';
 
 class PublishScreen extends StatefulWidget {
   final String mediaPath;
@@ -47,7 +47,18 @@ class _PublishScreenState extends State<PublishScreen> {
 
   void _publish() {
     HapticFeedback.selectionClick();
-    FeatureNotice.unavailable(context, 'نشر المنشور ورفع الوسائط');
+    // Local preview only: nothing is uploaded yet.
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => LocalPostViewerScreen(
+          mediaPath: widget.mediaPath,
+          isVideo: widget.isVideo,
+          caption: _captionCtrl.text.trim(),
+          musicTrack: widget.musicTrack,
+        ),
+      ),
+    );
   }
 
   Future<void> _schedulePost() async {
