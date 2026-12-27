@@ -2,6 +2,9 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:photo_manager/photo_manager.dart';
 import '../theme/app_colors.dart';
+import 'package:imgly_editor/imgly_editor.dart' as imgly;
+import '../data/filters_data.dart';
+import 'publish_screen.dart';
 import 'editor_screen.dart';
 
 /// معرض حقيقي بتصميم انستغرام/تيك توك: معاينة كبيرة، تبويبات، ألبومات، تحميل متدرّج.
@@ -163,16 +166,54 @@ class _GalleryScreenState extends State<GalleryScreen> {
     if (asset == null) return;
     final file = await asset.file;
     if (file == null || !mounted) return;
+    if (asset.type == AssetType.video) {
+      await _editVideoWithImgly(file.path);
+      return;
+    }
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
         builder: (_) => EditorScreen(
           mediaPath: file.path,
-          isVideo: asset.type == AssetType.video,
+          isVideo: false,
           initialMusic: widget.initialMusic,
         ),
       ),
     );
+  }
+
+  /// Video: gallery -> IMG.LY editor -> publish screen.
+  Future<void> _editVideoWithImgly(String path) async {
+    try {
+      final result = await imgly.IMGLYEditor.openEditor(
+        source: imgly.Source.fromVideo(Uri.file(path).toString()),
+        preset: imgly.EditorPreset.video,
+        settings: imgly.EditorSettings(license: null),
+      );
+      if (!mounted) return;
+      final artifact = result?.artifact;
+      if (artifact == null) return; // closed without exporting
+      final uri = Uri.tryParse(artifact);
+      final exported =
+          (uri != null && uri.scheme == 'file') ? uri.toFilePath() : artifact;
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => PublishScreen(
+            mediaPath: exported,
+            isVideo: true,
+            filter: availableFilters.first,
+            filterIntensity: 0,
+            musicTrack: widget.initialMusic,
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Video Studio failed to open: $e')),
+      );
+    }
   }
 
   @override
