@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:imgly_editor/imgly_editor.dart';
 import '../theme/app_colors.dart';
+import '../services/imgly_config.dart';
 import '../../live/screens/live_home_with_nav.dart';
 import 'camera_screen.dart';
 import 'gallery_screen.dart';
+import 'my_posts_screen.dart';
 import 'text_rize_screen.dart';
 import '../widgets/music_picker_sheet.dart';
 
@@ -18,7 +20,7 @@ class CreateHubScreen extends StatelessWidget {
     try {
       final result = await IMGLYEditor.openEditor(
         preset: EditorPreset.video,
-        settings: EditorSettings(license: null),
+        settings: ImglyConfig.settings(),
       );
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -83,6 +85,15 @@ class CreateHubScreen extends StatelessWidget {
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(builder: (_) => const CameraScreen()),
+                      ),
+                    ),
+                    _OptionCard(
+                      icon: Icons.video_library_rounded,
+                      label: 'My Posts',
+                      color: Colors.amberAccent,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const MyPostsScreen()),
                       ),
                     ),
                     _OptionCard(

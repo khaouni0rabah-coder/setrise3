@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:imgly_editor/imgly_editor.dart' as imgly;
 
 import '../data/filters_data.dart';
+import '../services/imgly_config.dart';
 import '../theme/app_colors.dart';
 import '../widgets/music_picker_sheet.dart';
 import 'editor_screen.dart';
@@ -184,7 +185,7 @@ class _CameraScreenState extends State<CameraScreen> {
       final result = await imgly.IMGLYEditor.openEditor(
         source: imgly.Source.fromVideo(Uri.file(path).toString()),
         preset: imgly.EditorPreset.video,
-        settings: imgly.EditorSettings(license: null),
+        settings: ImglyConfig.settings(),
       );
       if (!mounted) return;
       final artifact = result?.artifact;

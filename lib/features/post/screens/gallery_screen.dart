@@ -4,6 +4,7 @@ import 'package:photo_manager/photo_manager.dart';
 import '../theme/app_colors.dart';
 import 'package:imgly_editor/imgly_editor.dart' as imgly;
 import '../data/filters_data.dart';
+import '../services/imgly_config.dart';
 import 'publish_screen.dart';
 import 'editor_screen.dart';
 
@@ -188,7 +189,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
       final result = await imgly.IMGLYEditor.openEditor(
         source: imgly.Source.fromVideo(Uri.file(path).toString()),
         preset: imgly.EditorPreset.video,
-        settings: imgly.EditorSettings(license: null),
+        settings: ImglyConfig.settings(),
       );
       if (!mounted) return;
       final artifact = result?.artifact;

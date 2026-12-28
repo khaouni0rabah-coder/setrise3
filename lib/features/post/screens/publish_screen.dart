@@ -5,6 +5,7 @@ import '../models/draft_model.dart';
 import '../data/filters_data.dart';
 import '../services/draft_service.dart';
 import 'local_post_viewer_screen.dart';
+import '../services/local_post_service.dart';
 
 class PublishScreen extends StatefulWidget {
   final String mediaPath;
@@ -45,20 +46,35 @@ class _PublishScreenState extends State<PublishScreen> {
     super.dispose();
   }
 
-  void _publish() {
+  Future<void> _publish() async {
     HapticFeedback.selectionClick();
-    // Local preview only: nothing is uploaded yet.
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => LocalPostViewerScreen(
-          mediaPath: widget.mediaPath,
-          isVideo: widget.isVideo,
-          caption: _captionCtrl.text.trim(),
-          musicTrack: widget.musicTrack,
+    // Device-only publish: saved on this phone, nothing is uploaded yet.
+    final caption = _captionCtrl.text.trim();
+    try {
+      final post = await LocalPostService.instance.add(
+        sourcePath: widget.mediaPath,
+        isVideo: widget.isVideo,
+        caption: caption,
+        music: widget.musicTrack,
+      );
+      if (!mounted) return;
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => LocalPostViewerScreen(
+            mediaPath: post.path,
+            isVideo: post.isVideo,
+            caption: post.caption,
+            musicTrack: post.music,
+          ),
         ),
-      ),
-    );
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('تعذر حفظ المنشور: $e')),
+      );
+    }
   }
 
   Future<void> _schedulePost() async {
