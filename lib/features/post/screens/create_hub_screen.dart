@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:imgly_editor/imgly_editor.dart';
 import '../theme/app_colors.dart';
 import '../../live/screens/live_home_with_nav.dart';
+import 'camera_screen.dart';
 import 'gallery_screen.dart';
 import 'text_rize_screen.dart';
 import '../widgets/music_picker_sheet.dart';
@@ -75,6 +76,15 @@ class CreateHubScreen extends StatelessWidget {
                   mainAxisSpacing: 16,
                   childAspectRatio: 1.1,
                   children: [
+                    _OptionCard(
+                      icon: Icons.videocam_rounded,
+                      label: 'Camera',
+                      color: Colors.pinkAccent,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const CameraScreen()),
+                      ),
+                    ),
                     _OptionCard(
                       icon: Icons.photo_library_rounded,
                       label: 'Gallery',
