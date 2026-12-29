@@ -14,7 +14,7 @@ import '../../alerts/screens/alerts_screen.dart';
 import '../../search/screens/search_screen.dart';
 import '../../post/screens/create_hub_screen.dart';
 import '../../shop/screens/shop_home_screen.dart';
-import '../../live_new/screens/live_lobby_screen.dart';
+import '../../live_new/screens/live_discovery_screen.dart';
 import '../../date/screens/date_home_screen.dart';
 import '../widgets/bottom_nav.dart';
 import '../widgets/top_bar.dart';
@@ -43,7 +43,7 @@ class _MainScreenState extends State<MainScreen>
   static const List<String> _extraLabels = ['Shop', 'Live', 'Date'];
   static const List<Widget> _extraPages = [
     ShopHomeScreen(),
-    LiveLobbyScreen(),
+    LiveDiscoveryScreen(),
     DateHomeScreen(),
   ];
 
