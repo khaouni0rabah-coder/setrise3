@@ -6,6 +6,7 @@ import '../models/live_models.dart';
 import '../theme/live_theme.dart';
 import '../widgets/live_chat.dart';
 import '../widgets/live_gifts.dart';
+import '../widgets/live_moderation_widgets.dart';
 import '../widgets/live_stage.dart';
 import '../widgets/live_widgets.dart';
 
@@ -33,7 +34,7 @@ class _LiveViewerScreenState extends ConsumerState<LiveViewerScreen> {
     final c = ref.read(liveControllerProvider.notifier);
     _sheet((ctx, r) => LiveSheet(title: 'الإبلاغ والحظر', child: Column(children: [
       SheetRow('الإبلاغ عن الغرفة', onTap: () { c.reportUser(const LiveUser('host', 'المضيف', 210)); Navigator.pop(ctx); }),
-      SheetRow('حظر المضيف', onTap: () { c.blockUser(const LiveUser('host', 'المضيف', 210)); Navigator.pop(ctx); }),
+      SheetRow('حظر المضيف ومغادرة', onTap: () { c.reportUser(const LiveUser('host', 'المضيف', 210), reason: 'حظر شخصي'); Navigator.pop(ctx); Navigator.pop(context); }),
       SheetRow('مغادرة الغرفة', onTap: () { Navigator.pop(ctx); Navigator.pop(context); }),
     ])));
   }
@@ -62,6 +63,7 @@ class _LiveViewerScreenState extends ConsumerState<LiveViewerScreen> {
           const SizedBox(width: 8),
           IconButton(onPressed: () => Navigator.pop(c), icon: const Icon(Icons.close, color: Colors.white)),
         ])),
+        const PinnedAnnouncementBanner(),
       ]))),
       const Positioned(left: 12, right: 70, bottom: 80, height: 210, child: LiveChatList()),
       if (_reaction != null) Positioned(right: 80, bottom: 160,
