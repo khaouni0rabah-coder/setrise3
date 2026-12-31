@@ -151,6 +151,16 @@ class LiveController extends StateNotifier<LiveState> {
   }
 
   void requestJoin() { final me = _me(); if (!state.waiting.any((u) => u.id == me.id)) { state = state.copyWith(waiting: [...state.waiting, me]); _push(ChatKind.join, me.id, me.name, 'طلب الانضمام إلى مقعد.'); } }
+  void inviteViewerToSeat(LiveUser u) {
+    final idx = state.seats.indexWhere((s) => s.status == SeatStatus.empty);
+    if (idx < 0) return;
+    final seats = [...state.seats];
+    seats[idx] = seats[idx].copy(user: u, status: SeatStatus.occupied);
+    state = state.copyWith(
+      seats: seats,
+      viewers: state.viewers.where((v) => v.id != u.id).toList(),
+    );
+  }
   void acceptWaiting(LiveUser u) {
     final idx = state.seats.indexWhere((s) => s.status == SeatStatus.empty); if (idx < 0) return;
     final seats = [...state.seats]; seats[idx] = seats[idx].copy(user: u, status: SeatStatus.occupied);

@@ -10,20 +10,21 @@ final liveDiscoveryProvider =
 
 class LiveDiscoveryState {
   final String category;
+  final String query;
   final List<LiveRoom> rooms;
   final bool loading, loadingMore, hasMore, error;
   final int cursor;
   final Set<String> followed;
   const LiveDiscoveryState({
-    this.category = 'المميزات', this.rooms = const [], this.loading = false,
+    this.category = 'المميزات', this.query = '', this.rooms = const [], this.loading = false,
     this.loadingMore = false, this.hasMore = true, this.error = false,
     this.cursor = 0, this.followed = const {},
   });
   LiveDiscoveryState copyWith({
-    String? category, List<LiveRoom>? rooms, bool? loading, bool? loadingMore,
+    String? category, String? query, List<LiveRoom>? rooms, bool? loading, bool? loadingMore,
     bool? hasMore, bool? error, int? cursor, Set<String>? followed,
   }) => LiveDiscoveryState(
-    category: category ?? this.category, rooms: rooms ?? this.rooms,
+    category: category ?? this.category, query: query ?? this.query, rooms: rooms ?? this.rooms,
     loading: loading ?? this.loading, loadingMore: loadingMore ?? this.loadingMore,
     hasMore: hasMore ?? this.hasMore, error: error ?? this.error,
     cursor: cursor ?? this.cursor, followed: followed ?? this.followed,
@@ -46,8 +47,10 @@ class LiveDiscoveryController extends StateNotifier<LiveDiscoveryState> {
     await Future<void>.delayed(const Duration(milliseconds: 250)); // local async réel
     if (gen != _gen || !mounted) return;
     final items = repo.page(category, 0);
+    final filtered = state.query.isEmpty ? items
+      : items.where((e) => e.title.contains(state.query) || e.hostName.contains(state.query)).toList();
     state = state.copyWith(
-      rooms: items, cursor: items.length, loading: false,
+      rooms: filtered, cursor: items.length, loading: false,
       hasMore: repo.hasMore(category, items.length),
     );
   }
@@ -59,12 +62,20 @@ class LiveDiscoveryController extends StateNotifier<LiveDiscoveryState> {
     await Future<void>.delayed(const Duration(milliseconds: 200));
     if (gen != _gen || !mounted) return;
     final items = repo.page(state.category, state.cursor);
+    final filtered = state.query.isEmpty ? items
+      : items.where((e) => e.title.contains(state.query) || e.hostName.contains(state.query)).toList();
     final seen = state.rooms.map((e) => e.id).toSet();
-    final merged = [...state.rooms, ...items.where((e) => !seen.contains(e.id))];
+    final merged = [...state.rooms, ...filtered.where((e) => !seen.contains(e.id))];
+    final nextCursor = state.cursor + items.length;
     state = state.copyWith(
-      rooms: merged, cursor: merged.length, loadingMore: false,
-      hasMore: repo.hasMore(state.category, merged.length),
+      rooms: merged, cursor: nextCursor, loadingMore: false,
+      hasMore: repo.hasMore(state.category, nextCursor),
     );
+  }
+
+  void search(String q) {
+    state = state.copyWith(query: q);
+    load(state.category, refresh: true);
   }
 
   void toggleFollow(String hostId) {
