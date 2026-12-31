@@ -5,6 +5,7 @@ import '../models/live_discovery_models.dart';
 import '../theme/live_theme.dart';
 import 'live_feed_screen.dart';
 import 'live_lobby_screen.dart';
+import 'live_private_directory_screen.dart';
 
 class LiveDiscoveryScreen extends ConsumerStatefulWidget {
   const LiveDiscoveryScreen({super.key});
@@ -42,6 +43,7 @@ class _LiveDiscoveryScreenState extends ConsumerState<LiveDiscoveryScreen> {
           child: Row(children: [
             IconButton(onPressed: () {}, icon: const Icon(Icons.notifications_none, color: LiveTheme.paper)),
             IconButton(onPressed: () {}, icon: const Icon(Icons.search, color: LiveTheme.paper)),
+            IconButton(tooltip: 'البث الخاص', onPressed: () => Navigator.push(c, MaterialPageRoute(builder: (_) => const LivePrivateDirectoryScreen())), icon: const Icon(Icons.lock_outline, color: LiveTheme.paper)),
             Expanded(child: SizedBox(height: 40, child: ListView(
               scrollDirection: Axis.horizontal,
               children: kLiveCategories.map((cat) => InkWell(
