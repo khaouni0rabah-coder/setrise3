@@ -38,7 +38,7 @@ class _LiveStageState extends ConsumerState<LiveStage> {
     }
     return _tile(c, name: u.name, initial: u.name[0],
         muted: seat.status == SeatStatus.muted, seatIndex: seat.index,
-        onTap: () { setState(() => _spotlight = s.seats.indexOf(seat)); widget.onSeatTap(seat); });
+        onTap: () { if (s.layoutIndex == 6) { setState(() => _spotlight = s.seats.indexOf(seat)); } else { widget.onSeatTap(seat); } });
   }
 
   Widget _emptyTile(BuildContext c, LiveSeat seat) => InkWell(
@@ -151,15 +151,33 @@ class _LiveStageState extends ConsumerState<LiveStage> {
 
 class LiveSeatSheet extends ConsumerWidget {
   final LiveSeat? seat;
-  const LiveSeatSheet({super.key, this.seat});
+  final bool readOnly;
+  const LiveSeatSheet({super.key, this.seat, this.readOnly = false});
   @override
   Widget build(BuildContext c, WidgetRef ref) {
     final s = ref.watch(liveControllerProvider);
     final ctl = ref.read(liveControllerProvider.notifier);
     final seat = this.seat;
     if (seat != null && seat.user != null) {
+      final muted = seat.status == SeatStatus.muted;
+      if (readOnly) {
+        return LiveSheet(title: 'المقعد ${seat.index}', child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(children: [
+            CircleAvatar(child: Text(seat.user!.name[0])),
+            const SizedBox(width: 12),
+            Expanded(child: Text(seat.user!.name,
+                style: LiveTheme.t(c, 15, FontWeight.w700, LiveTheme.sheetInk))),
+            Icon(muted ? Icons.mic_off : Icons.mic,
+                color: muted ? LiveTheme.danger : LiveTheme.sheetSub),
+            const SizedBox(width: 6),
+            Text(muted ? 'مكتوم' : 'متصل',
+                style: LiveTheme.t(c, 12, FontWeight.w600, LiveTheme.sheetSub)),
+          ]),
+        ));
+      }
       return LiveSheet(title: 'المقعد ${seat.index} — ${seat.user!.name}', child: Column(children: [
-        SheetRow(seat.status == SeatStatus.muted ? 'إلغاء الكتم' : 'كتم المقعد',
+        SheetRow(muted ? 'إلغاء الكتم' : 'كتم المقعد',
             onTap: () { ctl.toggleSeatMute(seat.index); Navigator.pop(c); }),
         SheetRow('إزالة من المقعد', onTap: () { ctl.removeSeat(seat.index); Navigator.pop(c); }),
       ]));

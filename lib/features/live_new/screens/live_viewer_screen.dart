@@ -46,7 +46,7 @@ class _LiveViewerScreenState extends ConsumerState<LiveViewerScreen> {
     final followed = s.followed.any((f) => f.id == 'host');
     return Scaffold(backgroundColor: Colors.black, body: Stack(children: [
       Positioned.fill(child: LiveStage(
-        onSeatTap: (_) {}, onEmptyTap: ctl.requestJoin, hostLabel: widget.hostName)),
+        onSeatTap: (seat) => _sheet((_, __) => LiveSeatSheet(seat: seat, readOnly: true)), onEmptyTap: ctl.requestJoin, hostLabel: widget.hostName)),
       const LiveGiftQueueOverlay(),
       Positioned(top: 0, left: 0, right: 0, child: SafeArea(child: Column(children: [
         const LiveConnectionBanner(),

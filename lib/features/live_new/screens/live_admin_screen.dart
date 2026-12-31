@@ -23,7 +23,7 @@ class LiveAdminScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: LiveTheme.ink,
       body: Stack(children: [
-        Positioned.fill(child: LiveStage(onSeatTap: (_) {}, onEmptyTap: () {})),
+        Positioned.fill(child: LiveStage(onSeatTap: (seat) => sheet(LiveSeatSheet(seat: seat, readOnly: true)), onEmptyTap: () {})),
         Positioned(top: 0, left: 0, right: 0, child: SafeArea(child: Column(children: [
           const LiveConnectionBanner(),
           Padding(padding: const EdgeInsets.all(12), child: Row(children: [
