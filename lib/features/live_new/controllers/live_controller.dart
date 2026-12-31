@@ -18,7 +18,10 @@ class LiveState {
   final List<LiveSeat> seats;
   final List<LiveUser> viewers, waiting, moderators, followed, muted, blocked;
   final List<ChatEvent> chat;
-  final int wallet, giftSeq, chatSeq, lastGiftId, elapsed, views, giftsRecv, newFollowers;
+  final int wallet, giftSeq, chatSeq, lastGiftId, elapsed, views, giftsRecv,
+      newFollowers, reactionSeq;
+  final String lastReaction;
+  final bool hostMicOn, hostCamOn;
   final PkState pk;
   final LiveSettings settings;
   final bool toolsExpanded, ended;
@@ -30,7 +33,9 @@ class LiveState {
     this.followed = const [], this.muted = const [], this.blocked = const [],
     this.chat = const [], this.wallet = 0, this.giftSeq = 0, this.chatSeq = 0,
     this.lastGiftId = 0, this.elapsed = 0, this.views = 0, this.giftsRecv = 0,
-    this.newFollowers = 0, this.pk = const PkState(), this.settings = const LiveSettings(),
+    this.newFollowers = 0, this.reactionSeq = 0, this.lastReaction = '',
+    this.hostMicOn = true, this.hostCamOn = true,
+    this.pk = const PkState(), this.settings = const LiveSettings(),
     this.toolsExpanded = true, this.ended = false,
   });
   LiveState copyWith({
@@ -40,24 +45,27 @@ class LiveState {
     List<LiveUser>? moderators, List<LiveUser>? followed, List<LiveUser>? muted,
     List<LiveUser>? blocked, List<ChatEvent>? chat, int? wallet, int? giftSeq,
     int? chatSeq, int? lastGiftId, int? elapsed, int? views, int? giftsRecv,
-    int? newFollowers, PkState? pk, LiveSettings? settings, bool? toolsExpanded,
-    bool? ended,
+    int? newFollowers, int? reactionSeq, String? lastReaction,
+    bool? hostMicOn, bool? hostCamOn, PkState? pk, LiveSettings? settings,
+    bool? toolsExpanded, bool? ended,
   }) => LiveState(
-        mode: mode ?? this.mode, role: role ?? this.role, conn: conn ?? this.conn,
-        title: title ?? this.title, category: category ?? this.category,
-        tags: tags ?? this.tags, seatCount: seatCount ?? this.seatCount,
-        layoutIndex: layoutIndex ?? this.layoutIndex, seats: seats ?? this.seats,
-        viewers: viewers ?? this.viewers, waiting: waiting ?? this.waiting,
-        moderators: moderators ?? this.moderators, followed: followed ?? this.followed,
-        muted: muted ?? this.muted, blocked: blocked ?? this.blocked,
-        chat: chat ?? this.chat, wallet: wallet ?? this.wallet,
-        giftSeq: giftSeq ?? this.giftSeq, chatSeq: chatSeq ?? this.chatSeq,
-        lastGiftId: lastGiftId ?? this.lastGiftId, elapsed: elapsed ?? this.elapsed,
-        views: views ?? this.views, giftsRecv: giftsRecv ?? this.giftsRecv,
-        newFollowers: newFollowers ?? this.newFollowers, pk: pk ?? this.pk,
-        settings: settings ?? this.settings,
-        toolsExpanded: toolsExpanded ?? this.toolsExpanded, ended: ended ?? this.ended,
-      );
+    mode: mode ?? this.mode, role: role ?? this.role, conn: conn ?? this.conn,
+    title: title ?? this.title, category: category ?? this.category,
+    tags: tags ?? this.tags, seatCount: seatCount ?? this.seatCount,
+    layoutIndex: layoutIndex ?? this.layoutIndex, seats: seats ?? this.seats,
+    viewers: viewers ?? this.viewers, waiting: waiting ?? this.waiting,
+    moderators: moderators ?? this.moderators, followed: followed ?? this.followed,
+    muted: muted ?? this.muted, blocked: blocked ?? this.blocked,
+    chat: chat ?? this.chat, wallet: wallet ?? this.wallet,
+    giftSeq: giftSeq ?? this.giftSeq, chatSeq: chatSeq ?? this.chatSeq,
+    lastGiftId: lastGiftId ?? this.lastGiftId, elapsed: elapsed ?? this.elapsed,
+    views: views ?? this.views, giftsRecv: giftsRecv ?? this.giftsRecv,
+    newFollowers: newFollowers ?? this.newFollowers,
+    reactionSeq: reactionSeq ?? this.reactionSeq, lastReaction: lastReaction ?? this.lastReaction,
+    hostMicOn: hostMicOn ?? this.hostMicOn, hostCamOn: hostCamOn ?? this.hostCamOn,
+    pk: pk ?? this.pk, settings: settings ?? this.settings,
+    toolsExpanded: toolsExpanded ?? this.toolsExpanded, ended: ended ?? this.ended,
+  );
 }
 
 class LiveController extends StateNotifier<LiveState> {
@@ -78,6 +86,8 @@ class LiveController extends StateNotifier<LiveState> {
   void toggleTools() => state = state.copyWith(toolsExpanded: !state.toolsExpanded);
   void setSetting(LiveSettings s) => state = state.copyWith(settings: s);
   void switchRolePreview(LiveRole r) => state = state.copyWith(role: r);
+  void toggleHostMic() => state = state.copyWith(hostMicOn: !state.hostMicOn);
+  void toggleHostCam() => state = state.copyWith(hostCamOn: !state.hostCamOn);
 
   int get _guestSeats => state.mode == LiveMode.audio ? 8 : state.seatCount - 1;
 
@@ -85,19 +95,40 @@ class LiveController extends StateNotifier<LiveState> {
     final seats = List.generate(_guestSeats, (i) => LiveSeat(i + 1));
     final viewers = repo.seedViewers();
     state = state.copyWith(
+      role: LiveRole.host, hostMicOn: true, hostCamOn: true,
       conn: LiveConnection.local, ended: false, seats: seats, viewers: viewers,
       views: viewers.length, elapsed: 0, giftsRecv: 0, newFollowers: 0,
       chat: [const ChatEvent(0, ChatKind.system, 'sys', 'النظام',
           'البث محلي المعاينة — اربط مزود RTC للبث الحقيقي.')],
     );
+    _startTick();
+  }
+
+  void joinAsViewer({required String hostName, required String title,
+      required int viewers, LiveMode mode = LiveMode.camera}) {
+    _tick?.cancel();
+    state = state.copyWith(
+      role: LiveRole.viewer, mode: mode, title: title,
+      conn: LiveConnection.local, ended: false,
+      seats: List.generate(mode == LiveMode.audio ? 8 : 3, (i) => LiveSeat(i + 1)),
+      viewers: repo.seedViewers(), views: viewers, elapsed: 0,
+      chat: [const ChatEvent(0, ChatKind.system, 'sys', 'النظام',
+          'انضممت كمشاهد — معاينة محلية.')],
+    );
+    _startTick();
+  }
+
+  void _startTick() {
     _tick?.cancel();
     _tick = Timer.periodic(const Duration(seconds: 1), (_) {
       var pk = state.pk;
       if (pk.active) {
         final r = pk.remainSec - 1;
         pk = r <= 0 ? pk.copy(active: false, remainSec: 0) : pk.copy(remainSec: r);
-        if (r <= 0) _push(ChatKind.system, 'sys', 'النظام',
-            'انتهى التحدي: ${pk.myScore} مقابل ${pk.opScore}.');
+        if (r <= 0) {
+          _push(ChatKind.system, 'sys', 'النظام',
+              'انتهى التحدي: ${pk.myScore} مقابل ${pk.opScore}.');
+        }
       }
       state = state.copyWith(elapsed: state.elapsed + 1, pk: pk);
     });
@@ -116,6 +147,12 @@ class LiveController extends StateNotifier<LiveState> {
         chat: list.length > 200 ? list.sublist(list.length - 200) : list);
   }
 
+  LiveUser _me() => state.role == LiveRole.host
+      ? const LiveUser('host', 'أنت (المضيف)', 210)
+      : state.role == LiveRole.moderator
+          ? const LiveUser('mod', 'أنت (مشرف)', 160)
+          : const LiveUser('me', 'أنت (مشاهد)', 40);
+
   bool sendChat(String text) {
     final me = _me();
     if (state.muted.any((u) => u.id == me.id)) return false;
@@ -123,12 +160,6 @@ class LiveController extends StateNotifier<LiveState> {
     _push(ChatKind.message, me.id, me.name, text);
     return true;
   }
-
-  LiveUser _me() => state.role == LiveRole.host
-      ? const LiveUser('host', 'أنت (المضيف)', 210)
-      : state.role == LiveRole.moderator
-          ? const LiveUser('mod', 'أنت (مشرف)', 160)
-          : const LiveUser('me', 'أنت (مشاهد)', 40);
 
   void requestJoin() {
     final me = _me();
@@ -206,7 +237,8 @@ class LiveController extends StateNotifier<LiveState> {
 
   void followHost() {
     if (!state.followed.any((f) => f.id == 'host')) {
-      state = state.copyWith(followed: [...state.followed, const LiveUser('host', 'المضيف', 210)],
+      state = state.copyWith(
+          followed: [...state.followed, const LiveUser('host', 'المضيف', 210)],
           newFollowers: state.newFollowers + 1);
     }
   }
@@ -223,6 +255,11 @@ class LiveController extends StateNotifier<LiveState> {
     return true;
   }
 
+  void sendReaction(String emoji) {
+    state = state.copyWith(reactionSeq: state.reactionSeq + 1, lastReaction: emoji);
+    _push(ChatKind.message, _me().id, _me().name, emoji);
+  }
+
   void startPk(PkMode mode, LiveUser op, int minutes) {
     state = state.copyWith(pk: PkState(active: true, mode: mode, opponent: op,
         totalSec: minutes * 60, remainSec: minutes * 60));
@@ -232,8 +269,5 @@ class LiveController extends StateNotifier<LiveState> {
   void endPk() => state = state.copyWith(pk: state.pk.copy(active: false));
 
   @override
-  void dispose() {
-    _tick?.cancel();
-    super.dispose();
-  }
+  void dispose() { _tick?.cancel(); super.dispose(); }
 }

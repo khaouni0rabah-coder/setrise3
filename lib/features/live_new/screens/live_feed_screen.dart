@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../controllers/live_controller.dart';
 import '../controllers/live_discovery_controller.dart';
 import '../models/live_discovery_models.dart';
+import '../models/live_models.dart';
 import '../theme/live_theme.dart';
-import 'live_room_screen.dart';
+import 'live_viewer_screen.dart';
 
-/// خلاصة البث: عمودي = تغيير الغرفة، أفقي = تغيير الفئة.
-/// PageView خارجي أفقي (فئات) يحتوي PageView داخلي عمودي (غرف) —
-/// تحكيم الإيماءات بالمحور، بلا تعارض.
 class LiveFeedScreen extends ConsumerStatefulWidget {
   final String category; final String initialId;
   const LiveFeedScreen({super.key, required this.category, required this.initialId});
@@ -56,6 +55,16 @@ class _CategoryFeed extends ConsumerWidget {
 class _FeedPage extends ConsumerWidget {
   final LiveRoom room;
   const _FeedPage({required this.room});
+
+  void _enter(BuildContext c, WidgetRef ref) {
+    ref.read(liveControllerProvider.notifier).joinAsViewer(
+        hostName: room.hostName, title: room.title, viewers: room.viewers,
+        mode: room.type == LiveRoomType.audio ? LiveMode.audio : LiveMode.camera);
+    Navigator.push(c, MaterialPageRoute(builder: (_) => LiveViewerScreen(
+        hostName: room.hostName, title: room.title, viewers: room.viewers,
+        mode: room.type == LiveRoomType.audio ? LiveMode.audio : LiveMode.camera)));
+  }
+
   @override
   Widget build(BuildContext c, WidgetRef ref) {
     final s = ref.watch(liveDiscoveryProvider);
@@ -82,8 +91,8 @@ class _FeedPage extends ConsumerWidget {
           IconButton(onPressed: () => Navigator.pop(c), icon: const Icon(Icons.close, color: Colors.white)),
         ]))),
       Positioned(right: 12, bottom: 120, child: Column(children: [
-        _rail(Icons.chat_bubble_outline, () => Navigator.push(c, MaterialPageRoute(builder: (_) => const LiveRoomScreen()))),
-        _rail(Icons.card_giftcard, () => Navigator.push(c, MaterialPageRoute(builder: (_) => const LiveRoomScreen()))),
+        _rail(Icons.chat_bubble_outline, () => _enter(c, ref)),
+        _rail(Icons.card_giftcard, () => _enter(c, ref)),
         _rail(Icons.share, () {}),
       ])),
       Positioned(left: 12, right: 70, bottom: 24, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
