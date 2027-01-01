@@ -190,6 +190,16 @@ class LiveController extends StateNotifier<LiveState> {
         pk: state.pk.copy(active: false));
   }
 
+  /// مغادرة الغرفة (مشاهد/مشرف/مضيف): توقف المؤقت وتصفّر الجلسة
+  /// دون المساس بالمحفظة أو الإعدادات. آمنة عند التكرار (idempotent).
+  void leaveRoom() {
+    _tick?.cancel();
+    _tick = null;
+    state = state.copyWith(conn: LiveConnection.idle, ended: false,
+        chat: const [], seats: const [], waiting: const [], giftQueue: const [],
+        pk: state.pk.copy(active: false));
+  }
+
   // ————— الدردشة —————
   void _push(ChatKind k, String uid, String name, String text,
       {String? giftId, ChatStatus status = ChatStatus.sent}) {
@@ -223,28 +233,28 @@ class LiveController extends StateNotifier<LiveState> {
     return null;
   }
 
-  Future<bool> sendChat(String text) async {
+  Future<ChatSendResult> sendChat(String text) async {
     final me = _me();
     if (!canChat) {
       _push(ChatKind.mod, me.id, me.name, 'أنت مكتوم أو محظور.', status: ChatStatus.blocked);
-      return false;
+      return ChatSendResult.mutedOrBlocked;
     }
     if (_blockedHit(text) != null) {
       _push(ChatKind.mod, 'sys', 'النظام', 'حُجبت رسالة لمخالفتها الكلمات المحظورة.',
           status: ChatStatus.blocked);
-      return false;
+      return ChatSendResult.blockedWord;
     }
     final now = DateTime.now().millisecondsSinceEpoch;
-    if (state.settings.slowMode && now - state.lastSentAtMs < 3000) return false;
+    if (state.settings.slowMode && now - state.lastSentAtMs < 3000) return ChatSendResult.rateLimited;
     final id = state.chatSeq + 1;
     final list = [...state.chat,
       ChatEvent(id, ChatKind.message, me.id, me.name, text, status: ChatStatus.sending)];
     state = state.copyWith(chatSeq: id, lastSentAtMs: now,
         chat: list.length > 200 ? list.sublist(list.length - 200) : list);
     await Future<void>.delayed(const Duration(milliseconds: 120));
-    if (!mounted) return false;
+    if (!mounted) return ChatSendResult.mutedOrBlocked;
     _setChatStatus(id, ChatStatus.sent);
-    return true;
+    return ChatSendResult.sent;
   }
 
   Future<void> retryChat(int id) async {

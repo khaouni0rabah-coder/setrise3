@@ -7,6 +7,7 @@ enum LiveConnection { idle, initializing, connecting, connected, degraded, recon
 enum PermissionState { unknown, granted, denied }
 enum ChatKind { message, join, gift, system, mod }
 enum ChatStatus { sending, sent, failed, blocked }
+enum ChatSendResult { sent, mutedOrBlocked, blockedWord, rateLimited }
 enum GiftSendStatus { pending, acknowledged, failed }
 enum PkMode { oneVOne, team, multi }
 
