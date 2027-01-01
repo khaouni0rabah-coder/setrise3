@@ -4,6 +4,7 @@ import '../../live/screens/live_home_with_nav.dart';
 import '../data/filters_data.dart';
 import '../../studio/tencent/navigation/tencent_routes.dart';
 import 'gallery_screen.dart';
+import 'my_posts_screen.dart';
 import 'publish_screen.dart';
 import 'text_rize_screen.dart';
 import '../widgets/music_picker_sheet.dart';
@@ -67,6 +68,15 @@ class CreateHubScreen extends StatelessWidget {
                   mainAxisSpacing: 16,
                   childAspectRatio: 1.1,
                   children: [
+                    _OptionCard(
+                      icon: Icons.video_library_rounded,
+                      label: 'My Posts',
+                      color: Colors.amberAccent,
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const MyPostsScreen()),
+                      ),
+                    ),
                     _OptionCard(
                       icon: Icons.photo_library_rounded,
                       label: 'Gallery',
