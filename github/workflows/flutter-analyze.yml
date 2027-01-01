@@ -1,0 +1,16 @@
+name: flutter-analyze
+on:
+  push:
+    branches: [vectoria]
+  workflow_dispatch:
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze lib/features/live_new lib/features/live || true
