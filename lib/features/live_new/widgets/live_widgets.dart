@@ -3,6 +3,7 @@ import '../models/live_models.dart';
 import '../theme/live_theme.dart';
 
 /// زر بهندسة ثابتة: البصمة الخارجية لا تتغير بين الحالات.
+/// الأساسي صلب أحادي — لا تدرج لوني.
 class LiveButton extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
@@ -21,21 +22,18 @@ class LiveButton extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final blocked = disabled || loading || onTap == null;
-    final fg = primary ? LiveTheme.paper : LiveTheme.sheetInk;
+    final bg = primary ? LiveTheme.lightText : LiveTheme.chip;
+    final fg = primary ? LiveTheme.lightCanvas : LiveTheme.sheetInk;
     final radius = BorderRadius.circular(LiveTheme.rPill);
     return SizedBox(
       height: 52,
       child: Opacity(
-        opacity: disabled ? 0.5 : 1,
+        opacity: disabled ? 0.55 : 1,
         child: Material(
           color: Colors.transparent,
           borderRadius: radius,
           child: Ink(
-            decoration: BoxDecoration(
-              gradient: primary ? LiveTheme.cta : null,
-              color: primary ? null : LiveTheme.chip,
-              borderRadius: radius,
-            ),
+            decoration: BoxDecoration(color: bg, borderRadius: radius),
             child: InkWell(
               borderRadius: radius,
               onTap: blocked ? null : onTap,
@@ -139,14 +137,17 @@ class SeatBubble extends StatelessWidget {
           child: u == null
               ? Container(
                   decoration: BoxDecoration(
-                      shape: BoxShape.circle, color: Colors.white.withOpacity(.14)),
-                  child: const Icon(Icons.add, color: Colors.white70))
+                    shape: BoxShape.circle,
+                    color: LiveTheme.surfaceRaised,
+                    border: Border.all(color: LiveTheme.outline),
+                  ),
+                  child: const Icon(Icons.add, color: LiveTheme.textSecondary))
               : Stack(alignment: Alignment.center, children: [
                   CircleAvatar(
                     radius: 30,
-                    backgroundColor: const Color.fromARGB(255, 40, 40, 46),
+                    backgroundColor: LiveTheme.surfaceRaised,
                     child: Text(u.name[0],
-                        style: const TextStyle(color: Colors.white, fontSize: 20)),
+                        style: LiveTheme.t(c, 20, FontWeight.w700, LiveTheme.textPrimary)),
                   ),
                   if (muted)
                     const Positioned(
@@ -155,7 +156,7 @@ class SeatBubble extends StatelessWidget {
                       child: CircleAvatar(
                         radius: 10,
                         backgroundColor: LiveTheme.danger,
-                        child: Icon(Icons.mic_off, size: 12, color: Colors.white),
+                        child: Icon(Icons.mic_off, size: 12, color: LiveTheme.textPrimary),
                       ),
                     ),
                 ]),

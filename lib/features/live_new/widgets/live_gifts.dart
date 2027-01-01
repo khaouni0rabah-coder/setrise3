@@ -52,7 +52,6 @@ class _GiftTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext c) {
-    // لا كائن Gift وهمي: نقرأ آخر إرسال حقيقي لهذه الهدية فقط.
     final history = state.giftSends.where((e) => e.gift.id == gift.id).toList();
     final last = history.isEmpty ? null : history.last;
     final pending = last != null && last.status == GiftSendStatus.pending;
@@ -66,12 +65,15 @@ class _GiftTile extends StatelessWidget {
         onTap: pending ? null : () => onSend(gift),
         borderRadius: BorderRadius.circular(12),
         child: Opacity(
-          opacity: afford ? 1 : 0.5,
+          opacity: afford ? 1 : 0.55,
           child: Container(
             width: 84,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-                color: LiveTheme.chip, borderRadius: BorderRadius.circular(12)),
+              color: LiveTheme.chip,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: LiveTheme.hair),
+            ),
             child: Column(children: [
               SizedBox(
                 width: 32,
@@ -79,7 +81,7 @@ class _GiftTile extends StatelessWidget {
                 child: Stack(alignment: Alignment.center, children: [
                   Opacity(
                     opacity: pending ? 0.3 : 1,
-                    child: Icon(gift.icon, size: 30, color: LiveTheme.gold),
+                    child: Icon(gift.icon, size: 30, color: LiveTheme.sheetInk),
                   ),
                   if (pending)
                     const SizedBox(
@@ -100,7 +102,8 @@ class _GiftTile extends StatelessWidget {
               if (failed)
                 TextButton(
                   onPressed: () => onRetry(last.id),
-                  child: const Text('إعادة', style: TextStyle(fontSize: 10)),
+                  child: Text('إعادة',
+                      style: LiveTheme.t(c, 10, FontWeight.w700, LiveTheme.danger)),
                 ),
             ]),
           ),
@@ -143,7 +146,6 @@ class _GiftBannerState extends ConsumerState<_GiftBanner> {
     super.didChangeDependencies();
     if (_scheduled) return;
     _scheduled = true;
-    // MediaQuery لا يُقرأ في initState؛ هنا المكان الآمن.
     final reduce = MediaQuery.of(context).disableAnimations;
     _t = Timer(Duration(milliseconds: reduce ? 1200 : 2500), () {
       if (!mounted) return;
@@ -152,10 +154,7 @@ class _GiftBannerState extends ConsumerState<_GiftBanner> {
   }
 
   @override
-  void dispose() {
-    _t?.cancel();
-    super.dispose();
-  }
+  void dispose() { _t?.cancel(); super.dispose(); }
 
   @override
   Widget build(BuildContext c) {
@@ -163,20 +162,19 @@ class _GiftBannerState extends ConsumerState<_GiftBanner> {
     final child = Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration:
-          BoxDecoration(color: LiveTheme.scrim, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(
+          color: LiveTheme.scrim, borderRadius: BorderRadius.circular(LiveTheme.rPill)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(widget.send.gift.icon, size: 20, color: LiveTheme.gold),
+        Icon(widget.send.gift.icon, size: 20, color: LiveTheme.onMedia),
         const SizedBox(width: 8),
         Text('أرسل ${widget.send.gift.name}',
-            style: const TextStyle(
-                color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+            style: LiveTheme.t(c, 12, FontWeight.w700, LiveTheme.onMedia)),
       ]),
     );
     if (reduce) return child;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: LiveTheme.sheetDur,
+      duration: LiveTheme.sheetMotion,
       curve: LiveTheme.curve,
       builder: (_, v, ch) => Opacity(
         opacity: v,
