@@ -114,7 +114,7 @@ class _State extends ConsumerState<LivePrivateSetupScreen> {
           child: Text('الدفع بالمال الحقيقي: غير متصل — يتطلب متجر تطبيقات/Backend.',
               style: LiveTheme.t(c, 11, FontWeight.w500, LiveTheme.sheetSub))),
         Padding(padding: const EdgeInsets.all(20),
-          child: LiveButton(label: 'بدء البث الخاص', onTap: _start)),
+          child: LiveButton(label: 'بدء البث الخاص', onLight: true, onTap: _start)),
       ])),
     );
   }

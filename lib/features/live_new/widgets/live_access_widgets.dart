@@ -15,7 +15,11 @@ class AccessBadge extends StatelessWidget {
     final label = mode == LiveAccessMode.ticket ? '$price' : accessModeLabel(mode);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(color: LiveTheme.scrim, borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(
+        color: LiveTheme.scrim,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: LiveTheme.outline),
+      ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(icon, size: 13, color: LiveTheme.onMedia),
         const SizedBox(width: 4),
@@ -77,6 +81,7 @@ class StepperRow extends StatelessWidget {
 }
 
 /// زر شراء بهندسة ثابتة وحالات صادقة، بما فيها النتيجة غير المعروفة.
+/// يُستخدم دائماً داخل لوحة فاتحة → onLight.
 class PurchaseButton extends StatelessWidget {
   final TicketPurchase? purchase;
   final int price, wallet;
@@ -104,7 +109,7 @@ class PurchaseButton extends StatelessWidget {
               style: LiveTheme.t(c, 12, FontWeight.w600, LiveTheme.sheetInk)),
         ),
         const SizedBox(height: 8),
-        LiveButton(label: 'استعلام عن العملية', onTap: () => onReconcile(purchase!.id)),
+        LiveButton(label: 'استعلام عن العملية', onLight: true, onTap: () => onReconcile(purchase!.id)),
       ]);
     }
     if (st == TicketPurchaseStatus.failed) {
@@ -116,11 +121,12 @@ class PurchaseButton extends StatelessWidget {
               style: LiveTheme.t(c, 12, FontWeight.w600, LiveTheme.sheetInk))),
         ]),
         const SizedBox(height: 8),
-        LiveButton(label: 'إعادة المحاولة', onTap: isFull ? null : onBuy),
+        LiveButton(label: 'إعادة المحاولة', onLight: true, onTap: isFull ? null : onBuy),
       ]);
     }
     return LiveButton(
       label: isFull ? 'الغرفة ممتلئة' : 'شراء تذكرة — $price',
+      onLight: true,
       loading: busy,
       disabled: isFull || price > wallet,
       onTap: onBuy,

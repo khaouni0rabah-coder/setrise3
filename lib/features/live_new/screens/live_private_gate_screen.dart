@@ -69,7 +69,7 @@ class _State extends ConsumerState<LivePrivateGateScreen> {
                   style: LiveTheme.t(c, 12, FontWeight.w500, LiveTheme.sheetSub)),
               const SizedBox(height: 16),
               if (s.meHasAccess)
-                LiveButton(label: 'دخول الغرفة', onTap: _enter)
+                LiveButton(label: 'دخول الغرفة', onLight: true, onTap: _enter)
               else if (r.mode == LiveAccessMode.ticket) ...[
                 Row(children: [
                   const Icon(Icons.account_balance_wallet_outlined,
@@ -100,7 +100,7 @@ class _State extends ConsumerState<LivePrivateGateScreen> {
                   const SizedBox(height: 8),
                   LiveButton(label: 'إلغاء الطلب', primary: false, onTap: ctl.cancelMyRequest),
                 ] else
-                  LiveButton(label: 'طلب الوصول', onTap: ctl.requestAccess),
+                  LiveButton(label: 'طلب الوصول', onLight: true, onTap: ctl.requestAccess),
               ],
             ]),
           )),

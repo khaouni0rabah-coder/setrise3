@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import '../models/live_models.dart';
 import '../theme/live_theme.dart';
 
-/// زر بهندسة ثابتة. الأساسي فاتح صلب بحد شعري — مقروء على الداكن والفاتح.
+/// زر بهندسة ثابتة. الأساسي فاتح صلب فوق الداكن، وداكن صلب فوق الفاتح
+/// عبر [onLight] — لا أبيض-على-أبيض ولا داكن-على-داكن.
 class LiveButton extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
-  final bool loading, disabled, primary;
+  final bool loading, disabled, primary, onLight;
   final IconData? icon;
   const LiveButton({
     super.key,
@@ -15,14 +16,29 @@ class LiveButton extends StatelessWidget {
     this.loading = false,
     this.disabled = false,
     this.primary = true,
+    this.onLight = false,
     this.icon,
   });
 
   @override
   Widget build(BuildContext c) {
     final blocked = disabled || loading || onTap == null;
-    final bg = primary ? LiveTheme.actionPrimary : LiveTheme.chip;
-    final fg = primary ? LiveTheme.onActionPrimary : LiveTheme.sheetInk;
+    final Color bg, fg, edge;
+    if (primary) {
+      if (onLight) {
+        bg = LiveTheme.lightText;
+        fg = LiveTheme.lightCanvas;
+        edge = LiveTheme.lightText;
+      } else {
+        bg = LiveTheme.actionPrimary;
+        fg = LiveTheme.onActionPrimary;
+        edge = LiveTheme.outline;
+      }
+    } else {
+      bg = LiveTheme.chip;
+      fg = LiveTheme.sheetInk;
+      edge = LiveTheme.hair;
+    }
     final radius = BorderRadius.circular(LiveTheme.rPill);
     return SizedBox(
       height: 52,
@@ -35,7 +51,7 @@ class LiveButton extends StatelessWidget {
             decoration: BoxDecoration(
               color: bg,
               borderRadius: radius,
-              border: Border.all(color: LiveTheme.hair),
+              border: Border.all(color: edge),
             ),
             child: InkWell(
               borderRadius: radius,

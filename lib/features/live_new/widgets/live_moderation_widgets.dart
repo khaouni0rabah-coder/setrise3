@@ -6,42 +6,59 @@ import '../models/live_moderation_models.dart';
 import '../theme/live_theme.dart';
 import 'live_widgets.dart';
 
+/// شارة دور فوق أي سطح: scrim + حد، لا رمز نص كخلفية.
 class RoleBadge extends StatelessWidget {
   final LiveRole role;
   const RoleBadge(this.role, {super.key});
   @override
-  Widget build(BuildContext c) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-    decoration: BoxDecoration(color: LiveTheme.sheetInk, borderRadius: BorderRadius.circular(8)),
-    child: Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(role == LiveRole.host ? Icons.star : role == LiveRole.moderator ? Icons.shield : Icons.person,
-          size: 12, color: LiveTheme.paper),
-      const SizedBox(width: 4),
-      Text(roleLabel(role), style: LiveTheme.t(c, 10, FontWeight.w700, LiveTheme.paper)),
-    ]),
-  );
+  Widget build(BuildContext c) => Semantics(
+        container: true,
+        label: roleLabel(role),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: LiveTheme.scrim,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: LiveTheme.outline),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(
+                role == LiveRole.host
+                    ? Icons.star
+                    : role == LiveRole.moderator
+                        ? Icons.shield
+                        : Icons.person,
+                size: 12,
+                color: LiveTheme.onMedia),
+            const SizedBox(width: 4),
+            Text(roleLabel(role),
+                style: LiveTheme.t(c, 10, FontWeight.w700, LiveTheme.onMedia)),
+          ]),
+        ),
+      );
 }
 
 class PinnedAnnouncementBanner extends ConsumerWidget {
   const PinnedAnnouncementBanner({super.key});
   @override
   Widget build(BuildContext c, WidgetRef ref) {
-    final s = ref.watch(liveControllerProvider);
-    final text = s.pinnedAnnouncement;
+    // اشتقاق ضيق: لا إعادة بناء عند كل حدث دردشة/هدية.
+    final text = ref.watch(liveControllerProvider.select((s) => s.pinnedAnnouncement));
+    final canUnpin = ref.watch(liveControllerProvider.select((s) => s.permissions.pin));
     if (text == null) return const SizedBox.shrink();
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(color: LiveTheme.scrim, borderRadius: BorderRadius.circular(12)),
       child: Row(children: [
-        const Icon(Icons.push_pin, size: 14, color: LiveTheme.paper),
+        const Icon(Icons.push_pin, size: 14, color: LiveTheme.onMedia),
         const SizedBox(width: 8),
         Expanded(child: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis,
-            style: LiveTheme.t(c, 12, FontWeight.w600, LiveTheme.paper))),
-        if (s.permissions.pin)
+            style: LiveTheme.t(c, 12, FontWeight.w600, LiveTheme.onMedia))),
+        if (canUnpin)
           IconButton(tooltip: 'إلغاء التثبيت', visualDensity: VisualDensity.compact,
               onPressed: ref.read(liveControllerProvider.notifier).clearPin,
-              icon: const Icon(Icons.close, size: 14, color: LiveTheme.paper)),
+              icon: const Icon(Icons.close, size: 14, color: LiveTheme.onMedia)),
       ]),
     );
   }
@@ -64,10 +81,18 @@ class ModUserSheet extends ConsumerWidget {
       Padding(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         child: Row(children: [
           RoleBadge(s.role),
-          const SizedBox(width: 8),
-          if (isMuted) Text('مكتوم', style: LiveTheme.t(c, 12, FontWeight.w700, LiveTheme.danger)),
-          if (isBlocked) Text(' محظور', style: LiveTheme.t(c, 12, FontWeight.w700, LiveTheme.danger)),
-          if (isMod) Text(' مشرف', style: LiveTheme.t(c, 12, FontWeight.w700, LiveTheme.sheetInk)),
+          if (isMuted) ...[
+            const SizedBox(width: 8),
+            Text('مكتوم', style: LiveTheme.t(c, 12, FontWeight.w700, LiveTheme.danger)),
+          ],
+          if (isBlocked) ...[
+            const SizedBox(width: 8),
+            Text('محظور', style: LiveTheme.t(c, 12, FontWeight.w700, LiveTheme.danger)),
+          ],
+          if (isMod) ...[
+            const SizedBox(width: 8),
+            Text('مشرف', style: LiveTheme.t(c, 12, FontWeight.w700, LiveTheme.sheetInk)),
+          ],
         ])),
       if (p.mute && !isMuted) ...[
         SheetRow('كتم 60 ثانية', onTap: () { ctl.muteUser(user, seconds: 60); done(); }),
@@ -200,7 +225,7 @@ class _PinState extends ConsumerState<PinAnnouncementSheet> {
           filled: true, fillColor: LiveTheme.chip,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none))),
       const SizedBox(height: 12),
-      LiveButton(label: 'تثبيت', onTap: () {
+      LiveButton(label: 'تثبيت', onLight: true, onTap: () {
         if (ref.read(liveControllerProvider.notifier).pinAnnouncement(_t.text)) Navigator.pop(c);
       }),
     ]),
