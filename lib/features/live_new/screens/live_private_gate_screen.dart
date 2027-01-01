@@ -85,7 +85,7 @@ class _State extends ConsumerState<LivePrivateGateScreen> {
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   value: s.simulateLostResponse,
-                  activeColor: LiveTheme.sheetInk,
+                  activeThumbColor: LiveTheme.sheetInk,
                   onChanged: ctl.setSimulateLost,
                   title: Text('محاكاة انقطاع الرد (معاينة)',
                       style: LiveTheme.t(c, 12, FontWeight.w600, LiveTheme.sheetSub)),

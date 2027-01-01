@@ -262,7 +262,7 @@ class SheetRow extends StatelessWidget {
             child: Text(label, style: LiveTheme.t(c, 15, FontWeight.w600, LiveTheme.sheetInk)),
           ),
           if (toggle != null)
-            Switch(value: toggle!, onChanged: onToggle, activeColor: LiveTheme.ctaA)
+            Switch(value: toggle!, onChanged: onToggle, activeThumbColor: LiveTheme.ctaA)
           else ...[
             if (value != null)
               Text(value!, style: LiveTheme.t(c, 14, FontWeight.w500, LiveTheme.sheetSub)),

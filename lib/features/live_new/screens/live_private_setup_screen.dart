@@ -80,14 +80,38 @@ class _State extends ConsumerState<LivePrivateSetupScreen> {
         Padding(padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Text('نوع الوصول', style: LiveTheme.t(c, 14, FontWeight.w800, LiveTheme.sheetInk))),
         for (final m in [LiveAccessMode.ticket, LiveAccessMode.invite])
-          RadioListTile<LiveAccessMode>(
-            value: m, groupValue: s.mode, activeColor: LiveTheme.sheetInk,
-            onChanged: (v) => ctl.setMode(v!),
-            title: Text(accessModeLabel(m),
-                style: LiveTheme.t(c, 15, FontWeight.w600, LiveTheme.sheetInk)),
-            subtitle: Text(m == LiveAccessMode.ticket
-                ? 'المشاهد يدفع تذكرة للدخول' : 'أنت تختار من يستطيع الدخول',
-                style: LiveTheme.t(c, 12, FontWeight.w500, LiveTheme.sheetSub)),
+          Semantics(
+            selected: s.mode == m,
+            inMutuallyExclusiveGroup: true,
+            button: true,
+            label: accessModeLabel(m),
+            child: InkWell(
+              onTap: () => ctl.setMode(m),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                child: Row(children: [
+                  Icon(
+                    s.mode == m
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    color: s.mode == m ? LiveTheme.sheetInk : LiveTheme.sheetSub,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(accessModeLabel(m),
+                          style: LiveTheme.t(c, 15, FontWeight.w600, LiveTheme.sheetInk)),
+                      const SizedBox(height: 2),
+                      Text(
+                          m == LiveAccessMode.ticket
+                              ? 'المشاهد يدفع تذكرة للدخول'
+                              : 'أنت تختار من يستطيع الدخول',
+                          style: LiveTheme.t(c, 12, FontWeight.w500, LiveTheme.sheetSub)),
+                    ]),
+                  ),
+                ]),
+              ),
+            ),
           ),
         if (s.mode == LiveAccessMode.ticket)
           StepperRow(label: 'سعر التذكرة', value: s.price, min: 10, max: 5000,

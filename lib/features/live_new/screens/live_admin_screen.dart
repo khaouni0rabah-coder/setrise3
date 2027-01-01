@@ -64,7 +64,7 @@ class _LiveAdminScreenState extends ConsumerState<LiveAdminScreen> {
           Row(children: [
             Expanded(child: Text('صلاحيات المشرف لا تشمل إنهاء البث أو بدء التحديات.',
                 style: LiveTheme.t(c, 11, FontWeight.w500, LiveTheme.onMediaSub))),
-            Switch(value: s.settings.slowMode, activeColor: LiveTheme.onMedia,
+            Switch(value: s.settings.slowMode, activeThumbColor: LiveTheme.onMedia,
                 onChanged: (v) => ctl.setSlowMode(v)),
             Text('بطيء', style: LiveTheme.t(c, 11, FontWeight.w600, LiveTheme.onMedia)),
           ]),
