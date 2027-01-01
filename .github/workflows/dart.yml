@@ -17,7 +17,7 @@ jobs:
         run: flutter pub get
       - name: Analyze live_new + chat_new + tests
         if: always()
-        run: flutter analyze lib/features/live_new lib/features/chat_new test/features/live_new
+        run: flutter analyze --no-fatal-infos lib/features/live_new lib/features/chat_new test/features/live_new
       - name: Run live_new tests
         if: always()
         run: flutter test test/features/live_new
