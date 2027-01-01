@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/live_models.dart';
 import '../theme/live_theme.dart';
 
-/// زر بهندسة ثابتة: البصمة الخارجية لا تتغير بين الحالات.
-/// الأساسي صلب أحادي — لا تدرج لوني.
+/// زر بهندسة ثابتة. الأساسي فاتح صلب بحد شعري — مقروء على الداكن والفاتح.
 class LiveButton extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
@@ -22,8 +21,8 @@ class LiveButton extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final blocked = disabled || loading || onTap == null;
-    final bg = primary ? LiveTheme.lightText : LiveTheme.chip;
-    final fg = primary ? LiveTheme.lightCanvas : LiveTheme.sheetInk;
+    final bg = primary ? LiveTheme.actionPrimary : LiveTheme.chip;
+    final fg = primary ? LiveTheme.onActionPrimary : LiveTheme.sheetInk;
     final radius = BorderRadius.circular(LiveTheme.rPill);
     return SizedBox(
       height: 52,
@@ -33,7 +32,11 @@ class LiveButton extends StatelessWidget {
           color: Colors.transparent,
           borderRadius: radius,
           child: Ink(
-            decoration: BoxDecoration(color: bg, borderRadius: radius),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: radius,
+              border: Border.all(color: LiveTheme.hair),
+            ),
             child: InkWell(
               borderRadius: radius,
               onTap: blocked ? null : onTap,
@@ -141,13 +144,13 @@ class SeatBubble extends StatelessWidget {
                     color: LiveTheme.surfaceRaised,
                     border: Border.all(color: LiveTheme.outline),
                   ),
-                  child: const Icon(Icons.add, color: LiveTheme.textSecondary))
+                  child: const Icon(Icons.add, color: LiveTheme.onMediaSub))
               : Stack(alignment: Alignment.center, children: [
                   CircleAvatar(
                     radius: 30,
                     backgroundColor: LiveTheme.surfaceRaised,
                     child: Text(u.name[0],
-                        style: LiveTheme.t(c, 20, FontWeight.w700, LiveTheme.textPrimary)),
+                        style: LiveTheme.t(c, 20, FontWeight.w700, LiveTheme.onMedia)),
                   ),
                   if (muted)
                     const Positioned(
@@ -156,7 +159,7 @@ class SeatBubble extends StatelessWidget {
                       child: CircleAvatar(
                         radius: 10,
                         backgroundColor: LiveTheme.danger,
-                        child: Icon(Icons.mic_off, size: 12, color: LiveTheme.textPrimary),
+                        child: Icon(Icons.mic_off, size: 12, color: LiveTheme.onMedia),
                       ),
                     ),
                 ]),
@@ -166,6 +169,7 @@ class SeatBubble extends StatelessWidget {
   }
 }
 
+/// لوحة سفلية فاتحة تملك ثيمها — لا ترث ثيم التطبيق الداكن فتعمى عناصرها.
 class LiveSheet extends StatelessWidget {
   final String title;
   final Widget child;
@@ -173,43 +177,49 @@ class LiveSheet extends StatelessWidget {
   const LiveSheet(
       {super.key, required this.title, required this.child, this.actions = const []});
 
+  static final ThemeData _sheetTheme =
+      ThemeData(brightness: Brightness.light, useMaterial3: true);
+
   @override
   Widget build(BuildContext c) {
     final maxH = MediaQuery.of(c).size.height * 0.85;
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: maxH),
-      child: Container(
-        decoration: const BoxDecoration(
-          color: LiveTheme.sheet,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(LiveTheme.rSheet)),
-        ),
-        padding: EdgeInsets.only(bottom: MediaQuery.of(c).viewInsets.bottom),
-        child: SafeArea(
-          top: false,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-              child: Row(children: [
-                IconButton(
-                  tooltip: 'إغلاق',
-                  onPressed: () => Navigator.pop(c),
-                  icon: const Icon(Icons.close, color: LiveTheme.sheetInk),
-                ),
-                Expanded(
-                  child: Text(title,
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: LiveTheme.t(c, 17, FontWeight.w800, LiveTheme.sheetInk)),
-                ),
-                if (actions.isEmpty)
-                  const SizedBox(width: 48)
-                else
-                  ...actions,
-              ]),
-            ),
-            Flexible(child: SingleChildScrollView(child: child)),
-          ]),
+    return Theme(
+      data: _sheetTheme,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxH),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: LiveTheme.sheet,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(LiveTheme.rSheet)),
+          ),
+          padding: EdgeInsets.only(bottom: MediaQuery.of(c).viewInsets.bottom),
+          child: SafeArea(
+            top: false,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+                child: Row(children: [
+                  IconButton(
+                    tooltip: 'إغلاق',
+                    onPressed: () => Navigator.pop(c),
+                    icon: const Icon(Icons.close, color: LiveTheme.sheetInk),
+                  ),
+                  Expanded(
+                    child: Text(title,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: LiveTheme.t(c, 17, FontWeight.w800, LiveTheme.sheetInk)),
+                  ),
+                  if (actions.isEmpty)
+                    const SizedBox(width: 48)
+                  else
+                    ...actions,
+                ]),
+              ),
+              Flexible(child: SingleChildScrollView(child: child)),
+            ]),
+          ),
         ),
       ),
     );

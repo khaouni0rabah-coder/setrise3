@@ -13,15 +13,19 @@ class LivePrivateDirectoryScreen extends ConsumerWidget {
   Widget build(BuildContext c, WidgetRef ref) {
     final rooms = ref.read(liveAccessRepoProvider).rooms();
     return Scaffold(
-      backgroundColor: LiveTheme.ink,
-      appBar: AppBar(backgroundColor: LiveTheme.ink, elevation: 0,
-          foregroundColor: LiveTheme.paper,
-          title: Text('البث الخاص', style: LiveTheme.t(c, 17, FontWeight.w800, LiveTheme.paper))),
+      backgroundColor: LiveTheme.canvas,
+      appBar: AppBar(
+        backgroundColor: LiveTheme.canvas, elevation: 0,
+        foregroundColor: LiveTheme.onMedia,
+        title: Text('البث الخاص', style: LiveTheme.t(c, 17, FontWeight.w800, LiveTheme.onMedia)),
+      ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: LiveTheme.paper, foregroundColor: LiveTheme.ink,
+        backgroundColor: LiveTheme.actionPrimary,
+        foregroundColor: LiveTheme.onActionPrimary,
         onPressed: () => Navigator.push(c,
             MaterialPageRoute(builder: (_) => const LivePrivateSetupScreen())),
-        icon: const Icon(Icons.lock), label: const Text('ابدأ بثاً خاصاً')),
+        icon: const Icon(Icons.lock), label: const Text('ابدأ بثاً خاصاً'),
+      ),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
         itemCount: rooms.length,
@@ -34,24 +38,28 @@ class LivePrivateDirectoryScreen extends ConsumerWidget {
             borderRadius: BorderRadius.circular(LiveTheme.rCard),
             child: Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: LiveTheme.sheetInk,
-                  borderRadius: BorderRadius.circular(LiveTheme.rCard)),
+              decoration: BoxDecoration(
+                color: LiveTheme.surface,
+                borderRadius: BorderRadius.circular(LiveTheme.rCard),
+                border: Border.all(color: LiveTheme.outline),
+              ),
               child: Row(children: [
                 Icon(r.kind == PrivateRoomKind.audio ? Icons.graphic_eq : Icons.videocam,
-                    color: LiveTheme.paper),
+                    color: LiveTheme.onMedia),
                 const SizedBox(width: 12),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(r.title, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: LiveTheme.t(c, 14, FontWeight.w700, LiveTheme.paper)),
+                      style: LiveTheme.t(c, 14, FontWeight.w700, LiveTheme.onMedia)),
                   const SizedBox(height: 4),
-                  Text(r.hostName, style: LiveTheme.t(c, 12, FontWeight.w500, LiveTheme.sheetSub)),
+                  Text(r.hostName, style: LiveTheme.t(c, 12, FontWeight.w500, LiveTheme.onMediaSub)),
                 ])),
                 const SizedBox(width: 8),
                 AccessBadge(r.mode, price: r.price),
               ]),
             ),
           );
-        }),
+        },
+      ),
     );
   }
 }

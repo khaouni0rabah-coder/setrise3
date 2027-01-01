@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../controllers/live_controller.dart';
 import '../models/live_models.dart';
-import '../models/live_moderation_models.dart';
 import '../theme/live_theme.dart';
 import '../widgets/live_chat.dart';
 import '../widgets/live_moderation_widgets.dart';
@@ -21,19 +20,22 @@ class LiveAdminScreen extends ConsumerWidget {
         isScrollControlled: true, backgroundColor: Colors.transparent, builder: (_) => w);
 
     return Scaffold(
-      backgroundColor: LiveTheme.ink,
+      backgroundColor: LiveTheme.canvas,
       body: Stack(children: [
-        Positioned.fill(child: LiveStage(onSeatTap: (seat) => sheet(LiveSeatSheet(seat: seat, readOnly: true)), onEmptyTap: () {})),
+        Positioned.fill(child: LiveStage(
+          onSeatTap: (seat) => sheet(LiveSeatSheet(seat: seat, readOnly: true)),
+          onEmptyTap: () {})),
         Positioned(top: 0, left: 0, right: 0, child: SafeArea(child: Column(children: [
           const LiveConnectionBanner(),
           Padding(padding: const EdgeInsets.all(12), child: Row(children: [
             const RoleBadge(LiveRole.moderator),
             const SizedBox(width: 8),
-            CircleAvatar(radius: 14, backgroundColor: Colors.white24,
-                child: Text('${s.views}', style: const TextStyle(color: Colors.white, fontSize: 12))),
+            CircleAvatar(radius: 14, backgroundColor: LiveTheme.surfaceRaised,
+                child: Text('${s.views}',
+                    style: LiveTheme.t(c, 12, FontWeight.w700, LiveTheme.onMedia))),
             const Spacer(),
             IconButton(tooltip: 'مغادرة', onPressed: () => Navigator.maybePop(c),
-                icon: const Icon(Icons.close, color: LiveTheme.paper)),
+                icon: const Icon(Icons.close, color: LiveTheme.onMedia)),
           ])),
           const PinnedAnnouncementBanner(),
         ]))),
@@ -50,10 +52,10 @@ class LiveAdminScreen extends ConsumerWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Row(children: [
               Expanded(child: Text('صلاحيات المشرف لا تشمل إنهاء البث أو بدء التحديات.',
-                  style: LiveTheme.t(c, 11, FontWeight.w500, LiveTheme.sheetSub))),
-              Switch(value: s.settings.slowMode, activeColor: LiveTheme.paper,
+                  style: LiveTheme.t(c, 11, FontWeight.w500, LiveTheme.onMediaSub))),
+              Switch(value: s.settings.slowMode, activeColor: LiveTheme.onMedia,
                   onChanged: (v) => ctl.setSlowMode(v)),
-              Text('بطيء', style: LiveTheme.t(c, 11, FontWeight.w600, LiveTheme.paper)),
+              Text('بطيء', style: LiveTheme.t(c, 11, FontWeight.w600, LiveTheme.onMedia)),
             ]),
             const LiveComposer(),
           ]),
@@ -65,8 +67,8 @@ class LiveAdminScreen extends ConsumerWidget {
   Widget _rail(BuildContext c, IconData i, String l, VoidCallback f) => Padding(
     padding: const EdgeInsets.only(bottom: 14),
     child: Column(children: [
-      IconButton(tooltip: l, onPressed: f, icon: Icon(i, color: LiveTheme.paper, size: 26)),
-      Text(l, style: LiveTheme.t(c, 9, FontWeight.w600, LiveTheme.paper)),
+      IconButton(tooltip: l, onPressed: f, icon: Icon(i, color: LiveTheme.onMedia, size: 26)),
+      Text(l, style: LiveTheme.t(c, 9, FontWeight.w600, LiveTheme.onMedia)),
     ]));
 }
 

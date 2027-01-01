@@ -30,25 +30,22 @@ class _LiveFeedScreenState extends ConsumerState<LiveFeedScreen> {
   }
 
   @override
-  void dispose() {
-    _cat.dispose();
-    super.dispose();
-  }
+  void dispose() { _cat.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext c) => Scaffold(
-        backgroundColor: Colors.black,
-        body: PageView.builder(
-          controller: _cat,
-          scrollDirection: Axis.horizontal,
-          itemCount: kLiveCategories.length,
-          itemBuilder: (_, ci) => _CategoryFeed(
-            key: ValueKey('cat-${kLiveCategories[ci]}'),
-            category: kLiveCategories[ci],
-            initialId: ci == _initialCat ? widget.initialId : null,
-          ),
-        ),
-      );
+    backgroundColor: LiveTheme.canvas,
+    body: PageView.builder(
+      controller: _cat,
+      scrollDirection: Axis.horizontal,
+      itemCount: kLiveCategories.length,
+      itemBuilder: (_, ci) => _CategoryFeed(
+        key: ValueKey('cat-${kLiveCategories[ci]}'),
+        category: kLiveCategories[ci],
+        initialId: ci == _initialCat ? widget.initialId : null,
+      ),
+    ),
+  );
 }
 
 class _CategoryFeed extends ConsumerStatefulWidget {
@@ -73,18 +70,13 @@ class _CategoryFeedState extends ConsumerState<_CategoryFeed> {
   }
 
   @override
-  void dispose() {
-    _room.dispose();
-    super.dispose();
-  }
+  void dispose() { _room.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext c) {
     if (_rooms.isEmpty) {
-      return Center(
-        child: Text('لا غرف في هذه الفئة الآن.',
-            style: LiveTheme.t(c, 14, FontWeight.w600, LiveTheme.sheetSub)),
-      );
+      return Center(child: Text('لا غرف في هذه الفئة الآن.',
+          style: LiveTheme.t(c, 14, FontWeight.w600, LiveTheme.onMediaSub)));
     }
     return PageView.builder(
       controller: _room,
@@ -110,13 +102,8 @@ class _FeedPageState extends ConsumerState<_FeedPage> {
     final r = widget.room;
     ref.read(liveControllerProvider.notifier).joinAsViewer(
         hostName: r.hostName, title: r.title, viewers: r.viewers, mode: _mode);
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => LiveViewerScreen(
-            hostName: r.hostName, title: r.title, viewers: r.viewers, mode: _mode),
-      ),
-    );
+    Navigator.push(context, MaterialPageRoute(builder: (_) => LiveViewerScreen(
+        hostName: r.hostName, title: r.title, viewers: r.viewers, mode: _mode)));
   }
 
   Future<void> _share() async {
@@ -136,87 +123,51 @@ class _FeedPageState extends ConsumerState<_FeedPage> {
 
     return Stack(fit: StackFit.expand, children: [
       Container(
-        color: LiveTheme.sheetInk,
-        child: Center(
-          child: Text(room.hostName[0],
-              style: const TextStyle(
-                  color: Colors.white12, fontSize: 120, fontWeight: FontWeight.w800)),
+        color: LiveTheme.surface,
+        child: ExcludeSemantics(
+          child: Center(child: Text(room.hostName[0],
+              style: LiveTheme.t(c, 120, FontWeight.w800, LiveTheme.textDisabled))),
         ),
       ),
-      const DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Colors.black54, Colors.transparent, Colors.black87],
-          ),
+      const DecoratedBox(decoration: BoxDecoration(gradient: LiveTheme.mediaScrim)),
+      SafeArea(child: Padding(padding: const EdgeInsets.all(12), child: Row(children: [
+        CircleAvatar(radius: 18, backgroundColor: LiveTheme.surfaceRaised,
+            child: Text(room.hostName[0],
+                style: LiveTheme.t(c, 14, FontWeight.w700, LiveTheme.onMedia))),
+        const SizedBox(width: 8),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(room.hostName, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: LiveTheme.t(c, 14, FontWeight.w800, LiveTheme.onMedia)),
+          Text('${room.viewers} مشاهد',
+              style: LiveTheme.t(c, 11, FontWeight.w500, LiveTheme.onMediaSub)),
+        ])),
+        IconButton(
+          tooltip: followed ? 'إلغاء المتابعة' : 'متابعة',
+          onPressed: () => ctl.toggleFollow(room.hostId),
+          icon: Icon(followed ? Icons.check : Icons.person_add, color: LiveTheme.onMedia),
         ),
-      ),
-      SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: Colors.white24,
-              child: Text(room.hostName[0],
-                  style: const TextStyle(color: Colors.white)),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(room.hostName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.w700)),
-                Text('${room.viewers} مشاهد',
-                    style: const TextStyle(color: Colors.white60, fontSize: 11)),
-              ]),
-            ),
-            IconButton(
-              tooltip: followed ? 'إلغاء المتابعة' : 'متابعة',
-              onPressed: () => ctl.toggleFollow(room.hostId),
-              icon: Icon(followed ? Icons.check : Icons.person_add, color: Colors.white),
-            ),
-            IconButton(
-              tooltip: 'رجوع',
-              onPressed: () => Navigator.maybePop(c),
-              icon: const Icon(Icons.close, color: Colors.white),
-            ),
-          ]),
-        ),
-      ),
-      Positioned(
-        right: 12,
-        bottom: 120,
-        child: Column(children: [
-          _rail(Icons.chat_bubble_outline, 'دردشة', _enter),
-          _rail(Icons.card_giftcard, 'هدايا', _enter),
-          _rail(Icons.share, 'مشاركة', _share),
-        ]),
-      ),
-      Positioned(
-        left: 12,
-        right: 70,
-        bottom: 24,
+        IconButton(tooltip: 'رجوع', onPressed: () => Navigator.maybePop(c),
+            icon: const Icon(Icons.close, color: LiveTheme.onMedia)),
+      ]))),
+      Positioned(right: 12, bottom: 120, child: Column(children: [
+        _rail(Icons.chat_bubble_outline, 'دردشة', _enter),
+        _rail(Icons.card_giftcard, 'هدايا', _enter),
+        _rail(Icons.share, 'مشاركة', _share),
+      ])),
+      Positioned(left: 12, right: 70, bottom: 24,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(room.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                  color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
+          Text(room.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: LiveTheme.t(c, 15, FontWeight.w600, LiveTheme.onMedia)),
           const SizedBox(height: 4),
-          const Text('اسحب أعلى/أسفل لتغيير الغرفة • يمين/يسار لتغيير الفئة',
-              style: TextStyle(color: Colors.white38, fontSize: 11)),
-        ]),
-      ),
+          Text('اسحب أعلى/أسفل لتغيير الغرفة • يمين/يسار لتغيير الفئة',
+              style: LiveTheme.t(c, 11, FontWeight.w500, LiveTheme.onMediaSub)),
+        ])),
     ]);
   }
 
   Widget _rail(IconData i, String label, VoidCallback f) => Padding(
-        padding: const EdgeInsets.only(bottom: 16),
-        child: IconButton(
-            tooltip: label, onPressed: f, icon: Icon(i, color: Colors.white, size: 28)),
-      );
+    padding: const EdgeInsets.only(bottom: 16),
+    child: IconButton(tooltip: label, onPressed: f,
+        icon: Icon(i, color: LiveTheme.onMedia, size: 28)),
+  );
 }

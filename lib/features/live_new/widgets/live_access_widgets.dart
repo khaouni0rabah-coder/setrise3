@@ -12,17 +12,15 @@ class AccessBadge extends StatelessWidget {
     final icon = mode == LiveAccessMode.ticket
         ? Icons.confirmation_number_outlined
         : mode == LiveAccessMode.invite ? Icons.lock_outline : Icons.public;
-    final label = mode == LiveAccessMode.ticket
-        ? '$price' : accessModeLabel(mode);
+    final label = mode == LiveAccessMode.ticket ? '$price' : accessModeLabel(mode);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(color: LiveTheme.scrim,
-          borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(color: LiveTheme.scrim, borderRadius: BorderRadius.circular(8)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: 13, color: LiveTheme.paper),
+        Icon(icon, size: 13, color: LiveTheme.onMedia),
         const SizedBox(width: 4),
-        Text(label, style: const TextStyle(color: LiveTheme.paper,
-            fontSize: 11, fontWeight: FontWeight.w700,
+        Text(label, style: const TextStyle(
+            color: LiveTheme.onMedia, fontSize: 11, fontWeight: FontWeight.w700,
             fontFeatures: [FontFeature.tabularFigures()])),
       ]),
     );
@@ -37,17 +35,17 @@ class LockedStage extends StatelessWidget {
       required this.kind});
   @override
   Widget build(BuildContext c) => Container(
-        color: LiveTheme.sheetInk,
-        child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(kind == PrivateRoomKind.audio ? Icons.graphic_eq : Icons.lock_outline,
-              size: 56, color: LiveTheme.paper.withOpacity(.35)),
-          const SizedBox(height: 12),
-          Text('المحتوى مقفل', style: LiveTheme.t(c, 16, FontWeight.w800, LiveTheme.paper)),
-          const SizedBox(height: 6),
-          Text('$hostName • $title', textAlign: TextAlign.center,
-              style: LiveTheme.t(c, 12, FontWeight.w500, LiveTheme.sheetSub)),
-        ])),
-      );
+    color: LiveTheme.surface,
+    child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+      Icon(kind == PrivateRoomKind.audio ? Icons.graphic_eq : Icons.lock_outline,
+          size: 56, color: LiveTheme.textDisabled),
+      const SizedBox(height: 12),
+      Text('المحتوى مقفل', style: LiveTheme.t(c, 16, FontWeight.w800, LiveTheme.onMedia)),
+      const SizedBox(height: 6),
+      Text('$hostName • $title', textAlign: TextAlign.center,
+          style: LiveTheme.t(c, 12, FontWeight.w500, LiveTheme.onMediaSub)),
+    ])),
+  );
 }
 
 class StepperRow extends StatelessWidget {
@@ -60,24 +58,22 @@ class StepperRow extends StatelessWidget {
       this.suffix});
   @override
   Widget build(BuildContext c) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        child: Row(children: [
-          Expanded(child: Text(label,
-              style: LiveTheme.t(c, 15, FontWeight.w600, LiveTheme.sheetInk))),
-          IconButton(
-            tooltip: 'إنقاص',
-            onPressed: value - step < min ? null : () => onChanged(value - step),
-            icon: const Icon(Icons.remove_circle_outline, color: LiveTheme.sheetInk)),
-          SizedBox(width: 64, child: Text(
-            suffix == null ? '$value' : '$value $suffix',
-            textAlign: TextAlign.center,
-            style: LiveTheme.t(c, 15, FontWeight.w800, LiveTheme.sheetInk))),
-          IconButton(
-            tooltip: 'زيادة',
-            onPressed: value + step > max ? null : () => onChanged(value + step),
-            icon: const Icon(Icons.add_circle_outline, color: LiveTheme.sheetInk)),
-        ]),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+    child: Row(children: [
+      Expanded(child: Text(label,
+          style: LiveTheme.t(c, 15, FontWeight.w600, LiveTheme.sheetInk))),
+      IconButton(tooltip: 'إنقاص',
+        onPressed: value - step < min ? null : () => onChanged(value - step),
+        icon: const Icon(Icons.remove_circle_outline, color: LiveTheme.sheetInk)),
+      SizedBox(width: 64, child: Text(
+        suffix == null ? '$value' : '$value $suffix',
+        textAlign: TextAlign.center,
+        style: LiveTheme.t(c, 15, FontWeight.w800, LiveTheme.sheetInk))),
+      IconButton(tooltip: 'زيادة',
+        onPressed: value + step > max ? null : () => onChanged(value + step),
+        icon: const Icon(Icons.add_circle_outline, color: LiveTheme.sheetInk)),
+    ]),
+  );
 }
 
 /// زر شراء بهندسة ثابتة وحالات صادقة، بما فيها النتيجة غير المعروفة.
@@ -102,7 +98,8 @@ class PurchaseButton extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(color: LiveTheme.chip,
-              borderRadius: BorderRadius.circular(12)),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: LiveTheme.hair)),
           child: Text('النتيجة غير معروفة — لم يُخصم تأكيد نهائي بعد. استعلم قبل إعادة المحاولة.',
               style: LiveTheme.t(c, 12, FontWeight.w600, LiveTheme.sheetInk)),
         ),
@@ -112,8 +109,12 @@ class PurchaseButton extends StatelessWidget {
     }
     if (st == TicketPurchaseStatus.failed) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(purchase?.message ?? 'فشل الشراء',
-            style: LiveTheme.t(c, 12, FontWeight.w600, LiveTheme.danger)),
+        Row(children: [
+          const Icon(Icons.error_outline, size: 16, color: LiveTheme.danger),
+          const SizedBox(width: 6),
+          Expanded(child: Text(purchase?.message ?? 'فشل الشراء',
+              style: LiveTheme.t(c, 12, FontWeight.w600, LiveTheme.sheetInk))),
+        ]),
         const SizedBox(height: 8),
         LiveButton(label: 'إعادة المحاولة', onTap: isFull ? null : onBuy),
       ]);
@@ -134,21 +135,21 @@ class ContactTile extends StatelessWidget {
   const ContactTile(this.contact, {super.key, required this.selected, required this.onTap});
   @override
   Widget build(BuildContext c) => InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-          child: Row(children: [
-            CircleAvatar(radius: 18, backgroundColor: LiveTheme.chip,
-                child: Text(contact.name[0],
-                    style: LiveTheme.t(c, 14, FontWeight.w700, LiveTheme.sheetInk))),
-            const SizedBox(width: 12),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(contact.name, style: LiveTheme.t(c, 14, FontWeight.w600, LiveTheme.sheetInk)),
-              Text(contact.handle, style: LiveTheme.t(c, 11, FontWeight.w500, LiveTheme.sheetSub)),
-            ])),
-            Icon(selected ? Icons.check_circle : Icons.circle_outlined,
-                color: selected ? LiveTheme.ok : LiveTheme.sheetSub),
-          ]),
-        ),
-      );
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      child: Row(children: [
+        CircleAvatar(radius: 18, backgroundColor: LiveTheme.chip,
+            child: Text(contact.name[0],
+                style: LiveTheme.t(c, 14, FontWeight.w700, LiveTheme.sheetInk))),
+        const SizedBox(width: 12),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(contact.name, style: LiveTheme.t(c, 14, FontWeight.w600, LiveTheme.sheetInk)),
+          Text(contact.handle, style: LiveTheme.t(c, 11, FontWeight.w500, LiveTheme.sheetSub)),
+        ])),
+        Icon(selected ? Icons.check_circle : Icons.circle_outlined,
+            color: selected ? LiveTheme.ok : LiveTheme.sheetSub),
+      ]),
+    ),
+  );
 }
