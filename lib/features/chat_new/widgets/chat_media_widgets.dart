@@ -749,7 +749,8 @@ class ChatInlineVideoCard extends StatelessWidget {
     ChatHaptics.light();
     mediaService.togglePlay(
       messageId: messageId,
-      attachment: attachment,
+      attachmentId: attachment.id,
+      duration: attachment.duration,
       isVideo: true,
     );
   }
@@ -759,14 +760,17 @@ class ChatInlineVideoCard extends StatelessWidget {
     if (current == null) {
       mediaService.togglePlay(
         messageId: messageId,
-        attachment: attachment,
+        attachmentId: attachment.id,
+        duration: attachment.duration,
         isVideo: true,
       );
     }
     mediaService.seek(
       messageId: messageId,
       attachmentId: attachment.id,
-      progress: ratio,
+      target: Duration(
+        milliseconds: (attachment.duration.inMilliseconds * ratio).round(),
+      ),
     );
   }
 }
@@ -858,7 +862,10 @@ class ChatCircularVideoNote extends StatelessWidget {
               ChatHaptics.light();
               mediaService.togglePlay(
                 messageId: messageId,
-                attachment: attachment,
+                attachmentId: attachment.id,
+                duration: attachment.duration > Duration.zero
+                    ? attachment.duration
+                    : const Duration(seconds: 14),
                 isVideo: true,
               );
             },
@@ -1054,7 +1061,11 @@ class ChatVoiceNoteBubble extends StatelessWidget {
                   ChatHaptics.light();
                   mediaService.togglePlay(
                     messageId: messageId,
-                    attachment: attachment,
+                    attachmentId: attachment.id,
+                    duration: attachment.duration > Duration.zero
+                        ? attachment.duration
+                        : const Duration(seconds: 12),
+                    isVideo: false,
                   );
                 },
                 child: Container(
@@ -1130,7 +1141,11 @@ class ChatVoiceNoteBubble extends StatelessWidget {
                             if (!matches) {
                               mediaService.togglePlay(
                                 messageId: messageId,
-                                attachment: attachment,
+                                attachmentId: attachment.id,
+                                duration: attachment.duration > Duration.zero
+                                    ? attachment.duration
+                                    : const Duration(seconds: 12),
+                                isVideo: false,
                               );
                             }
                             mediaService.cycleSpeed(messageId, attachment.id);
@@ -1166,12 +1181,21 @@ class ChatVoiceNoteBubble extends StatelessWidget {
 
   void _seekTo(double ratio) {
     if (mediaService.sessionFor(messageId, attachment.id) == null) {
-      mediaService.togglePlay(messageId: messageId, attachment: attachment);
+      mediaService.togglePlay(
+        messageId: messageId,
+        attachmentId: attachment.id,
+        duration: attachment.duration > Duration.zero
+            ? attachment.duration
+            : const Duration(seconds: 12),
+        isVideo: false,
+      );
     }
     mediaService.seek(
       messageId: messageId,
       attachmentId: attachment.id,
-      progress: ratio,
+      target: Duration(
+        milliseconds: (attachment.duration.inMilliseconds * ratio).round(),
+      ),
     );
   }
 }

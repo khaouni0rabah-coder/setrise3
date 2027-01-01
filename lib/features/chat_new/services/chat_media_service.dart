@@ -236,7 +236,7 @@ class ChatMediaService {
       final elapsedMs =
           ((now.difference(_lastTickAt).inMilliseconds) * current.speed).round();
       _lastTickAt = now;
-      final nextMs = current.position.inMilliseconds + max(elapsedMs, 100);
+      final nextMs = current.position.inMilliseconds + max<int>(elapsedMs, 100);
       if (nextMs >= current.duration.inMilliseconds) {
         activeSession.value = current.copyWith(
           isPlaying: false,

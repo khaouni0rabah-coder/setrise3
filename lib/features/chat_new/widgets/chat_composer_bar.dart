@@ -625,6 +625,7 @@ class _VoiceRecordingBar extends StatelessWidget {
             SendMicMorphButton(
               canSend: false,
               isRecording: true,
+              isSubmitting: controller.isSubmitting,
               onSend: onSendRecordedVoice,
               onStartRecord: () {},
               onStopRecord: onSendRecordedVoice,

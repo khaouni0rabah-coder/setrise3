@@ -38,7 +38,9 @@ class ChatThemeData {
   static ChatThemeData of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<ChatThemeScope>();
     if (scope != null) return scope.theme;
-    final brightness = Theme.maybeOf(context)?.brightness ?? Brightness.dark;
+    final brightness =
+        context.findAncestorWidgetOfExactType<Theme>()?.data.brightness ??
+            Brightness.dark;
     return ChatThemeData(
       palette: brightness == Brightness.dark ? ChatPalette.dark : ChatPalette.light,
       layoutStyle: ChatLayoutStyle.telegram,
