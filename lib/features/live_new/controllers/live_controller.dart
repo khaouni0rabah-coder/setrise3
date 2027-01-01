@@ -11,7 +11,7 @@ final liveControllerProvider = StateNotifierProvider<LiveController, LiveState>(
 
 class LiveState {
   final LiveMode mode; final LiveRole role; final LiveConnection conn; final PermissionState perm;
-  final String title, category; final Set<String> tags;
+  final String title, category, hostName; final Set<String> tags;
   final int seatCount, layoutIndex;
   final List<LiveSeat> seats;
   final List<LiveUser> viewers, waiting, moderators, followed, muted, blocked;
@@ -27,7 +27,8 @@ class LiveState {
   const LiveState({
     this.mode = LiveMode.camera, this.role = LiveRole.host,
     this.conn = LiveConnection.idle, this.perm = PermissionState.unknown,
-    this.title = '', this.category = 'دردشة', this.tags = const {}, this.seatCount = 4,
+    this.title = '', this.category = 'دردشة', this.hostName = '', this.tags = const {},
+    this.seatCount = 4,
     this.layoutIndex = 5, this.seats = const [], this.viewers = const [], this.waiting = const [],
     this.moderators = const [], this.followed = const [], this.muted = const [],
     this.blocked = const [], this.chat = const [], this.giftSends = const [],
@@ -42,10 +43,12 @@ class LiveState {
 
   LivePermissions get permissions => LivePermissions.forRole(role);
   int get openReports => reports.where((r) => r.status == ReportStatus.open).length;
+  String get displayHostName => hostName.isEmpty ? 'المضيف' : hostName;
 
   LiveState copyWith({
     LiveMode? mode, LiveRole? role, LiveConnection? conn, PermissionState? perm,
-    String? title, String? category, Set<String>? tags, int? seatCount, int? layoutIndex,
+    String? title, String? category, String? hostName, Set<String>? tags,
+    int? seatCount, int? layoutIndex,
     List<LiveSeat>? seats, List<LiveUser>? viewers, List<LiveUser>? waiting,
     List<LiveUser>? moderators, List<LiveUser>? followed, List<LiveUser>? muted,
     List<LiveUser>? blocked, List<ChatEvent>? chat, List<GiftSend>? giftSends,
@@ -58,7 +61,7 @@ class LiveState {
   }) => LiveState(
     mode: mode ?? this.mode, role: role ?? this.role, conn: conn ?? this.conn,
     perm: perm ?? this.perm, title: title ?? this.title, category: category ?? this.category,
-    tags: tags ?? this.tags, seatCount: seatCount ?? this.seatCount,
+    hostName: hostName ?? this.hostName, tags: tags ?? this.tags, seatCount: seatCount ?? this.seatCount,
     layoutIndex: layoutIndex ?? this.layoutIndex, seats: seats ?? this.seats,
     viewers: viewers ?? this.viewers, waiting: waiting ?? this.waiting,
     moderators: moderators ?? this.moderators, followed: followed ?? this.followed,
@@ -119,7 +122,8 @@ class LiveController extends StateNotifier<LiveState> {
   void startLive() {
     final v = _seedViewers();
     state = state.copyWith(
-      role: LiveRole.host, hostMicOn: true, hostCamOn: true, conn: LiveConnection.connected,
+      role: LiveRole.host, hostName: 'أنت (المضيف)', hostMicOn: true, hostCamOn: true,
+      conn: LiveConnection.connected,
       ended: false, seats: List.generate(_guestSeats, (i) => LiveSeat(i + 1)),
       viewers: v, views: v.length, elapsed: 0, giftsRecv: 0, newFollowers: 0,
       chat: [const ChatEvent(0, ChatKind.system, 'sys', 'النظام',
@@ -131,7 +135,7 @@ class LiveController extends StateNotifier<LiveState> {
       required int viewers, LiveMode mode = LiveMode.camera}) {
     final v = _seedViewers();
     state = state.copyWith(role: LiveRole.viewer, mode: mode, title: title,
-      conn: LiveConnection.connected, ended: false,
+      hostName: hostName, conn: LiveConnection.connected, ended: false,
       seats: List.generate(mode == LiveMode.audio ? 8 : 3, (i) => LiveSeat(i + 1)),
       viewers: v, views: viewers, elapsed: 0,
       chat: [const ChatEvent(0, ChatKind.system, 'sys', 'النظام', 'انضممت كمشاهد — معاينة محلية.')]);
@@ -141,8 +145,8 @@ class LiveController extends StateNotifier<LiveState> {
   /// دخول بشاشة المشرف (معاينة محلية للدور؛ التعيين الحقيقي يأتي من المضيف/الخدمة).
   void joinAsModerator({required String hostName, required int viewers}) {
     final v = _seedViewers();
-    state = state.copyWith(role: LiveRole.moderator, conn: LiveConnection.connected,
-      ended: false, title: hostName, viewers: v, views: viewers,
+    state = state.copyWith(role: LiveRole.moderator, hostName: hostName, title: '',
+      conn: LiveConnection.connected, ended: false, viewers: v, views: viewers,
       seats: List.generate(3, (i) => LiveSeat(i + 1)),
       chat: [const ChatEvent(0, ChatKind.system, 'sys', 'النظام',
           'أنت مشرف — صلاحيات الإشراف فقط، بلا إنهاء البث.')]);
@@ -455,7 +459,7 @@ class LiveController extends StateNotifier<LiveState> {
   void followHost() {
     if (state.followed.any((f) => f.id == 'host')) return;
     state = state.copyWith(
-        followed: [...state.followed, const LiveUser('host', 'المضيف', 210)],
+        followed: [...state.followed, LiveUser('host', state.displayHostName, 210)],
         newFollowers: state.newFollowers + 1);
   }
 

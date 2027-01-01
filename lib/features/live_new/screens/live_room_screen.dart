@@ -15,8 +15,7 @@ class LiveRoomScreen extends ConsumerWidget {
       LiveRole.host => const LiveHostScreen(),
       LiveRole.moderator => const LiveAdminScreen(),
       LiveRole.viewer => LiveViewerScreen(
-          hostName: s.title.isEmpty ? 'المضيف' : s.title,
-          title: s.title, viewers: s.views, mode: s.mode),
+          hostName: s.displayHostName, title: s.title, viewers: s.views, mode: s.mode),
     };
   }
 }

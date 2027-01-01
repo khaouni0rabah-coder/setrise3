@@ -8,9 +8,7 @@ import 'live_widgets.dart';
 class LiveStage extends ConsumerStatefulWidget {
   final void Function(LiveSeat seat) onSeatTap;
   final VoidCallback onEmptyTap;
-  final String hostLabel;
-  const LiveStage({super.key, required this.onSeatTap, required this.onEmptyTap,
-      this.hostLabel = 'أنت (المضيف)'});
+  const LiveStage({super.key, required this.onSeatTap, required this.onEmptyTap});
   @override
   ConsumerState<LiveStage> createState() => _LiveStageState();
 }
@@ -22,8 +20,9 @@ class _LiveStageState extends ConsumerState<LiveStage> {
   Widget build(BuildContext c) {
     final s = ref.watch(liveControllerProvider);
     if (s.pk.active) return _pkStage(c, s);
+    final hostLabel = s.role == LiveRole.host ? 'أنت (المضيف)' : s.displayHostName;
     final tiles = <Widget>[
-      _tile(c, name: widget.hostLabel, initial: 'م', muted: !s.hostMicOn,
+      _tile(c, name: hostLabel, initial: hostLabel[0], muted: !s.hostMicOn,
           camOff: !s.hostCamOn, isHost: true, onTap: () => setState(() => _spotlight = -1)),
       for (final seat in s.seats) _seatTile(c, seat, s),
     ];
@@ -124,6 +123,7 @@ class _LiveStageState extends ConsumerState<LiveStage> {
   Widget _pkStage(BuildContext c, LiveState s) {
     final total = (s.pk.myScore + s.pk.opScore).clamp(1, 1 << 31);
     final pct = ((s.pk.myScore / total) * 100).round().clamp(1, 99);
+    final myLabel = s.role == LiveRole.host ? 'أنت' : s.displayHostName;
     return Column(children: [
       Padding(padding: const EdgeInsets.all(8), child: Row(children: [
         Expanded(child: Text('${s.pk.myScore}', textAlign: TextAlign.center,
@@ -141,7 +141,7 @@ class _LiveStageState extends ConsumerState<LiveStage> {
           Expanded(flex: 100 - pct, child: Container(color: LiveTheme.sheetSub)),
         ]))),
       Expanded(child: Row(children: [
-        Expanded(child: _tile(c, name: 'أنت', initial: 'م', isHost: true)),
+        Expanded(child: _tile(c, name: myLabel, initial: myLabel[0], isHost: true)),
         Expanded(child: _tile(c, name: s.pk.opponent?.name ?? 'خصم',
             initial: (s.pk.opponent?.name ?? 'خ')[0])),
       ])),

@@ -30,11 +30,11 @@ class _LiveViewerScreenState extends ConsumerState<LiveViewerScreen> {
     setState(() => _reaction = e); _rt?.cancel();
     _rt = Timer(const Duration(milliseconds: 1200), () { if (mounted) setState(() => _reaction = null); });
   }
-  void _openReport() {
+  void _openReport(String hostName) {
     final c = ref.read(liveControllerProvider.notifier);
     _sheet((ctx, r) => LiveSheet(title: 'الإبلاغ والحظر', child: Column(children: [
-      SheetRow('الإبلاغ عن الغرفة', onTap: () { c.reportUser(const LiveUser('host', 'المضيف', 210)); Navigator.pop(ctx); }),
-      SheetRow('حظر المضيف ومغادرة', onTap: () { c.reportUser(const LiveUser('host', 'المضيف', 210), reason: 'حظر شخصي'); Navigator.pop(ctx); Navigator.pop(context); }),
+      SheetRow('الإبلاغ عن الغرفة', onTap: () { c.reportUser(LiveUser('host', hostName, 210)); Navigator.pop(ctx); }),
+      SheetRow('حظر المضيف ومغادرة', onTap: () { c.reportUser(LiveUser('host', hostName, 210), reason: 'حظر شخصي'); Navigator.pop(ctx); Navigator.pop(context); }),
       SheetRow('مغادرة الغرفة', onTap: () { Navigator.pop(ctx); Navigator.pop(context); }),
     ])));
   }
@@ -43,19 +43,22 @@ class _LiveViewerScreenState extends ConsumerState<LiveViewerScreen> {
   Widget build(BuildContext c) {
     final s = ref.watch(liveControllerProvider);
     final ctl = ref.read(liveControllerProvider.notifier);
+    // مصدر الهوية الوحيد: الحالة. معامل البناء fallback للتوافق فقط.
+    final hostName = s.hostName.isNotEmpty ? s.hostName : widget.hostName;
     final followed = s.followed.any((f) => f.id == 'host');
     return Scaffold(backgroundColor: Colors.black, body: Stack(children: [
       Positioned.fill(child: LiveStage(
-        onSeatTap: (seat) => _sheet((_, __) => LiveSeatSheet(seat: seat, readOnly: true)), onEmptyTap: ctl.requestJoin, hostLabel: widget.hostName)),
+        onSeatTap: (seat) => _sheet((_, __) => LiveSeatSheet(seat: seat, readOnly: true)), onEmptyTap: ctl.requestJoin)),
       const LiveGiftQueueOverlay(),
       Positioned(top: 0, left: 0, right: 0, child: SafeArea(child: Column(children: [
         const LiveConnectionBanner(),
         Padding(padding: const EdgeInsets.all(12), child: Row(children: [
           CircleAvatar(radius: 18, backgroundColor: Colors.white24,
-              child: Text(widget.hostName[0], style: const TextStyle(color: Colors.white))),
+              child: Text(hostName[0], style: const TextStyle(color: Colors.white))),
           const SizedBox(width: 8),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(widget.hostName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+            Text(hostName, maxLines: 1, overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
             Text('${s.views} مشاهد', style: const TextStyle(color: Colors.white60, fontSize: 11)),
           ])),
           LiveButton(label: followed ? 'متابَع' : 'متابعة', primary: !followed,
@@ -75,7 +78,7 @@ class _LiveViewerScreenState extends ConsumerState<LiveViewerScreen> {
           IconButton(onPressed: () => _react('🔥'), icon: const Icon(Icons.local_fire_department, color: LiveTheme.gold)),
           IconButton(onPressed: () => _sheet((_, __) => const LiveGiftSheet()), icon: const Icon(Icons.card_giftcard, color: LiveTheme.gold)),
           IconButton(onPressed: ctl.requestJoin, icon: const Icon(Icons.pan_tool, color: Colors.white)),
-          IconButton(onPressed: _openReport, icon: const Icon(Icons.more_horiz, color: Colors.white)),
+          IconButton(onPressed: () => _openReport(hostName), icon: const Icon(Icons.more_horiz, color: Colors.white)),
         ])))),
     ]));
   }
