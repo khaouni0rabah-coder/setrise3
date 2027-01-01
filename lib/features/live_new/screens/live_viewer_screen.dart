@@ -25,7 +25,15 @@ class _LiveViewerScreenState extends ConsumerState<LiveViewerScreen> {
   Timer? _rt;
 
   @override
-  void dispose() { _rt?.cancel(); super.dispose(); }
+  void dispose() {
+    _rt?.cancel();
+    // Role-preview switch unmounts this screen while the session must
+    // survive; only clean up when leaving in this screen's own role.
+    if (ref.read(liveControllerProvider).role == LiveRole.viewer) {
+      ref.read(liveControllerProvider.notifier).leaveRoom();
+    }
+    super.dispose();
+  }
 
   void _sheet(Widget w) => showModalBottomSheet(
       context: context, isScrollControlled: true,

@@ -171,21 +171,35 @@ class LiveComposer extends ConsumerStatefulWidget {
 
 class _LiveComposerState extends ConsumerState<LiveComposer> {
   final _t = TextEditingController();
+  bool _sending = false;
+
   @override
   void dispose() { _t.dispose(); super.dispose(); }
 
-  void _send() {
+  Future<void> _send() async {
     final t = _t.text.trim();
-    if (t.isEmpty) return;
-    final ctl = ref.read(liveControllerProvider.notifier);
-    if (!ctl.canChat) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('أنت مكتوم أو محظور')));
-      return;
+    if (t.isEmpty || _sending) return;
+    setState(() => _sending = true);
+    final res = await ref.read(liveControllerProvider.notifier).sendChat(t);
+    if (!mounted) return;
+    setState(() => _sending = false);
+    switch (res) {
+      case ChatSendResult.sent:
+        _t.clear();
+      case ChatSendResult.rateLimited:
+        _notify('وضع بطيء: انتظر لحظة قبل الرسالة التالية.');
+      case ChatSendResult.blockedWord:
+        _notify('حُجبت الرسالة: تحتوي كلمة محظورة. عدّلها وأعد الإرسال.');
+      case ChatSendResult.mutedOrBlocked:
+        _notify('أنت مكتوم أو محظور في هذه الغرفة.');
     }
-    ctl.sendChat(t);
-    _t.clear();
   }
+
+  void _notify(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        backgroundColor: LiveTheme.surfaceRaised,
+        content: Text(m,
+            style: LiveTheme.t(context, 12, FontWeight.w600, LiveTheme.onMedia)),
+      ));
 
   @override
   Widget build(BuildContext c) {
@@ -211,8 +225,15 @@ class _LiveComposerState extends ConsumerState<LiveComposer> {
       const SizedBox(width: 8),
       IconButton(
         tooltip: 'إرسال',
-        onPressed: _send,
-        icon: const Icon(Icons.send, color: LiveTheme.onMedia),
+        onPressed: _sending ? null : _send,
+        icon: _sending
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                    strokeWidth: 2, color: LiveTheme.onMediaSub),
+              )
+            : const Icon(Icons.send, color: LiveTheme.onMedia),
       ),
     ]);
   }

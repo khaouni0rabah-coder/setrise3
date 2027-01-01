@@ -26,6 +26,7 @@ void main() {
       expect(s().elapsed, 0);
       await t.pump(const Duration(seconds: 3));
       expect(s().elapsed, 3);
+      ctl.leaveRoom();
     });
 
     testWidgets('leaveRoom يوقف المؤقت ويصفّر الجلسة', (t) async {
@@ -52,12 +53,14 @@ void main() {
 
     testWidgets('الانضمام لغرفة جديدة لا يسرّب دردشة السابقة', (t) async {
       ctl.startLive();
-      await ctl.sendChat('رسالة قديمة');
+      final f = ctl.sendChat('رسالة قديمة');
       await t.pump(const Duration(milliseconds: 200));
+      await f;
       ctl.joinAsViewer(hostName: 'مضيف جديد', title: 'غرفة', viewers: 5);
       expect(s().chat.length, 1);
       expect(s().chat.first.text, isNot(contains('رسالة قديمة')));
       expect(s().hostName, 'مضيف جديد');
+      ctl.leaveRoom();
     });
   });
 
@@ -88,6 +91,7 @@ void main() {
       ctl.joinAsViewer(hostName: 'ه', title: 'غ', viewers: 1);
       ctl.endLive();
       expect(s().ended, isFalse);
+      ctl.leaveRoom();
     });
 
     testWidgets('الصلاحيات مفروضة في المتحكم لا في الواجهة فقط', (t) async {
@@ -99,6 +103,7 @@ void main() {
       expect(ctl.pinAnnouncement('إعلان'), isFalse);
       expect(s().muted, isEmpty);
       expect(s().settings.slowMode, isFalse);
+      ctl.leaveRoom();
     });
   });
 
@@ -109,6 +114,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 200));
       expect(await f, ChatSendResult.sent);
       expect(s().chat.last.status, ChatStatus.sent);
+      ctl.leaveRoom();
     });
 
     testWidgets('الكتم يمنع الإرسال ويرجع سبباً', (t) async {
@@ -119,6 +125,7 @@ void main() {
       final f = ctl.sendChat('محاولة');
       await t.pump(const Duration(milliseconds: 200));
       expect(await f, ChatSendResult.mutedOrBlocked);
+      ctl.leaveRoom();
     });
 
     testWidgets('إلغاء الكتم يعيد القدرة', (t) async {
@@ -127,6 +134,7 @@ void main() {
       ctl.unmuteUser(viewerMe);
       ctl.switchRolePreview(LiveRole.viewer);
       expect(ctl.canChat, isTrue);
+      ctl.leaveRoom();
     });
 
     testWidgets('الكلمة المحظورة تحجب الرسالة', (t) async {
@@ -135,6 +143,7 @@ void main() {
       final f = ctl.sendChat('هذا نص ممنوع هنا');
       await t.pump(const Duration(milliseconds: 200));
       expect(await f, ChatSendResult.blockedWord);
+      ctl.leaveRoom();
     });
 
     testWidgets('الوضع البطيء يمنع الرسالة الثانية مباشرة', (t) async {
@@ -146,6 +155,7 @@ void main() {
       final b = ctl.sendChat('ثانية');
       await t.pump(const Duration(milliseconds: 200));
       expect(await b, ChatSendResult.rateLimited);
+      ctl.leaveRoom();
     });
 
     testWidgets('الدردشة محدودة بـ200 حدث', (t) async {
@@ -156,6 +166,7 @@ void main() {
         await f;
       }
       expect(s().chat.length, lessThanOrEqualTo(200));
+      ctl.leaveRoom();
     });
   });
 
@@ -171,6 +182,7 @@ void main() {
       expect(s().wallet, before - rose.cost);
       expect(s().giftsRecv, 1);
       expect(s().giftQueue.length, 1);
+      ctl.leaveRoom();
     });
 
     testWidgets('الرصيد غير الكافٍ يرفض ولا يخصم', (t) async {
@@ -184,6 +196,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 200));
       expect(await second, isFalse);
       expect(s().wallet, wallet);
+      ctl.leaveRoom();
     });
 
     testWidgets('طابور الحركة محدود بـ3', (t) async {
@@ -195,6 +208,7 @@ void main() {
         await f;
       }
       expect(s().giftQueue.length, lessThanOrEqualTo(3));
+      ctl.leaveRoom();
     });
   });
 
@@ -207,6 +221,7 @@ void main() {
       ctl.acceptWaiting(s().waiting.first);
       expect(s().waiting, isEmpty);
       expect(s().seats.where((x) => x.user != null).length, 1);
+      ctl.leaveRoom();
     });
 
     test('المشاهد لا يدير المقاعد', () {
@@ -225,6 +240,7 @@ void main() {
           SeatStatus.muted);
       ctl.removeSeat(seat.index);
       expect(s().seats.firstWhere((x) => x.index == seat.index).user, isNull);
+      ctl.leaveRoom();
     });
   });
 
@@ -239,6 +255,7 @@ void main() {
       expect(s().pk.remainSec, 55);
       ctl.endPk();
       expect(s().pk.active, isFalse);
+      ctl.leaveRoom();
     });
 
     testWidgets('البلاغ يُسجّل ثم يُعالَج', (t) async {
@@ -248,6 +265,7 @@ void main() {
       ctl.switchRolePreview(LiveRole.moderator);
       expect(ctl.resolveReport(s().reports.first.id), isTrue);
       expect(s().openReports, 0);
+      ctl.leaveRoom();
     });
   });
 }

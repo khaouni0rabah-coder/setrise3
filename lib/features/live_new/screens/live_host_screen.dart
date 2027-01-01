@@ -10,6 +10,7 @@ import '../widgets/live_moderation_widgets.dart';
 import '../widgets/live_stage.dart';
 import '../widgets/live_widgets.dart';
 import 'live_end_screen.dart';
+import 'live_room_screen.dart';
 
 class LiveHostScreen extends ConsumerStatefulWidget {
   const LiveHostScreen({super.key});
@@ -18,6 +19,16 @@ class LiveHostScreen extends ConsumerStatefulWidget {
 }
 
 class _LiveHostScreenState extends ConsumerState<LiveHostScreen> {
+  @override
+  void dispose() {
+    // Role-preview switch unmounts this screen while the session must
+    // survive; only clean up when leaving in this screen's own role.
+    if (ref.read(liveControllerProvider).role == LiveRole.host) {
+      ref.read(liveControllerProvider.notifier).leaveRoom();
+    }
+    super.dispose();
+  }
+
   void _sheet(Widget w) => showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -281,6 +292,7 @@ class _LiveHostScreenState extends ConsumerState<LiveHostScreen> {
   @override
   Widget build(BuildContext c) {
     final s = ref.watch(liveControllerProvider);
+    if (s.role != LiveRole.host) return const LiveRoomScreen();
     final ctl = ref.read(liveControllerProvider.notifier);
     if (s.ended) return const LiveEndScreen();
     final m = s.elapsed ~/ 60, sec = s.elapsed % 60;

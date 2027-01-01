@@ -9,10 +9,25 @@ import '../widgets/live_stage.dart';
 import '../widgets/live_widgets.dart';
 
 /// شاشة المشرف: إشراف فقط — لا إنهاء بث، لا PK، لا إعدادات المضيف، لا إدارة مقاعد.
-class LiveAdminScreen extends ConsumerWidget {
+class LiveAdminScreen extends ConsumerStatefulWidget {
   const LiveAdminScreen({super.key});
   @override
-  Widget build(BuildContext c, WidgetRef ref) {
+  ConsumerState<LiveAdminScreen> createState() => _LiveAdminScreenState();
+}
+
+class _LiveAdminScreenState extends ConsumerState<LiveAdminScreen> {
+  @override
+  void dispose() {
+    // Role-preview switch unmounts this screen while the session must
+    // survive; only clean up when leaving in this screen's own role.
+    if (ref.read(liveControllerProvider).role == LiveRole.moderator) {
+      ref.read(liveControllerProvider.notifier).leaveRoom();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext c) {
     final s = ref.watch(liveControllerProvider);
     final ctl = ref.read(liveControllerProvider.notifier);
     void sheet(Widget w) => showModalBottomSheet(context: c,
