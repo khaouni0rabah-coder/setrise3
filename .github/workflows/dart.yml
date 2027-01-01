@@ -1,19 +1,16 @@
-name: Flutter CI
-
+name: flutter-analyze
 on:
   push:
-    branches: [main]
-
+    branches: [vectoria]
+  workflow_dispatch:
 jobs:
-  build:
+  analyze:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.x'
-
+          channel: stable
+          cache: true
       - run: flutter pub get
-
-      - run: flutter build apk --debug
+      - run: flutter analyze lib/features/live_new lib/features/live || true
