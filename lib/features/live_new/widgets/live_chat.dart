@@ -37,7 +37,7 @@ class LiveConnectionBanner extends ConsumerWidget {
       child: Row(children: [
         Icon(icon, size: 16, color: LiveTheme.onMedia),
         const SizedBox(width: 8),
-        Expanded(child: Text(msg!, style: LiveTheme.t(c, 12, FontWeight.w600, LiveTheme.onMedia))),
+        Expanded(child: Text(msg, style: LiveTheme.t(c, 12, FontWeight.w600, LiveTheme.onMedia))),
         if (recoverable)
           TextButton(
             onPressed: conn == LiveConnection.permissionDenied
