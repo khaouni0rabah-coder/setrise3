@@ -96,6 +96,9 @@ workflows:
       - name: Download, verify and install the Tencent UGSV SDK
         script: bash tool/prepare_tencent_ugsv.sh install
 
+      - name: Patch Tencent music picker (music from the phone)
+        script: python3 tool/tencent_ugsv_patch_music.py
+
       - name: Resolve Flutter dependencies
         script: flutter pub get
 
