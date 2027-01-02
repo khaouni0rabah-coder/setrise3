@@ -1,17 +1,18 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
-import '../services/cart_service.dart';
 import '../shop_scope.dart';
 import '../theme/shop_motion.dart';
 import '../theme/shop_palette.dart';
 import '../theme/shop_theme.dart';
+import 'account_screen.dart';
 import 'cart_screen.dart';
 import 'home_screen.dart';
-import 'orders_screen.dart';
+import 'search_screen.dart';
+import 'wishlist_screen.dart';
 
 /// جذر التطبيق: ShopScope ⇐ MaterialApp بثيمي المتجر ⇐ RTL صريح
-/// (بدون حزم локализации إضافية) ⇐ هيكل التبويبات.
+/// (بدون حزم локализации إضافية) ⇐ هيكل خمسة تبويبات.
 class ShopApp extends StatelessWidget {
   const ShopApp({super.key});
 
@@ -64,8 +65,8 @@ class _Destination {
 }
 
 /// هيكل التبويبات: IndexedStack يحفظ حالة/تمرير كل تبويب، شريط سفلي
-/// بهندسة أيقونة ثابتة 24 وهدف لمس ≥44، شارة سلة حية، إخفاء صريح عند
-/// الكيبورد، وreselect للرئيسية = عودة لأعلى القائمة.
+/// بهندسة أيقونة ثابتة 24 وهدف لمس ≥44، شارات حية للسلة والمفضلة،
+/// إخفاء صريح عند الكيبورد، وreselect للرئيسية = عودة لأعلى القائمة.
 class ShopAppShell extends StatefulWidget {
   const ShopAppShell({super.key});
 
@@ -76,8 +77,10 @@ class ShopAppShell extends StatefulWidget {
 class _ShopAppShellState extends State<ShopAppShell> {
   static const _destinations = [
     _Destination(Icons.storefront_outlined, Icons.storefront_rounded, 'الرئيسية'),
+    _Destination(Icons.search_rounded, Icons.search_rounded, 'البحث'),
+    _Destination(Icons.favorite_border_rounded, Icons.favorite_rounded, 'المفضلة'),
     _Destination(Icons.shopping_cart_outlined, Icons.shopping_cart_rounded, 'السلة'),
-    _Destination(Icons.receipt_long_outlined, Icons.receipt_long_rounded, 'طلباتي'),
+    _Destination(Icons.person_outline_rounded, Icons.person_rounded, 'حسابي'),
   ];
 
   int _index = 0;
@@ -109,11 +112,16 @@ class _ShopAppShellState extends State<ShopAppShell> {
         index: _index,
         children: [
           HomeScreen(
-            onOpenCart: () => _select(1),
+            onOpenCart: () => _select(3),
             reselectSignal: _homeReselect,
           ),
+          const SearchScreen(),
+          WishlistScreen(onBrowse: () => _select(0)),
           CartScreen(onBrowse: () => _select(0)),
-          OrdersScreen(onBrowse: () => _select(0)),
+          AccountScreen(
+            onOpenWishlist: () => _select(2),
+            onOpenCart: () => _select(3),
+          ),
         ],
       ),
       bottomNavigationBar: AnimatedSize(
@@ -137,7 +145,16 @@ class _ShopAppShellState extends State<ShopAppShell> {
                           _NavItem(
                             destination: _destinations[i],
                             selected: _index == i,
-                            cart: i == 1 ? services.cart : null,
+                            badgeListenable: switch (i) {
+                              2 => services.shop,
+                              3 => services.cart,
+                              _ => null,
+                            },
+                            badgeCount: switch (i) {
+                              2 => () => services.shop.wishlistCount,
+                              3 => () => services.cart.badgeCount,
+                              _ => null,
+                            },
                             onTap: () => _select(i),
                           ),
                       ],
@@ -155,13 +172,15 @@ class _NavItem extends StatelessWidget {
     required this.destination,
     required this.selected,
     required this.onTap,
-    this.cart,
+    this.badgeListenable,
+    this.badgeCount,
   });
 
   final _Destination destination;
   final bool selected;
   final VoidCallback onTap;
-  final CartService? cart;
+  final Listenable? badgeListenable;
+  final int Function()? badgeCount;
 
   @override
   Widget build(BuildContext context) {
@@ -182,11 +201,11 @@ class _NavItem extends StatelessWidget {
       ),
     );
 
-    if (cart != null) {
+    if (badgeListenable != null && badgeCount != null) {
       icon = ListenableBuilder(
-        listenable: cart!,
+        listenable: badgeListenable!,
         builder: (context, _) {
-          final count = cart!.badgeCount;
+          final count = badgeCount!();
           return Stack(
             clipBehavior: Clip.none,
             children: [
@@ -263,7 +282,11 @@ class _NavItem extends StatelessWidget {
                         fontWeight:
                             selected ? FontWeight.w800 : FontWeight.w600,
                       ),
-                  child: Text(destination.label),
+                  child: Text(
+                    destination.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),

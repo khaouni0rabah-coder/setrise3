@@ -6,12 +6,11 @@ import '../models/catalog_models.dart';
 import '../models/commerce_models.dart';
 import '../theme/shop_motion.dart';
 import '../theme/shop_palette.dart';
-import 'price_tag.dart';
 import 'product_art.dart';
 
-/// عدّاد تنازلي حقيقي مشتق من flashEndsAt للمنتج — announcing انتهاء
-/// مرة واحدة فقط، ويوقف مؤقته عند الانتهاء أو الإغلاق. لا ندّي ندّعي
-/// ندرة مُختلقة: نعرض المخزون الفعلي المتبقي كما هو في الخدمة.
+/// عدّاد تنازلي حقيقي مشتق من flashEndsAt للمنتج — يعلن الانتهاء مرة
+/// واحدة فقط، ويوقف مؤقته عند الانتهاء أو الإغلاق. لا ندّعي ندرة
+/// مُختلقة: نعرض المخزون الفعلي المتبقي كما هو في الخدمة.
 class FlashCountdown extends StatefulWidget {
   const FlashCountdown({
     super.key,
@@ -190,7 +189,10 @@ class _FlashCountdownState extends State<FlashCountdown> {
       );
 }
 
-/// بطاقة عرض خاطف للشريط الأفقي — سعر، عدّاد، وحالة مخزون صادقة.
+/// بطاقة عرض خاطف للشريط الأفقي.
+/// كتلة النص مضغوطة عمدًا (3 صفوف ≤ 96px عند مقياس 1.0) لتطابق
+/// ارتفاع الشريط في الرئيسية وشاشة التفاصيل — السعر الحالي والمقارنة
+/// في صف واحد، والعدّاد والمخزون في صف واحد. لا تجاوز تخطيط.
 class FlashDealCard extends StatelessWidget {
   const FlashDealCard({
     super.key,
@@ -209,6 +211,8 @@ class FlashDealCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.shop;
     final text = Theme.of(context).textTheme;
+    final was = product.compareAtPrice;
+
     return SizedBox(
       width: width,
       child: Material(
@@ -231,10 +235,30 @@ class FlashDealCard extends StatelessWidget {
                     PositionedDirectional(
                       top: 8,
                       start: 8,
-                      child: DiscountChip(
-                        percent: product.discountPercent,
-                        solid: true,
-                        flash: true,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: p.deal,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (product.isFlashDeal) ...[
+                              const Icon(Icons.bolt_rounded,
+                                  size: 11, color: Colors.white),
+                              const SizedBox(width: 1),
+                            ],
+                            Text(
+                              product.discountLabel,
+                              style: text.labelSmall!.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                 ],
@@ -247,38 +271,66 @@ class FlashDealCard extends StatelessWidget {
                 style: text.bodySmall!.copyWith(color: p.ink),
               ),
               const SizedBox(height: 4),
-              PriceTag(
-                price: product.price,
-                compareAt: product.compareAtPrice,
-                size: PriceSize.sm,
-                showDiscount: false,
+              // صف السعر: الحالي + المقارنة مشطوبة جنبًا لجنب — سطر واحد.
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Flexible(
+                    child: Text(
+                      ShopFormat.price(product.price),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleSmall!.copyWith(
+                        color: p.priceColor,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  if (was != null && was > product.price) ...[
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        ShopFormat.price(was),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.labelSmall!.copyWith(
+                          color: p.inkTertiary,
+                          decoration: TextDecoration.lineThrough,
+                          decorationColor: p.inkTertiary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
               const SizedBox(height: 6),
-              if (product.flashEndsAt != null)
-                FlashCountdown(
-                  endsAt: product.flashEndsAt!,
-                  onExpired: onExpired,
-                ),
-              const SizedBox(height: 4),
-              product.lowStock
-                  ? Row(
-                      children: [
-                        Icon(Icons.local_fire_department_rounded,
-                            size: 13, color: p.warning),
-                        const SizedBox(width: 3),
-                        Text(
-                          'بقي ${product.stock} فقط',
-                          style: text.labelSmall!.copyWith(
-                            color: p.warning,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ],
-                    )
-                  : Text(
-                      'بيع ${ShopFormat.compact(product.soldCount)}',
-                      style: text.labelSmall,
+              // صف الحالة: عدّاد (إن وجد) + مخزون/مبيعات — سطر واحد.
+              Row(
+                children: [
+                  if (product.flashEndsAt != null)
+                    FlashCountdown(
+                      endsAt: product.flashEndsAt!,
+                      onExpired: onExpired,
                     ),
+                  const Spacer(),
+                  Flexible(
+                    child: Text(
+                      product.lowStock
+                          ? 'بقي ${product.stock}'
+                          : 'بيع ${ShopFormat.compact(product.soldCount)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.labelSmall!.copyWith(
+                        color: product.lowStock ? p.warning : p.inkTertiary,
+                        fontWeight: product.lowStock
+                            ? FontWeight.w800
+                            : FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
@@ -316,7 +368,7 @@ class FlashDealsRail extends StatelessWidget {
       if (soonest == null || end.isBefore(soonest)) soonest = end;
     }
 
-    // منطقة النص تتوسع مع تكبير الخط — لا قص عند TextScale كبير.
+    // منطقة النص تتوسع مع تكبير الخط — والبطاقة مضغوطة لتناسبها.
     final textZone = MediaQuery.textScalerOf(context).scale(96);
     final railHeight = 150 + 12 + textZone;
 

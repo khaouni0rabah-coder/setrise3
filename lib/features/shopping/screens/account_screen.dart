@@ -1,0 +1,709 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../models/commerce_models.dart';
+import '../shop_scope.dart';
+import '../theme/shop_motion.dart';
+import '../theme/shop_palette.dart';
+import '../widgets/shop_feedback.dart';
+import 'checkout_screen.dart' show AddressFormSheet;
+import 'orders_screen.dart';
+
+/// حسابي: هوية المستخدم من العنوان الافتراضي، إحصاءات حية قابلة
+/// للنقر، مظهر/اهتزاز يسريان فورًا، إدارة عناوين كاملة (نفس نموذج
+/// إتمام الشراء)، محفظة كوبونات بنسخ وتطبيق حقيقي، ومساعدة بمحتوى فعلي.
+class AccountScreen extends StatelessWidget {
+  const AccountScreen({super.key, this.onOpenWishlist, this.onOpenCart});
+
+  final VoidCallback? onOpenWishlist;
+  final VoidCallback? onOpenCart;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ShopScope.of(context);
+    final p = context.shop;
+    final text = Theme.of(context).textTheme;
+
+    return ListenableBuilder(
+      listenable: Listenable.merge([s.shop, s.checkout, s.prefs, s.cart]),
+      builder: (context, _) {
+        final addresses = s.checkout.addresses;
+        final profileName = addresses.isEmpty
+            ? 'مستخدم SetRise'
+            : (addresses.firstWhere(
+                (a) => a.isDefault,
+                orElse: () => addresses.first,
+              )).fullName;
+        final orders = s.checkout.orders;
+        final lastOrder = orders.isEmpty ? null : orders.first;
+
+        return Scaffold(
+          appBar: AppBar(title: const Text('حسابي')),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            children: [
+              // ── الهوية ──
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: p.heroGradient,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: p.outline),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 58,
+                      height: 58,
+                      decoration: BoxDecoration(
+                        gradient: p.ctaGradient,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Text(
+                          profileName.isEmpty
+                              ? '؟'
+                              : profileName.substring(0, 1),
+                          style: text.headlineSmall!.copyWith(
+                              color: p.onBrand,
+                              fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(profileName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.titleMedium!.copyWith(
+                                  fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              Icon(Icons.verified_user_rounded,
+                                  size: 14, color: p.successDeep),
+                              const SizedBox(width: 4),
+                              Text('عضو SetRise · جلسة تجريبية',
+                                  style: text.labelSmall!.copyWith(
+                                      color: p.successDeep)),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // ── إحصاءات حية ──
+              Row(
+                children: [
+                  _StatTile(
+                    icon: Icons.receipt_long_rounded,
+                    color: p.trust,
+                    soft: p.trustSoft,
+                    value: '${orders.length}',
+                    label: 'طلباتي',
+                    onTap: () => Navigator.push(context,
+                        ShopMotion.route(const OrdersScreen())),
+                  ),
+                  const SizedBox(width: 10),
+                  _StatTile(
+                    icon: Icons.favorite_rounded,
+                    color: p.deal,
+                    soft: p.dealSoft,
+                    value: '${s.shop.wishlistCount}',
+                    label: 'المفضلة',
+                    onTap: onOpenWishlist ??
+                        () => Navigator.maybePop(context),
+                  ),
+                  const SizedBox(width: 10),
+                  _StatTile(
+                    icon: Icons.shopping_cart_rounded,
+                    color: p.brand,
+                    soft: p.brandSoft,
+                    value: '${s.cart.badgeCount}',
+                    label: 'في السلة',
+                    onTap: onOpenCart ??
+                        () => Navigator.maybePop(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // ── آخر طلب ──
+              if (lastOrder != null) ...[
+                const ShopSectionHeader('آخر طلب',
+                    icon: Icons.local_shipping_rounded),
+                InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => Navigator.push(
+                    context,
+                    ShopMotion.route(OrdersScreen(
+                        highlightOrderId: lastOrder.id)),
+                  ),
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: p.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: p.outline),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(lastOrder.status.icon,
+                            size: 24, color: p.trust),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Text(lastOrder.id,
+                                  style: text.titleSmall!.copyWith(
+                                      fontWeight: FontWeight.w800)),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${lastOrder.status.label} · ${ShopFormat.price(lastOrder.total)}',
+                                style: text.labelSmall,
+                              ),
+                              if (lastOrder.isCod && !lastOrder.paid)
+                                Text(
+                                  'ادفع عند الاستلام',
+                                  style: text.labelSmall!.copyWith(
+                                      color: p.warning,
+                                      fontWeight: FontWeight.w800),
+                                ),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.chevron_left_rounded,
+                            color: p.inkTertiary),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
+
+              // ── التفضيلات ──
+              const ShopSectionHeader('التفضيلات',
+                  icon: Icons.settings_rounded),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: p.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: p.outline),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('المظهر', style: text.titleSmall),
+                    const SizedBox(height: 10),
+                    ValueListenableBuilder<ThemeMode>(
+                      valueListenable: s.themeMode,
+                      builder: (context, mode, _) => SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<ThemeMode>(
+                          segments: const [
+                            ButtonSegment(
+                              value: ThemeMode.system,
+                              icon: Icon(Icons.brightness_auto_rounded,
+                                  size: 18),
+                              label: Text('تلقائي'),
+                            ),
+                            ButtonSegment(
+                              value: ThemeMode.light,
+                              icon: Icon(Icons.light_mode_rounded,
+                                  size: 18),
+                              label: Text('فاتح'),
+                            ),
+                            ButtonSegment(
+                              value: ThemeMode.dark,
+                              icon: Icon(Icons.dark_mode_rounded,
+                                  size: 18),
+                              label: Text('داكن'),
+                            ),
+                          ],
+                          selected: {mode},
+                          onSelectionChanged: (set) {
+                            ShopHaptics.select();
+                            s.themeMode.value = set.first;
+                          },
+                        ),
+                      ),
+                    ),
+                    const Divider(height: 24),
+                    SwitchListTile(
+                      value: s.prefs.hapticsEnabled,
+                      onChanged: (v) => s.prefs.hapticsEnabled = v,
+                      title: Text('الاهتزاز اللمسي',
+                          style: text.bodyMedium),
+                      subtitle: Text(
+                        'نبضات خفيفة عند الإضافة والاختيار — يسري فورًا',
+                        style: text.labelSmall,
+                      ),
+                      secondary: Icon(Icons.vibration_rounded,
+                          color: p.brand),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // ── العناوين ──
+              ShopSectionHeader(
+                'عناوين التوصيل',
+                icon: Icons.location_on_rounded,
+                trailing: TextButton.icon(
+                  onPressed: () =>
+                      AddressFormSheet.show(context, s.checkout),
+                  icon: const Icon(Icons.add_rounded, size: 16),
+                  label: const Text('إضافة'),
+                ),
+              ),
+              if (addresses.isEmpty)
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: p.warningSoft,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.warning_amber_rounded,
+                          size: 18, color: p.warning),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'لا يوجد عنوان محفوظ — أضف عنوانًا لإتمام الطلبات.',
+                          style: text.labelMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                for (final addr in addresses)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () => AddressFormSheet.show(
+                          context, s.checkout,
+                          address: addr),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: p.surface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: p.outline),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              addr.label == 'العمل'
+                                  ? Icons.business_rounded
+                                  : Icons.home_rounded,
+                              size: 20,
+                              color: p.inkSecondary,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Text(addr.label,
+                                          style: text.titleSmall!
+                                              .copyWith(
+                                                  fontWeight:
+                                                      FontWeight.w800)),
+                                      if (addr.isDefault) ...[
+                                        const SizedBox(width: 6),
+                                        Container(
+                                          padding:
+                                              const EdgeInsets.symmetric(
+                                                  horizontal: 6,
+                                                  vertical: 2),
+                                          decoration: BoxDecoration(
+                                            color: p.successSoft,
+                                            borderRadius:
+                                                BorderRadius.circular(6),
+                                          ),
+                                          child: Text('افتراضي',
+                                              style: text.labelSmall!
+                                                  .copyWith(
+                                                      color: p.successDeep,
+                                                      fontSize: 10)),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(addr.formatted,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: text.labelSmall),
+                                ],
+                              ),
+                            ),
+                            Icon(Icons.edit_outlined,
+                                size: 16, color: p.inkTertiary),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              const SizedBox(height: 8),
+
+              // ── روابط ──
+              _LinkTile(
+                icon: Icons.receipt_long_rounded,
+                color: p.trust,
+                title: 'طلباتي',
+                subtitle: 'التتبع، الإلغاء، وإعادة الطلب',
+                onTap: () => Navigator.push(
+                    context, ShopMotion.route(const OrdersScreen())),
+              ),
+              _LinkTile(
+                icon: Icons.confirmation_number_rounded,
+                color: p.coupon,
+                title: 'محفظة الكوبونات',
+                subtitle: '${s.shop.coupons.length} كوبونات متاحة',
+                onTap: () => _CouponsSheet.show(context),
+              ),
+              _LinkTile(
+                icon: Icons.help_center_rounded,
+                color: p.info,
+                title: 'المساعدة والأسئلة الشائعة',
+                subtitle: 'الدفع عند الاستلام، الشحن، والإرجاع',
+                onTap: () => _HelpSheet.show(context),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: p.surfaceAlt,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.science_outlined,
+                        size: 16, color: p.inkTertiary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'سوق SetRise التجريبي v2.6 — بيانات محلية بالكامل، لا دفع حقيقي ولا شحن فعلي.',
+                        style: text.labelSmall!.copyWith(height: 1.5),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({
+    required this.icon,
+    required this.color,
+    required this.soft,
+    required this.value,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final Color soft;
+  final String value;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(
+            color: soft,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, size: 22, color: color),
+              const SizedBox(height: 6),
+              Text(value,
+                  style: text.titleMedium!
+                      .copyWith(color: color, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 2),
+              Text(label,
+                  style: text.labelSmall!.copyWith(color: color)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LinkTile extends StatelessWidget {
+  const _LinkTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.shop;
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: p.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: p.outline),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, size: 22, color: color),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        style: text.titleSmall!
+                            .copyWith(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 2),
+                    Text(subtitle, style: text.labelSmall),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_left_rounded, color: p.inkTertiary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+abstract final class _CouponsSheet {
+  static void show(BuildContext context) {
+    ShopSheet.show(context, child: const _CouponsBody());
+  }
+}
+
+class _CouponsBody extends StatelessWidget {
+  const _CouponsBody();
+
+  Future<void> _copy(BuildContext context, String code) async {
+    await Clipboard.setData(ClipboardData(text: code));
+    if (!context.mounted) return;
+    ShopHaptics.confirm();
+    ShopToast.show(context, 'نُسخ الكود $code',
+        tone: ShopToastTone.success);
+  }
+
+  void _apply(BuildContext context, String code) {
+    final s = ShopScope.of(context);
+    final res = s.cart.applyCoupon(code);
+    switch (res) {
+      case CouponResult.applied:
+        ShopHaptics.confirm();
+        Navigator.pop(context);
+        ShopToast.show(context, 'طُبّق الكوبون $code على سلتك',
+            tone: ShopToastTone.success);
+      case CouponResult.notFound:
+        ShopToast.show(context, 'الكود غير صحيح',
+            tone: ShopToastTone.danger);
+      case CouponResult.expired:
+        ShopToast.show(context, 'انتهت صلاحية هذا الكوبون',
+            tone: ShopToastTone.warning);
+      case CouponResult.belowMinimum:
+        ShopToast.show(
+            context, 'سلتك المحددة أقل من الحد الأدنى لهذا الكوبون',
+            tone: ShopToastTone.warning);
+      case CouponResult.emptyCart:
+        ShopToast.show(context, 'حدد منتجات في السلة أولًا',
+            tone: ShopToastTone.warning);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ShopScope.of(context);
+    final p = context.shop;
+    final text = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const ShopSheetHandle(),
+          const ShopSheetHeader('محفظة الكوبونات'),
+          for (final coupon in s.shop.coupons)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: p.couponSoft,
+                  borderRadius: BorderRadius.circular(14),
+                  border:
+                      Border.all(color: p.coupon.withOpacity(0.35)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.local_offer_rounded,
+                            size: 20, color: p.coupon),
+                        const SizedBox(width: 8),
+                        Text(coupon.code,
+                            style: text.titleSmall!.copyWith(
+                                color: p.coupon,
+                                fontWeight: FontWeight.w800)),
+                        const Spacer(),
+                        IconButton(
+                          tooltip: 'نسخ الكود',
+                          onPressed: () => _copy(context, coupon.code),
+                          icon: Icon(Icons.copy_rounded,
+                              size: 18, color: p.coupon),
+                        ),
+                      ],
+                    ),
+                    Text(coupon.description, style: text.bodySmall),
+                    const SizedBox(height: 2),
+                    Text(
+                      'حد أدنى ${ShopFormat.price(coupon.minSubtotal)}',
+                      style: text.labelSmall!
+                          .copyWith(color: p.inkTertiary),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.tonal(
+                        onPressed: () => _apply(context, coupon.code),
+                        child: const Text('تطبيق على السلة الآن'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+abstract final class _HelpSheet {
+  static void show(BuildContext context) {
+    ShopSheet.show(context, child: const _HelpBody());
+  }
+}
+
+class _HelpBody extends StatelessWidget {
+  const _HelpBody();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.shop;
+    final text = Theme.of(context).textTheme;
+    final maxH = MediaQuery.sizeOf(context).height * 0.8;
+
+    Widget qa(String q, String a) => Theme(
+          data: Theme.of(context)
+              .copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            childrenPadding:
+                const EdgeInsetsDirectional.only(start: 4, bottom: 10),
+            iconColor: p.brand,
+            collapsedIconColor: p.inkTertiary,
+            title: Text(q,
+                style: text.titleSmall!
+                    .copyWith(fontWeight: FontWeight.w700)),
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(a,
+                    style: text.bodySmall!.copyWith(height: 1.7)),
+              ),
+            ],
+          ),
+        );
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxH),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const ShopSheetHandle(),
+            const ShopSheetHeader('المساعدة والأسئلة الشائعة'),
+            qa(
+              'كيف يعمل الدفع عند الاستلام؟',
+              'تختاره عند إتمام الشراء (وهو الخيار الافتراضي)، تصلك الشحنة خلال المدة المقدرة، تعاينها عند الباب، ثم تدفع للمندوب نقدًا أو بالشبكة. تُضاف رسوم خدمة ${ShopFormat.price(ShopConstants.codFee)} وتظهر بوضوح قبل التأكيد. بعض المنتجات الثقيلة لا تدعم هذا الخيار ويظهر ذلك في بطاقتها.',
+            ),
+            qa(
+              'متى يصل طلبي؟',
+              'يُشحن كل منتج خلال المدة الظاهرة في صفحته (3–5 أيام عادة)، ويُحسب موعد التسليم المتوقع لأبطأ منتج في الطلب + يومين للتوصيل. يظهر الموعد في شاشة تأكيد الطلب وفي تفاصيل الطلب.',
+            ),
+            qa(
+              'هل الشحن مجاني؟',
+              'الشحن مجاني للمنتجات الموسومة «شحن مجاني»، وللطلبات التي يبلغ مجموعها ${ShopFormat.price(ShopConstants.freeShippingThreshold)} فأكثر، أو عند تطبيق كوبون FREESHIP. عدا ذلك تُضاف رسوم ثابتة ${ShopFormat.price(ShopConstants.flatShipping)}.',
+            ),
+            qa(
+              'ما سياسة الإرجاع؟',
+              'إرجاع مجاني خلال 15 يومًا من الاستلام للمنتجات بحالتها الأصلية. يمكنك إلغاء الطلب من شاشة الطلبات ما دام قبل مرحلة الشحن.',
+            ),
+            qa(
+              'هل هذا متجر حقيقي؟',
+              'لا — هذا تطبيق تجريبي ببيانات محلية مزروعة بالكامل: لا دفع حقيقي، لا شحن فعلي، ولا اتصال بخادم. كل التفاعلات (السلة، الكوبونات، الطلبات، التقييمات) تعمل فعليًا داخل جلستك.',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

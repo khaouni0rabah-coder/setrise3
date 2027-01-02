@@ -3,22 +3,26 @@ import 'package:flutter/material.dart';
 import 'controllers/checkout_controller.dart';
 import 'services/cart_service.dart';
 import 'services/shop_service.dart';
+import 'services/user_prefs_service.dart';
 
 /// حقن تبعيات المتجر: مالك واحد لكل الخدمات والمتحكمات، دورة حياة
-/// واحدة تُنشئ وتُحرّر بالترتيب الصحيح. أيroute فوق MaterialApp يرى
+/// واحدة تُنشئ وتُحرّر بالترتيب الصحيح. أي مسار فوق MaterialApp يرى
 /// نفس نسخة السلة — العداد والإجماليات مصدر حقيقة واحد عبر التطبيق.
 class ShopServices {
   ShopServices({
+    required this.prefs,
     required this.shop,
     required this.cart,
     required this.checkout,
-    required this.themeMode,
   });
 
+  final UserPrefsService prefs;
   final ShopService shop;
   final CartService cart;
   final CheckoutController checkout;
-  final ValueNotifier<ThemeMode> themeMode;
+
+  /// إشعار المظهر — يملكه UserPrefsService وتقرأه الشاشات مباشرة.
+  ValueNotifier<ThemeMode> get themeMode => prefs.themeMode;
 }
 
 class ShopScope extends StatefulWidget {
@@ -44,13 +48,14 @@ class _ShopScopeState extends State<ShopScope> {
   @override
   void initState() {
     super.initState();
+    final prefs = UserPrefsService();
     final shop = ShopService();
     final cart = CartService(shop);
     _services = ShopServices(
+      prefs: prefs,
       shop: shop,
       cart: cart,
       checkout: CheckoutController(cart, shop),
-      themeMode: ValueNotifier<ThemeMode>(ThemeMode.system),
     );
   }
 
@@ -59,7 +64,7 @@ class _ShopScopeState extends State<ShopScope> {
     _services.checkout.dispose();
     _services.cart.dispose();
     _services.shop.dispose();
-    _services.themeMode.dispose();
+    _services.prefs.dispose();
     super.dispose();
   }
 

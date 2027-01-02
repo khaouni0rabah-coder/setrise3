@@ -132,14 +132,21 @@ class Coupon {
   bool get expired =>
       expiresAt != null && DateTime.now().isAfter(expiresAt!);
 
+  /// حساب صريح بأنواع double خالصة — خلط حدود int مع قيم double
+  /// في clamp يُنتج num ويرفضه المترجم؛ المقارنات المباشرة أأمن وأوضح.
   double discountFor(double subtotal) {
     if (expired || subtotal < minSubtotal) return 0;
-    return switch (kind) {
-      CouponKind.percent =>
-        (subtotal * value / 100).clamp(0, maxDiscount ?? double.infinity),
-      CouponKind.fixed => value.clamp(0, subtotal),
-      CouponKind.freeShipping => 0,
-    };
+    switch (kind) {
+      case CouponKind.percent:
+        final raw = subtotal * value / 100;
+        final cap = maxDiscount;
+        if (cap == null) return raw;
+        return raw < cap ? raw : cap;
+      case CouponKind.fixed:
+        return value < subtotal ? value : subtotal;
+      case CouponKind.freeShipping:
+        return 0;
+    }
   }
 }
 
