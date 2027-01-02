@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 
 import 'controllers/checkout_controller.dart';
+import 'services/auction_service.dart';
 import 'services/cart_service.dart';
 import 'services/market_service.dart';
 import 'services/shop_service.dart';
 import 'services/user_prefs_service.dart';
 import 'services/wallet_service.dart';
 
-/// حقن تبعيات السوق: مالك واحد لكل الخدمات. ترتيب الإنشاء يفك الدورة:
-/// المحفظة تُبنى بالسلة، ثم الدفع بالمحفظة، ثم الماركت، ثم تُربط
-/// المحفظة بالدفع+الماركت لتسوية الأرباح والاسترداد. التحرير بالعكس.
+/// حقن تبعيات السوق: مالك واحد لكل الخدمات، وترتيب إنشاء يفك الدورة:
+/// السلة → المحفظة → الدفع → الماركت → ربط المحفظة → المزاد.
+/// التحرير بالعكس تمامًا حتى تُفك المراقبات قبل تحرير أصحابها.
 class ShopServices {
   ShopServices({
     required this.prefs,
@@ -18,6 +19,7 @@ class ShopServices {
     required this.checkout,
     required this.market,
     required this.wallet,
+    required this.auction,
   });
 
   final UserPrefsService prefs;
@@ -26,6 +28,7 @@ class ShopServices {
   final CheckoutController checkout;
   final MarketService market;
   final WalletService wallet;
+  final AuctionService auction;
 
   ValueNotifier<ThemeMode> get themeMode => prefs.themeMode;
 }
@@ -60,6 +63,7 @@ class _ShopScopeState extends State<ShopScope> {
     final checkout = CheckoutController(cart, shop, wallet);
     final market = MarketService(cart, checkout);
     wallet.bind(checkout: checkout, market: market);
+    final auction = AuctionService(market, checkout);
     _services = ShopServices(
       prefs: prefs,
       shop: shop,
@@ -67,11 +71,13 @@ class _ShopScopeState extends State<ShopScope> {
       checkout: checkout,
       market: market,
       wallet: wallet,
+      auction: auction,
     );
   }
 
   @override
   void dispose() {
+    _services.auction.dispose();
     _services.market.dispose();
     _services.wallet.dispose();
     _services.checkout.dispose();
