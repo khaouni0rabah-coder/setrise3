@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:setrise/core/theme/aurora.dart';
@@ -14,6 +16,8 @@ import '../../shop/screens/shop_home_screen.dart';
 import '../../music/screens/for_you_screen.dart';
 import '../../chat/screens/chat.dart';
 import '../../chat/models/models.dart' as chat;
+import '../../post/screens/local_post_viewer_screen.dart';
+import '../../post/services/local_post_service.dart';
 
 class ProfileScreen extends StatefulWidget {
   final String? userId;
@@ -435,7 +439,87 @@ class _ProfileScreenState extends State<ProfileScreen>
         margin: const EdgeInsets.symmetric(horizontal: 7),
       );
 
+  Widget _buildMyPostsGrid(AuroraColorTokens colors) {
+    return ValueListenableBuilder<int>(
+      valueListenable: LocalPostService.revision,
+      builder: (context, _, __) => FutureBuilder<List<LocalPost>>(
+        future: LocalPostService.instance.load(),
+        builder: (context, snap) {
+          if (snap.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final posts = snap.data ?? const <LocalPost>[];
+          if (posts.isEmpty) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Text(
+                  'منشوراتك على هذا الهاتف تظهر هنا بعد النشر.',
+                  textAlign: TextAlign.center,
+                  style: ProfileTextStyles.body2.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ),
+            );
+          }
+          return GridView.builder(
+            padding: const EdgeInsets.all(3),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              crossAxisSpacing: 3,
+              mainAxisSpacing: 3,
+              childAspectRatio: 0.78,
+            ),
+            itemCount: posts.length,
+            itemBuilder: (context, index) {
+              final post = posts[index];
+              return GestureDetector(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => LocalPostViewerScreen(
+                      mediaPath: post.path,
+                      isVideo: post.isVideo,
+                      caption: post.caption,
+                      musicTrack: post.music,
+                    ),
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(11),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (post.isVideo)
+                        ColoredBox(color: colors.surfaceVariant)
+                      else
+                        Image.file(
+                          File(post.path),
+                          fit: BoxFit.cover,
+                          cacheWidth: 400,
+                          errorBuilder: (_, __, ___) =>
+                              ColoredBox(color: colors.surfaceVariant),
+                        ),
+                      if (post.isVideo)
+                        Center(
+                          child: Icon(Icons.play_circle_fill_rounded,
+                              color: colors.textPrimary.withOpacity(0.8),
+                              size: 34),
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
   Widget _buildSetRizeGrid(AuroraColorTokens colors) {
+    if (_isMe) return _buildMyPostsGrid(colors);
     final tileColors = [
       colors.surfaceVariant,
       Color.lerp(colors.surfaceVariant, colors.brandViolet, 0.20)!,

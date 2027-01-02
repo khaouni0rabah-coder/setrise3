@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -54,6 +56,9 @@ class LocalPostService {
   static final LocalPostService instance = LocalPostService._();
   static const String _key = 'setrise.local_posts.v1';
 
+  /// Bumped after every add/remove so screens (e.g. the profile) can reload.
+  static final ValueNotifier<int> revision = ValueNotifier<int>(0);
+
   Future<List<LocalPost>> load() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_key);
@@ -101,6 +106,7 @@ class LocalPostService {
     );
     final all = await load();
     await _save([post, ...all]);
+    revision.value++;
     return post;
   }
 
@@ -111,6 +117,7 @@ class LocalPostService {
       if (await f.exists()) await f.delete();
     }
     await _save(all.where((x) => x.id != id).toList());
+    revision.value++;
   }
 
   Future<void> _save(List<LocalPost> posts) async {
