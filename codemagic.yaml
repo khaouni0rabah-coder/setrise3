@@ -99,6 +99,9 @@ workflows:
       - name: Patch Tencent music picker (music from the phone)
         script: python3 tool/tencent_ugsv_patch_music.py
 
+      - name: Patch Tencent recorder (gallery button)
+        script: python3 tool/tencent_ugsv_patch_recorder.py
+
       - name: Resolve Flutter dependencies
         script: flutter pub get
 
