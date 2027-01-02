@@ -26,7 +26,7 @@ for marker in ("class MusicSelector", "onSelectMusicResult", "launch(int request
         sys.exit(f"ERROR: unexpected MusicSelector.java (missing '{marker}'); patch not applied")
 
 new = patch.read_text(encoding="utf-8")
-if "SetRise patch v2" in orig:
+if "SetRise patch" in orig:
     print("MusicSelector already patched")
     sys.exit(0)
 
