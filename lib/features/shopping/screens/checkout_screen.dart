@@ -6,12 +6,13 @@ import '../theme/shop_motion.dart';
 import '../theme/shop_palette.dart';
 import '../widgets/product_art.dart';
 import '../widgets/shop_feedback.dart';
+import '../widgets/topup_sheet.dart';
 import 'cart_screen.dart' show CouponSheet;
 import 'orders_screen.dart';
 
-/// إتمام الشراء: عنوان، طريقة دفع (الدفع عند الاستلام افتراضيًا
-/// ومميّزًا)، ملخص منتجات وإجماليات شفافة، وتأكيد محروس ضد الإرسال
-/// المزدوج — النجاح فقط بعد اكتمال إنشاء الطلب في المتحكم.
+/// إتمام الشراء: عنوان، دفع (COD افتراضي، محفظة برصيد حي)، ملخص
+/// وإجماليات شفافة، وتأكيد محروس. رصيد المحفظة يُعرض حيًا مع تحذير
+/// عدم الكفاية وزر شحن مباشر — لا زر ميت بلا تفسير.
 class CheckoutScreen extends StatelessWidget {
   const CheckoutScreen({super.key});
 
@@ -21,7 +22,7 @@ class CheckoutScreen extends StatelessWidget {
     final p = context.shop;
 
     return ListenableBuilder(
-      listenable: Listenable.merge([s.checkout, s.cart]),
+      listenable: Listenable.merge([s.checkout, s.cart, s.wallet]),
       builder: (context, _) {
         final checkout = s.checkout;
         final cart = s.cart;
@@ -54,7 +55,8 @@ class CheckoutScreen extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'متجر تجريبي ببيانات محلية — لن يتم خصم أي مبلغ حقيقي عند اختيار البطاقة أو المحفظة.',
+                        'متجر تجريبي ببيانات محلية — البطاقة والمحفظة '
+                        'محاكاة كاملة داخل الجهاز، ولا خصم حقيقي لأي مبلغ.',
                         style: Theme.of(context)
                             .textTheme
                             .labelSmall!
@@ -153,7 +155,9 @@ class CheckoutScreen extends StatelessWidget {
                     ShopBusyButton(
                       label: cart.paymentMethod == PaymentMethod.cod
                           ? 'تأكيد الطلب — ادفع عند الاستلام'
-                          : 'تأكيد الطلب',
+                          : cart.paymentMethod == PaymentMethod.wallet
+                              ? 'ادفع من المحفظة وأكّد الطلب'
+                              : 'تأكيد الطلب',
                       icon: Icons.verified_rounded,
                       busy: checkout.placing,
                       onPressed: blocked != null
@@ -413,7 +417,6 @@ abstract final class _AddressPickerSheet {
   }
 }
 
-/// نموذج عنوان عام: إضافة/تعديل/حذف مع تحقق حقول حقيقي من النموذج.
 abstract final class AddressFormSheet {
   static void show(BuildContext context, dynamic checkout,
       {Address? address}) {
@@ -646,6 +649,9 @@ class _PaymentSection extends StatelessWidget {
     final p = context.shop;
     final text = Theme.of(context).textTheme;
     final cart = services.cart;
+    final wallet = services.wallet;
+    final walletShort =
+        cart.totals.total > wallet.balance;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -670,6 +676,16 @@ class _PaymentSection extends StatelessWidget {
                     !cart.codAvailableForSelection
                 ? 'بعض المنتجات المحددة لا تدعم هذا الخيار — أزلها أو اختر طريقة أخرى'
                 : null,
+            subtitleOverride: method == PaymentMethod.wallet
+                ? 'الرصيد المتاح: ${ShopFormat.price(wallet.balance)}'
+                : null,
+            extraNote: method == PaymentMethod.wallet && walletShort
+                ? 'الرصيد لا يغطي الإجمالي (${ShopFormat.price(cart.totals.total)}) — اشحن ثم أكمل.'
+                : null,
+            extraAction: method == PaymentMethod.wallet && walletShort
+                ? () => TopupSheet.show(context, wallet: wallet)
+                : null,
+            extraActionLabel: 'شحن المحفظة',
             onTap: () {
               ShopHaptics.select();
               services.checkout.setPaymentMethod(method);
@@ -689,6 +705,10 @@ class _PaymentCard extends StatelessWidget {
     required this.enabled,
     required this.onTap,
     this.reason,
+    this.subtitleOverride,
+    this.extraNote,
+    this.extraAction,
+    this.extraActionLabel,
   });
 
   final PaymentMethod method;
@@ -696,6 +716,10 @@ class _PaymentCard extends StatelessWidget {
   final bool enabled;
   final VoidCallback onTap;
   final String? reason;
+  final String? subtitleOverride;
+  final String? extraNote;
+  final VoidCallback? extraAction;
+  final String? extraActionLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -779,7 +803,7 @@ class _PaymentCard extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 3),
-                      Text(method.tagline,
+                      Text(subtitleOverride ?? method.tagline,
                           style: text.labelSmall!.copyWith(
                             color: enabled
                                 ? p.inkSecondary
@@ -794,9 +818,26 @@ class _PaymentCard extends StatelessWidget {
                               .copyWith(color: p.trust),
                         ),
                       ],
+                      if (extraNote != null) ...[
+                        const SizedBox(height: 4),
+                        Text(extraNote!,
+                            style: text.labelSmall!.copyWith(
+                                color: p.warning, height: 1.4)),
+                        if (extraAction != null)
+                          Align(
+                            alignment:
+                                AlignmentDirectional.centerStart,
+                            child: TextButton.icon(
+                              onPressed: extraAction,
+                              icon: const Icon(Icons.add_card_rounded,
+                                  size: 16),
+                              label: Text(extraActionLabel ?? ''),
+                            ),
+                          ),
+                      ],
                       if (reason != null) ...[
                         const SizedBox(height: 4),
-                        Text(reason,
+                        Text(reason!,
                             style: text.labelSmall!.copyWith(
                                 color: p.warning, height: 1.4)),
                       ],

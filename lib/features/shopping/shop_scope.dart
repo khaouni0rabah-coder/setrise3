@@ -5,10 +5,11 @@ import 'services/cart_service.dart';
 import 'services/market_service.dart';
 import 'services/shop_service.dart';
 import 'services/user_prefs_service.dart';
+import 'services/wallet_service.dart';
 
-/// حقن تبعيات السوق: مالك واحد لكل الخدمات، دورة حياة واحدة تُنشئ
-/// وتُحرّر بالترتيب الصحيح. MarketService يُحرَّر أولًا ليفك مراقبته
-/// من CheckoutController قبل تحرير الأخير.
+/// حقن تبعيات السوق: مالك واحد لكل الخدمات. ترتيب الإنشاء يفك الدورة:
+/// المحفظة تُبنى بالسلة، ثم الدفع بالمحفظة، ثم الماركت، ثم تُربط
+/// المحفظة بالدفع+الماركت لتسوية الأرباح والاسترداد. التحرير بالعكس.
 class ShopServices {
   ShopServices({
     required this.prefs,
@@ -16,6 +17,7 @@ class ShopServices {
     required this.cart,
     required this.checkout,
     required this.market,
+    required this.wallet,
   });
 
   final UserPrefsService prefs;
@@ -23,6 +25,7 @@ class ShopServices {
   final CartService cart;
   final CheckoutController checkout;
   final MarketService market;
+  final WalletService wallet;
 
   ValueNotifier<ThemeMode> get themeMode => prefs.themeMode;
 }
@@ -53,19 +56,24 @@ class _ShopScopeState extends State<ShopScope> {
     final prefs = UserPrefsService();
     final shop = ShopService();
     final cart = CartService(shop);
-    final checkout = CheckoutController(cart, shop);
+    final wallet = WalletService(cart);
+    final checkout = CheckoutController(cart, shop, wallet);
+    final market = MarketService(cart, checkout);
+    wallet.bind(checkout: checkout, market: market);
     _services = ShopServices(
       prefs: prefs,
       shop: shop,
       cart: cart,
       checkout: checkout,
-      market: MarketService(cart, checkout),
+      market: market,
+      wallet: wallet,
     );
   }
 
   @override
   void dispose() {
     _services.market.dispose();
+    _services.wallet.dispose();
     _services.checkout.dispose();
     _services.cart.dispose();
     _services.shop.dispose();

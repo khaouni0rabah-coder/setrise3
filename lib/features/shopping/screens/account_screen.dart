@@ -13,9 +13,10 @@ import 'orders_screen.dart';
 import 'publish_listing_screen.dart';
 import 'role_gate_screen.dart';
 import 'seller_dashboard_screen.dart';
+import 'wallet_screen.dart';
 
-/// حسابي: الهوية، تبديل الأدوار (مشتري/بائع/تاجر)، أبواب السوق،
-/// إحصاءات حية، التفضيلات، العناوين، الكوبونات، والمساعدة.
+/// حسابي: الهوية، تبديل الأدوار، أبواب السوق، المحفظة برصيد حي،
+/// إحصاءات، التفضيلات، العناوين، الكوبونات، والمساعدة.
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key, this.onOpenWishlist, this.onOpenCart});
 
@@ -37,8 +38,8 @@ class AccountScreen extends StatelessWidget {
     final text = Theme.of(context).textTheme;
 
     return ListenableBuilder(
-      listenable:
-          Listenable.merge([s.shop, s.checkout, s.prefs, s.cart, s.market]),
+      listenable: Listenable.merge(
+          [s.shop, s.checkout, s.prefs, s.cart, s.market, s.wallet]),
       builder: (context, _) {
         final market = s.market;
         final addresses = s.checkout.addresses;
@@ -67,7 +68,6 @@ class AccountScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
-              // ── الهوية ──
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -136,6 +136,66 @@ class AccountScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
 
+              // ── المحفظة: بطاقة دخول برصيد حي ──
+              InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => Navigator.push(context,
+                    ShopMotion.route(const WalletScreen())),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    gradient: p.trustGradient,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.account_balance_wallet_rounded,
+                          size: 26, color: Colors.white),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
+                          children: [
+                            Text('محفظة SetRise',
+                                style: text.titleSmall!.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800)),
+                            const SizedBox(height: 2),
+                            Text(
+                              'الرصيد: ${ShopFormat.price(s.wallet.balance)}',
+                              style: text.labelSmall!.copyWith(
+                                  color:
+                                      Colors.white.withOpacity(0.9)),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (s.wallet.isSeller &&
+                          s.wallet.withdrawable > 0)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.18),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            'أرباح ${ShopFormat.price(s.wallet.withdrawable)}',
+                            style: text.labelSmall!.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      const SizedBox(width: 6),
+                      const Icon(Icons.chevron_left_rounded,
+                          color: Colors.white),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+
               // ── الدور في السوق ──
               Container(
                 padding: const EdgeInsets.all(14),
@@ -200,7 +260,6 @@ class AccountScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
 
-              // ── إحصاءات حية ──
               Row(
                 children: [
                   _StatTile(
@@ -236,7 +295,6 @@ class AccountScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              // ── أبواب السوق ──
               const ShopSectionHeader('السوق',
                   icon: Icons.storefront_rounded),
               _LinkTile(
@@ -272,7 +330,6 @@ class AccountScreen extends StatelessWidget {
               ],
               const SizedBox(height: 8),
 
-              // ── آخر طلب ──
               if (lastOrder != null) ...[
                 const ShopSectionHeader('آخر طلب',
                     icon: Icons.local_shipping_rounded),
@@ -325,7 +382,6 @@ class AccountScreen extends StatelessWidget {
                 const SizedBox(height: 16),
               ],
 
-              // ── التفضيلات ──
               const ShopSectionHeader('التفضيلات',
                   icon: Icons.settings_rounded),
               Container(
@@ -393,7 +449,6 @@ class AccountScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              // ── العناوين ──
               ShopSectionHeader(
                 'عناوين التوصيل',
                 icon: Icons.location_on_rounded,
@@ -501,7 +556,15 @@ class AccountScreen extends StatelessWidget {
                   ),
               const SizedBox(height: 8),
 
-              // ── روابط ──
+              _LinkTile(
+                icon: Icons.account_balance_wallet_rounded,
+                color: p.trust,
+                title: 'المحفظة',
+                subtitle:
+                    'الرصيد ${ShopFormat.price(s.wallet.balance)} · شحن، سحب أرباح، وكشف الحركات',
+                onTap: () => Navigator.push(context,
+                    ShopMotion.route(const WalletScreen())),
+              ),
               _LinkTile(
                 icon: Icons.receipt_long_rounded,
                 color: p.trust,
@@ -521,7 +584,7 @@ class AccountScreen extends StatelessWidget {
                 icon: Icons.help_center_rounded,
                 color: p.info,
                 title: 'المساعدة والأسئلة الشائعة',
-                subtitle: 'الدفع عند الاستلام، الماركت بليس، والإرجاع',
+                subtitle: 'الدفع عند الاستلام، المحفظة، والماركت بليس',
                 onTap: () => _HelpSheet.show(context),
               ),
               const SizedBox(height: 12),
@@ -824,12 +887,16 @@ class _HelpBody extends StatelessWidget {
               'تختاره عند إتمام الشراء (وهو الخيار الافتراضي)، تصلك الشحنة خلال المدة المقدرة، تعاينها عند الباب، ثم تدفع للمندوب نقدًا أو بالشبكة. تُضاف رسوم خدمة ${ShopFormat.price(ShopConstants.codFee)} وتظهر بوضوح قبل التأكيد.',
             ),
             qa(
+              'كيف تعمل محفظة SetRise؟',
+              'رصيد تجريبي محلي: تشحنه (CIB/الذهبية أو CCP — محاكاة)، تدفع به الطلبات، وتسترد كامل المبلغ عند إلغاء طلب مدفوع بالمحفظة. أرباح بيع إعلاناتك تُقيد فيها تلقائيًا بعد خصم عمولة المنصة 5%، وتسحبها بحد أدنى ${ShopFormat.price(100)}. لا مال حقيقي في هذه النسخة.',
+            ),
+            qa(
               'ما هو الماركت بليس؟',
-              'سوق المستخدمين: أي حساب يقدر يفعّل دور البائع وينشر غرضه (جديد/مستعمل/مجدّد) بسعر يحدده هو. الشراء يمر بنفس السلة والدفع عند الاستلام، وعند تأكيد الطلب يُعلّم الإعلان مباعًا تلقائيًا ويُزال من أي سلة أخرى.',
+              'سوق المستخدمين: أي حساب يقدر يفعّل دور البائع وينشر غرضه (جديد/مستعمل/مجدّد) بسعر يحدده هو. الشراء يمر بنفس السلة والدفع، وعند تأكيد الطلب يُعلّم الإعلان مباعًا تلقائيًا وتُسوّى أرباح البائع في المحفظة.',
             ),
             qa(
               'ما الفرق بين مشتري وبائع وتاجر رسمي؟',
-              'حساب واحد может يحمل أكثر من دور: المشتري يتصفح ويشتري، البائع العادي يدير إعلاناته من لوحة البائع، والتاجر الرسمي يدير متجرًا بمخزون وطلبات (لوحة التاجر تصل في مرحلة لاحقة). بدّل دورك من «الدور في السوق» فوق.',
+              'حساب واحد يحمل أكثر من دور: المشتري يتصفح ويشتري، البائع العادي يدير إعلاناته من لوحة البائع، والتاجر الرسمي يدير متجرًا بمخزون وطلبات (لوحة التاجر تصل في مرحلة لاحقة). بدّل دورك من «الدور في السوق».',
             ),
             qa(
               'هل يقبل البائع عروض سعر؟',
@@ -841,7 +908,7 @@ class _HelpBody extends StatelessWidget {
             ),
             qa(
               'هل هذا سوق حقيقي؟',
-              'لا — نسخة تجريبي ببيانات محلية مزروعة بالكامل: لا دفع حقيقي، لا شحن فعلي، ولا خادم. كل التفاعلات (السلة، الإعلانات، الطلبات، التقييمات) تعمل فعليًا داخل جلستك على هذا الجهاز.',
+              'لا — نسخة تجريبي ببيانات محلية مزروعة بالكامل: لا دفع حقيقي، لا شحن فعلي، ولا خادم. كل التفاعلات (السلة، الإعلانات، الطلبات، المحفظة، التقييمات) تعمل فعليًا داخل جلستك على هذا الجهاز.',
             ),
           ],
         ),

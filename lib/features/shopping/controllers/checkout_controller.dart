@@ -5,12 +5,14 @@ import 'package:flutter/foundation.dart';
 import '../models/commerce_models.dart';
 import '../services/cart_service.dart';
 import '../services/shop_service.dart';
+import '../services/wallet_service.dart';
 
 /// متحكم إتمام الشراء: عناوين، دفع (COD افتراضي)، طلبات، وتاريخ.
-/// لا نجاح مُختلق: الطلب يتأكد فقط بعد اكتمال عملية الإنشاء المحلية،
-/// وCOD يبقى paid=false حتى التسليم، والمحفظة تُرفض إن قلّ الرصيد.
+/// دفع المحفظة يمر عبر WalletService داخل placeOrder — لا نجاح مُختلق،
+/// والخصم يحدث قبل حجز المخزون وتفريغ السلة. الاسترداد عند الإلغاء
+/// تراقبه المحفظة نفسها من حالة الطلب (مصدر واحد للحقيقة).
 class CheckoutController extends ChangeNotifier {
-  CheckoutController(this._cart, this._shop) {
+  CheckoutController(this._cart, this._shop, this._wallet) {
     _addresses = List.of(_shop.seedAddresses);
     for (final a in _addresses) {
       if (a.isDefault) {
@@ -24,6 +26,7 @@ class CheckoutController extends ChangeNotifier {
 
   final CartService _cart;
   final ShopService _shop;
+  final WalletService _wallet;
 
   late List<Address> _addresses;
   String? _selectedAddressId;
@@ -64,7 +67,6 @@ class CheckoutController extends ChangeNotifier {
     _safeNotify();
   }
 
-  /// إرجاع أخطاء الحقول أو null عند النجاح — upsert كامل.
   Map<String, String>? upsertAddress(Address address) {
     final errors = address.validate();
     if (errors.isNotEmpty) return errors;
@@ -94,7 +96,6 @@ class CheckoutController extends ChangeNotifier {
     _safeNotify();
   }
 
-  /// سبب المنع إن وجد — يُعرض بصدق بدل زر ميت بلا تفسير.
   String? get placementError {
     if (_cart.selectedLines.isEmpty) {
       return 'اختر منتجًا واحدًا على الأقل من السلة';
@@ -110,18 +111,16 @@ class CheckoutController extends ChangeNotifier {
           'أزلها أو اختر طريقة دفع أخرى';
     }
     if (_cart.paymentMethod == PaymentMethod.wallet &&
-        _cart.totals.total > ShopConstants.walletBalance) {
-      return 'رصيد المحفظة غير كافٍ لإتمام هذا الطلب';
+        _cart.totals.total > _wallet.balance) {
+      return 'رصيد المحفظة لا يغطي الإجمالي — اشحن المحفظة أو اختر طريقة أخرى';
     }
     return null;
   }
 
   bool get canPlace => !_placing && placementError == null;
 
-  /// إنشاء الطلب — حراسة ضد الإرسال المكرر، لقطة إجماليات ثابتة،
-  /// خصم مخزون حقيقي، وتفريغ الأسطر المشتراة فقط بعد التأكيد.
   Future<ShopOrder?> placeOrder() async {
-    if (_placing) return null; // لا إرسال مزدوج
+    if (_placing) return null;
     final blocked = placementError;
     if (blocked != null) {
       _error = blocked;
@@ -159,8 +158,20 @@ class CheckoutController extends ChangeNotifier {
         }
       }
 
+      final orderId =
+          'SR-${DateTime.now().millisecondsSinceEpoch % 100000000}';
+
+      // خصم المحفظة أولًا — إن فشل لا نحجز مخزونًا ولا نفرّغ السلة.
+      if (method == PaymentMethod.wallet) {
+        final ok = _wallet.pay(totals.total, orderId: orderId);
+        if (!ok) {
+          _error = 'رصيد المحفظة غير كافٍ لحظة الدفع — اشحن ثم حاول مجددًا.';
+          return null;
+        }
+      }
+
       final order = ShopOrder(
-        id: 'SR-${DateTime.now().millisecondsSinceEpoch % 100000000}',
+        id: orderId,
         lines: List.unmodifiable(orderLines),
         address: address,
         paymentMethod: method,
@@ -170,7 +181,7 @@ class CheckoutController extends ChangeNotifier {
         codFee: totals.codFee,
         total: totals.total,
         placedAt: DateTime.now(),
-        paid: method != PaymentMethod.cod, // COD: الدفع عند التسليم
+        paid: method != PaymentMethod.cod,
         etaDays: etaDays + 2,
         couponCode: _cart.couponIsActive ? _cart.coupon?.code : null,
       );
@@ -206,7 +217,7 @@ class CheckoutController extends ChangeNotifier {
     _safeNotify();
   }
 
-  /// إلغاء مسموح قبل الشحن فقط — حالة صادقة قابلة للتتبع.
+  /// إلغاء قبل الشحن فقط — المحفظة تراقب الحالة وتسترد/تعكس تلقائيًا.
   bool cancelOrder(String orderId) {
     final index = _orders.indexWhere((o) => o.id == orderId);
     if (index == -1) return false;
@@ -220,7 +231,6 @@ class CheckoutController extends ChangeNotifier {
     return true;
   }
 
-  /// إعادة الطلب للسلة — يعيد عدد الأسطر المضافة فعلًا (المخزون يُحترم).
   int reorder(ShopOrder order) {
     var added = 0;
     for (final line in order.lines) {
