@@ -8,11 +8,12 @@ import '../theme/shop_theme.dart';
 import 'account_screen.dart';
 import 'cart_screen.dart';
 import 'home_screen.dart';
+import 'role_gate_screen.dart';
 import 'search_screen.dart';
 import 'wishlist_screen.dart';
 
-/// جذر التطبيق: ShopScope ⇐ MaterialApp بثيمي المتجر ⇐ RTL صريح
-/// (بدون حزم локализации إضافية) ⇐ هيكل خمسة تبويبات.
+/// جذر السوق: ShopScope ⇐ MaterialApp ⇐ RTL ⇐ بوابة أول دخول
+/// ("نشري ولا نبيع؟") ⇐ هيكل الخمسة تبويبات المحفوظة الحالة.
 class ShopApp extends StatelessWidget {
   const ShopApp({super.key});
 
@@ -44,7 +45,6 @@ class ShopApp extends StatelessWidget {
   }
 }
 
-/// سحب بالفأرة أيضًا (ويب/سطح مكتب) — سلوك تمرير موحّد للمتجر.
 class _ShopScrollBehavior extends MaterialScrollBehavior {
   const _ShopScrollBehavior();
 
@@ -64,9 +64,6 @@ class _Destination {
   final String label;
 }
 
-/// هيكل التبويبات: IndexedStack يحفظ حالة/تمرير كل تبويب، شريط سفلي
-/// بهندسة أيقونة ثابتة 24 وهدف لمس ≥44، شارات حية للسلة والمفضلة،
-/// إخفاء صريح عند الكيبورد، وreselect للرئيسية = عودة لأعلى القائمة.
 class ShopAppShell extends StatefulWidget {
   const ShopAppShell({super.key});
 
@@ -94,7 +91,7 @@ class _ShopAppShellState extends State<ShopAppShell> {
 
   void _select(int i) {
     if (i == _index) {
-      if (i == 0) _homeReselect.value++; // إعادة النقر ⇐ لأعلى الرئيسية
+      if (i == 0) _homeReselect.value++;
       return;
     }
     ShopHaptics.select();
@@ -107,62 +104,74 @@ class _ShopAppShellState extends State<ShopAppShell> {
     final services = ShopScope.of(context);
     final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
-    return Scaffold(
-      body: IndexedStack(
-        index: _index,
-        children: [
-          HomeScreen(
-            onOpenCart: () => _select(3),
-            reselectSignal: _homeReselect,
+    return ListenableBuilder(
+      listenable: services.market,
+      builder: (context, _) {
+        // بوابة أول دخول: لا تبويبات ولا محتوى قبل اختيار الدور.
+        if (!services.market.onboarded) {
+          return const Scaffold(body: RoleGateScreen());
+        }
+
+        return Scaffold(
+          body: IndexedStack(
+            index: _index,
+            children: [
+              HomeScreen(
+                onOpenCart: () => _select(3),
+                reselectSignal: _homeReselect,
+              ),
+              const SearchScreen(),
+              WishlistScreen(onBrowse: () => _select(0)),
+              CartScreen(onBrowse: () => _select(0)),
+              AccountScreen(
+                onOpenWishlist: () => _select(2),
+                onOpenCart: () => _select(3),
+              ),
+            ],
           ),
-          const SearchScreen(),
-          WishlistScreen(onBrowse: () => _select(0)),
-          CartScreen(onBrowse: () => _select(0)),
-          AccountScreen(
-            onOpenWishlist: () => _select(2),
-            onOpenCart: () => _select(3),
-          ),
-        ],
-      ),
-      bottomNavigationBar: AnimatedSize(
-        duration: ShopMotion.d(context, ShopMotion.micro),
-        curve: ShopMotion.enter,
-        alignment: Alignment.topCenter,
-        child: keyboardOpen
-            ? const SizedBox(width: double.infinity)
-            : Container(
-                decoration: BoxDecoration(
-                  color: p.surface,
-                  border: Border(top: BorderSide(color: p.outline)),
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: SizedBox(
-                    height: 64,
-                    child: Row(
-                      children: [
-                        for (var i = 0; i < _destinations.length; i++)
-                          _NavItem(
-                            destination: _destinations[i],
-                            selected: _index == i,
-                            badgeListenable: switch (i) {
-                              2 => services.shop,
-                              3 => services.cart,
-                              _ => null,
-                            },
-                            badgeCount: switch (i) {
-                              2 => () => services.shop.wishlistCount,
-                              3 => () => services.cart.badgeCount,
-                              _ => null,
-                            },
-                            onTap: () => _select(i),
-                          ),
-                      ],
+          bottomNavigationBar: AnimatedSize(
+            duration: ShopMotion.d(context, ShopMotion.micro),
+            curve: ShopMotion.enter,
+            alignment: Alignment.topCenter,
+            child: keyboardOpen
+                ? const SizedBox(width: double.infinity)
+                : Container(
+                    decoration: BoxDecoration(
+                      color: p.surface,
+                      border: Border(top: BorderSide(color: p.outline)),
+                    ),
+                    child: SafeArea(
+                      top: false,
+                      child: SizedBox(
+                        height: 64,
+                        child: Row(
+                          children: [
+                            for (var i = 0;
+                                i < _destinations.length;
+                                i++)
+                              _NavItem(
+                                destination: _destinations[i],
+                                selected: _index == i,
+                                badgeListenable: switch (i) {
+                                  2 => services.shop,
+                                  3 => services.cart,
+                                  _ => null,
+                                },
+                                badgeCount: switch (i) {
+                                  2 => () => services.shop.wishlistCount,
+                                  3 => () => services.cart.badgeCount,
+                                  _ => null,
+                                },
+                                onTap: () => _select(i),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -217,7 +226,8 @@ class _NavItem extends StatelessWidget {
                   child: TweenAnimationBuilder<double>(
                     key: ValueKey(count),
                     tween: Tween(begin: 0.6, end: 1),
-                    duration: ShopMotion.d(context, ShopMotion.standard),
+                    duration:
+                        ShopMotion.d(context, ShopMotion.standard),
                     curve: ShopMotion.pop,
                     builder: (context, scale, child) =>
                         Transform.scale(scale: scale, child: child),
@@ -228,7 +238,8 @@ class _NavItem extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: p.deal,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: p.surface, width: 1.5),
+                        border:
+                            Border.all(color: p.surface, width: 1.5),
                       ),
                       child: Text(
                         count > 99 ? '99+' : '$count',
@@ -261,7 +272,6 @@ class _NavItem extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // مؤشر علوي محجوز الارتفاع دائمًا — لا قفز تخطيط.
                 AnimatedContainer(
                   duration: micro,
                   curve: ShopMotion.enter,
@@ -277,11 +287,13 @@ class _NavItem extends StatelessWidget {
                 const SizedBox(height: 3),
                 AnimatedDefaultTextStyle(
                   duration: micro,
-                  style: Theme.of(context).textTheme.labelSmall!.copyWith(
-                        color: selected ? p.ink : p.inkTertiary,
-                        fontWeight:
-                            selected ? FontWeight.w800 : FontWeight.w600,
-                      ),
+                  style:
+                      Theme.of(context).textTheme.labelSmall!.copyWith(
+                            color: selected ? p.ink : p.inkTertiary,
+                            fontWeight: selected
+                                ? FontWeight.w800
+                                : FontWeight.w600,
+                          ),
                   child: Text(
                     destination.label,
                     maxLines: 1,

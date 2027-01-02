@@ -2,26 +2,28 @@ import 'package:flutter/material.dart';
 
 import 'controllers/checkout_controller.dart';
 import 'services/cart_service.dart';
+import 'services/market_service.dart';
 import 'services/shop_service.dart';
 import 'services/user_prefs_service.dart';
 
-/// حقن تبعيات المتجر: مالك واحد لكل الخدمات والمتحكمات، دورة حياة
-/// واحدة تُنشئ وتُحرّر بالترتيب الصحيح. أي مسار فوق MaterialApp يرى
-/// نفس نسخة السلة — العداد والإجماليات مصدر حقيقة واحد عبر التطبيق.
+/// حقن تبعيات السوق: مالك واحد لكل الخدمات، دورة حياة واحدة تُنشئ
+/// وتُحرّر بالترتيب الصحيح. MarketService يُحرَّر أولًا ليفك مراقبته
+/// من CheckoutController قبل تحرير الأخير.
 class ShopServices {
   ShopServices({
     required this.prefs,
     required this.shop,
     required this.cart,
     required this.checkout,
+    required this.market,
   });
 
   final UserPrefsService prefs;
   final ShopService shop;
   final CartService cart;
   final CheckoutController checkout;
+  final MarketService market;
 
-  /// إشعار المظهر — يملكه UserPrefsService وتقرأه الشاشات مباشرة.
   ValueNotifier<ThemeMode> get themeMode => prefs.themeMode;
 }
 
@@ -51,16 +53,19 @@ class _ShopScopeState extends State<ShopScope> {
     final prefs = UserPrefsService();
     final shop = ShopService();
     final cart = CartService(shop);
+    final checkout = CheckoutController(cart, shop);
     _services = ShopServices(
       prefs: prefs,
       shop: shop,
       cart: cart,
-      checkout: CheckoutController(cart, shop),
+      checkout: checkout,
+      market: MarketService(cart, checkout),
     );
   }
 
   @override
   void dispose() {
+    _services.market.dispose();
     _services.checkout.dispose();
     _services.cart.dispose();
     _services.shop.dispose();

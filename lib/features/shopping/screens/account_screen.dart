@@ -2,21 +2,33 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../models/commerce_models.dart';
+import '../models/market_models.dart';
 import '../shop_scope.dart';
 import '../theme/shop_motion.dart';
 import '../theme/shop_palette.dart';
 import '../widgets/shop_feedback.dart';
 import 'checkout_screen.dart' show AddressFormSheet;
+import 'marketplace_screen.dart';
 import 'orders_screen.dart';
+import 'publish_listing_screen.dart';
+import 'role_gate_screen.dart';
+import 'seller_dashboard_screen.dart';
 
-/// حسابي: هوية المستخدم من العنوان الافتراضي، إحصاءات حية قابلة
-/// للنقر، مظهر/اهتزاز يسريان فورًا، إدارة عناوين كاملة (نفس نموذج
-/// إتمام الشراء)، محفظة كوبونات بنسخ وتطبيق حقيقي، ومساعدة بمحتوى فعلي.
+/// حسابي: الهوية، تبديل الأدوار (مشتري/بائع/تاجر)، أبواب السوق،
+/// إحصاءات حية، التفضيلات، العناوين، الكوبونات، والمساعدة.
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key, this.onOpenWishlist, this.onOpenCart});
 
   final VoidCallback? onOpenWishlist;
   final VoidCallback? onOpenCart;
+
+  Future<void> _enableSeller(BuildContext context) async {
+    await Navigator.push<bool>(
+      context,
+      ShopMotion.route(const RoleGateScreen(setupOnly: true),
+          fullscreenDialog: true),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,17 +37,30 @@ class AccountScreen extends StatelessWidget {
     final text = Theme.of(context).textTheme;
 
     return ListenableBuilder(
-      listenable: Listenable.merge([s.shop, s.checkout, s.prefs, s.cart]),
+      listenable:
+          Listenable.merge([s.shop, s.checkout, s.prefs, s.cart, s.market]),
       builder: (context, _) {
+        final market = s.market;
         final addresses = s.checkout.addresses;
-        final profileName = addresses.isEmpty
-            ? 'مستخدم SetRise'
-            : (addresses.firstWhere(
-                (a) => a.isDefault,
-                orElse: () => addresses.first,
-              )).fullName;
+        final me = market.mySellerProfile;
+        final profileName = market.activeRole == MarketRole.seller &&
+                me != null
+            ? me.displayName
+            : addresses.isEmpty
+                ? 'مستخدم SetRise'
+                : addresses
+                    .firstWhere((a) => a.isDefault,
+                        orElse: () => addresses.first)
+                    .fullName;
         final orders = s.checkout.orders;
         final lastOrder = orders.isEmpty ? null : orders.first;
+        const roleOrder = [
+          MarketRole.buyer,
+          MarketRole.seller,
+          MarketRole.merchant,
+        ];
+        final enabledRoles =
+            roleOrder.where(market.roles.contains).toList();
 
         return Scaffold(
           appBar: AppBar(title: const Text('حسابي')),
@@ -80,20 +105,96 @@ class AccountScreen extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: text.titleMedium!.copyWith(
                                   fontWeight: FontWeight.w800)),
-                          const SizedBox(height: 3),
-                          Row(
-                            children: [
-                              Icon(Icons.verified_user_rounded,
-                                  size: 14, color: p.successDeep),
-                              const SizedBox(width: 4),
-                              Text('عضو SetRise · جلسة تجريبية',
+                          const SizedBox(height: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: p.brandSoft,
+                              borderRadius: BorderRadius.circular(7),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(market.activeRole.icon,
+                                    size: 13, color: p.brandDeep),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'وضع ${market.activeRole.label}',
                                   style: text.labelSmall!.copyWith(
-                                      color: p.successDeep)),
-                            ],
+                                      color: p.brandDeep,
+                                      fontWeight: FontWeight.w800),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
                     ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // ── الدور في السوق ──
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: p.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: p.outline),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.swap_horiz_rounded,
+                            size: 20, color: p.brand),
+                        const SizedBox(width: 8),
+                        Text('الدور في السوق',
+                            style: text.titleSmall!.copyWith(
+                                fontWeight: FontWeight.w800)),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(market.activeRole.tagline,
+                        style: text.labelSmall),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<MarketRole>(
+                        segments: [
+                          for (final r in enabledRoles)
+                            ButtonSegment(
+                              value: r,
+                              icon: Icon(r.icon, size: 18),
+                              label: Text(r.label),
+                            ),
+                        ],
+                        selected: {market.activeRole},
+                        onSelectionChanged: (set) {
+                          final r = set.first;
+                          if (market.switchRole(r)) {
+                            ShopHaptics.select();
+                            ShopToast.show(
+                                context, 'تم التبديل إلى وضع ${r.label}');
+                          }
+                        },
+                      ),
+                    ),
+                    if (!market.isSellerEnabled) ...[
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => _enableSeller(context),
+                          icon: const Icon(Icons.sell_rounded, size: 18),
+                          label: const Text(
+                              'فعّل حساب البائع وابدأ النشر'),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -135,6 +236,42 @@ class AccountScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
+              // ── أبواب السوق ──
+              const ShopSectionHeader('السوق',
+                  icon: Icons.storefront_rounded),
+              _LinkTile(
+                icon: Icons.sell_rounded,
+                color: p.trust,
+                title: 'الماركت بليس',
+                subtitle: 'إعلانات المستخدمين: جديد ومستعمل ومجدّد',
+                onTap: () => Navigator.push(context,
+                    ShopMotion.route(const MarketplaceScreen())),
+              ),
+              if (market.isSellerEnabled) ...[
+                _LinkTile(
+                  icon: Icons.dashboard_rounded,
+                  color: p.brand,
+                  title: 'لوحة البائع',
+                  subtitle:
+                      'إعلاناتي، مشاهداتي، ومبيعاتي — ${market.activeCountFor(me!.id)} نشط',
+                  onTap: () => Navigator.push(
+                    context,
+                    ShopMotion.route(const SellerDashboardScreen()),
+                  ),
+                ),
+                _LinkTile(
+                  icon: Icons.post_add_rounded,
+                  color: p.successDeep,
+                  title: 'نشر إعلان جديد',
+                  subtitle: 'انشر غرضك في الماركت بليس خلال دقيقة',
+                  onTap: () => Navigator.push(
+                    context,
+                    ShopMotion.route(const PublishListingScreen()),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 8),
+
               // ── آخر طلب ──
               if (lastOrder != null) ...[
                 const ShopSectionHeader('آخر طلب',
@@ -172,12 +309,10 @@ class AccountScreen extends StatelessWidget {
                                 style: text.labelSmall,
                               ),
                               if (lastOrder.isCod && !lastOrder.paid)
-                                Text(
-                                  'ادفع عند الاستلام',
-                                  style: text.labelSmall!.copyWith(
-                                      color: p.warning,
-                                      fontWeight: FontWeight.w800),
-                                ),
+                                Text('ادفع عند الاستلام',
+                                    style: text.labelSmall!.copyWith(
+                                        color: p.warning,
+                                        fontWeight: FontWeight.w800)),
                             ],
                           ),
                         ),
@@ -213,7 +348,8 @@ class AccountScreen extends StatelessWidget {
                           segments: const [
                             ButtonSegment(
                               value: ThemeMode.system,
-                              icon: Icon(Icons.brightness_auto_rounded,
+                              icon: Icon(
+                                  Icons.brightness_auto_rounded,
                                   size: 18),
                               label: Text('تلقائي'),
                             ),
@@ -385,7 +521,7 @@ class AccountScreen extends StatelessWidget {
                 icon: Icons.help_center_rounded,
                 color: p.info,
                 title: 'المساعدة والأسئلة الشائعة',
-                subtitle: 'الدفع عند الاستلام، الشحن، والإرجاع',
+                subtitle: 'الدفع عند الاستلام، الماركت بليس، والإرجاع',
                 onTap: () => _HelpSheet.show(context),
               ),
               const SizedBox(height: 12),
@@ -402,8 +538,10 @@ class AccountScreen extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'سوق SetRise التجريبي v2.6 — بيانات محلية بالكامل، لا دفع حقيقي ولا شحن فعلي.',
-                        style: text.labelSmall!.copyWith(height: 1.5),
+                        'سوق SetRise التجريبي — بيانات محلية بالكامل، '
+                        'لا دفع حقيقي ولا شحن فعلي.',
+                        style:
+                            text.labelSmall!.copyWith(height: 1.5),
                       ),
                     ),
                   ],
@@ -683,23 +821,27 @@ class _HelpBody extends StatelessWidget {
             const ShopSheetHeader('المساعدة والأسئلة الشائعة'),
             qa(
               'كيف يعمل الدفع عند الاستلام؟',
-              'تختاره عند إتمام الشراء (وهو الخيار الافتراضي)، تصلك الشحنة خلال المدة المقدرة، تعاينها عند الباب، ثم تدفع للمندوب نقدًا أو بالشبكة. تُضاف رسوم خدمة ${ShopFormat.price(ShopConstants.codFee)} وتظهر بوضوح قبل التأكيد. بعض المنتجات الثقيلة لا تدعم هذا الخيار ويظهر ذلك في بطاقتها.',
+              'تختاره عند إتمام الشراء (وهو الخيار الافتراضي)، تصلك الشحنة خلال المدة المقدرة، تعاينها عند الباب، ثم تدفع للمندوب نقدًا أو بالشبكة. تُضاف رسوم خدمة ${ShopFormat.price(ShopConstants.codFee)} وتظهر بوضوح قبل التأكيد.',
+            ),
+            qa(
+              'ما هو الماركت بليس؟',
+              'سوق المستخدمين: أي حساب يقدر يفعّل دور البائع وينشر غرضه (جديد/مستعمل/مجدّد) بسعر يحدده هو. الشراء يمر بنفس السلة والدفع عند الاستلام، وعند تأكيد الطلب يُعلّم الإعلان مباعًا تلقائيًا ويُزال من أي سلة أخرى.',
+            ),
+            qa(
+              'ما الفرق بين مشتري وبائع وتاجر رسمي؟',
+              'حساب واحد может يحمل أكثر من دور: المشتري يتصفح ويشتري، البائع العادي يدير إعلاناته من لوحة البائع، والتاجر الرسمي يدير متجرًا بمخزون وطلبات (لوحة التاجر تصل في مرحلة لاحقة). بدّل دورك من «الدور في السوق» فوق.',
+            ),
+            qa(
+              'هل يقبل البائع عروض سعر؟',
+              'إذا رأيت شارة «يقبل العروض» على الإعلان فالسعر قابل للتفاوض. إرسال العروض وقبولها/ردها يصل مع تحديث المزاد والعروض.',
             ),
             qa(
               'متى يصل طلبي؟',
-              'يُشحن كل منتج خلال المدة الظاهرة في صفحته (3–5 أيام عادة)، ويُحسب موعد التسليم المتوقع لأبطأ منتج في الطلب + يومين للتوصيل. يظهر الموعد في شاشة تأكيد الطلب وفي تفاصيل الطلب.',
+              'يُشحن كل منتج خلال المدة الظاهرة في صفحته، ويُحسب موعد التسليم لأبطأ منتج في الطلب + يومين للتوصيل. يظهر الموعد في تأكيد الطلب وتفاصيله.',
             ),
             qa(
-              'هل الشحن مجاني؟',
-              'الشحن مجاني للمنتجات الموسومة «شحن مجاني»، وللطلبات التي يبلغ مجموعها ${ShopFormat.price(ShopConstants.freeShippingThreshold)} فأكثر، أو عند تطبيق كوبون FREESHIP. عدا ذلك تُضاف رسوم ثابتة ${ShopFormat.price(ShopConstants.flatShipping)}.',
-            ),
-            qa(
-              'ما سياسة الإرجاع؟',
-              'إرجاع مجاني خلال 15 يومًا من الاستلام للمنتجات بحالتها الأصلية. يمكنك إلغاء الطلب من شاشة الطلبات ما دام قبل مرحلة الشحن.',
-            ),
-            qa(
-              'هل هذا متجر حقيقي؟',
-              'لا — هذا تطبيق تجريبي ببيانات محلية مزروعة بالكامل: لا دفع حقيقي، لا شحن فعلي، ولا اتصال بخادم. كل التفاعلات (السلة، الكوبونات، الطلبات، التقييمات) تعمل فعليًا داخل جلستك.',
+              'هل هذا سوق حقيقي؟',
+              'لا — نسخة تجريبي ببيانات محلية مزروعة بالكامل: لا دفع حقيقي، لا شحن فعلي، ولا خادم. كل التفاعلات (السلة، الإعلانات، الطلبات، التقييمات) تعمل فعليًا داخل جلستك على هذا الجهاز.',
             ),
           ],
         ),
