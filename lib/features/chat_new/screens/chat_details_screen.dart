@@ -14,6 +14,7 @@ import '../widgets/chat_interactive_controls.dart';
 import '../widgets/chat_lightbox_modal.dart';
 import '../widgets/chat_media_widgets.dart';
 import '../widgets/chat_sheets.dart';
+import 'chat_community_admin_screen.dart';
 
 /// Detailed profile, group, or broadcast channel screen displaying identity,
 /// notification/pin controls, shared media gallery, files, and members.
@@ -227,6 +228,25 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen>
                   widget.controller.toggleConversationPinned(conv.id);
                 },
               ),
+              if (conv.isGroup || conv.isChannel)
+                _HeaderActionItem(
+                  icon: Icons.admin_panel_settings_outlined,
+                  label: 'الإدارة',
+                  onTap: () {
+                    ChatHaptics.selection();
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ChatThemeScope(
+                          theme: widget.controller.chatTheme,
+                          child: ChatCommunityAdminScreen(
+                            controller: widget.controller,
+                            conversationId: conv.id,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
               _HeaderActionItem(
                 icon: Icons.palette_outlined,
                 label: 'المظهر',

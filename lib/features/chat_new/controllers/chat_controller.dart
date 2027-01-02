@@ -334,6 +334,10 @@ class ChatController extends ChangeNotifier {
     String bio = '',
     List<String> memberIds = const <String>[],
     bool canPostInChannel = true,
+    List<int> avatarSignature = const <int>[0xFF2E333C, 0xFF14171D],
+    bool isPublic = false,
+    String inviteCode = '',
+    String? linkedDiscussionId,
   }) async {
     final created = await _repository.createConversation(
       type: type,
@@ -342,6 +346,10 @@ class ChatController extends ChangeNotifier {
       bio: bio,
       memberIds: memberIds,
       canPostInChannel: canPostInChannel,
+      avatarSignature: avatarSignature,
+      isPublic: isPublic,
+      inviteCode: inviteCode,
+      linkedDiscussionId: linkedDiscussionId,
     );
     if (_disposed) return created;
     _conversations[created.id] = created;
@@ -353,6 +361,71 @@ class ChatController extends ChangeNotifier {
     };
     _safeNotify();
     return created;
+  }
+
+  /// True when another conversation already uses [username] (case-insensitive).
+  /// Local check only — a backend must arbitrate real uniqueness later.
+  bool isUsernameTaken(String username, {String? excludingId}) {
+    final clean = username.trim().replaceFirst(RegExp(r'^@'), '').toLowerCase();
+    if (clean.isEmpty) return false;
+    return _conversations.values.any(
+      (conv) =>
+          conv.id != excludingId &&
+          conv.username.trim().toLowerCase() == clean,
+    );
+  }
+
+  /// Applies a mutated conversation (community admin operations) locally
+  /// first, then persists it. Rolls back if persistence fails.
+  Future<void> updateConversation(ChatConversation updated) async {
+    final previous = _conversations[updated.id];
+    _conversations[updated.id] = updated;
+    _safeNotify();
+    try {
+      await _repository.updateConversation(updated);
+    } catch (_) {
+      if (_disposed) return;
+      if (previous == null) {
+        _conversations.remove(updated.id);
+      } else {
+        _conversations[updated.id] = previous;
+      }
+      _safeNotify();
+      rethrow;
+    }
+  }
+
+  /// Deletes a conversation locally and in the repository.
+  /// Returns the removed conversation so the UI can offer undo.
+  Future<ChatConversation?> deleteConversation(String conversationId) async {
+    final removed = _conversations.remove(conversationId);
+    if (removed == null) return null;
+    if (_activeConversationId == conversationId) {
+      _activeConversationId = null;
+    }
+    _safeNotify();
+    try {
+      await _repository.deleteConversation(conversationId);
+    } catch (_) {
+      if (_disposed) return removed;
+      _conversations[conversationId] = removed;
+      _safeNotify();
+      rethrow;
+    }
+    return removed;
+  }
+
+  /// Restores a previously deleted/left conversation (undo).
+  /// Note: repository messages deleted with it are not resurrected;
+  /// the in-memory thread cache in this controller is kept as-is.
+  Future<void> restoreConversation(ChatConversation conversation) async {
+    _conversations[conversation.id] = conversation;
+    _messagesByConversation.putIfAbsent(
+      conversation.id,
+      () => <ChatMessage>[],
+    );
+    _safeNotify();
+    await _repository.updateConversation(conversation);
   }
 
   Future<void> updateNote(String text) async {

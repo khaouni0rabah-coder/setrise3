@@ -91,7 +91,20 @@ abstract class ChatRepository {
     String bio = '',
     List<String> memberIds = const <String>[],
     bool canPostInChannel = true,
+    List<int> avatarSignature = const <int>[0xFF2E333C, 0xFF14171D],
+    bool isPublic = false,
+    String inviteCode = '',
+    String? linkedDiscussionId,
   });
+
+  /// Persists a mutated conversation (members, admins, rights, visibility,
+  /// invite code, slow mode...). Upserts, so it also restores a deleted
+  /// conversation for undo.
+  Future<void> updateConversation(ChatConversation conversation);
+
+  /// Removes a conversation and its messages. Returns the removed
+  /// conversation so callers can offer undo, or null if it did not exist.
+  Future<ChatConversation?> deleteConversation(String conversationId);
 
   Future<List<ChatNoteItem>> updateNote({
     required String userId,
@@ -377,6 +390,10 @@ class InMemoryChatRepository implements ChatRepository {
     String bio = '',
     List<String> memberIds = const <String>[],
     bool canPostInChannel = true,
+    List<int> avatarSignature = const <int>[0xFF2E333C, 0xFF14171D],
+    bool isPublic = false,
+    String inviteCode = '',
+    String? linkedDiscussionId,
   }) async {
     await _tick();
     _ensureInitialized();
@@ -395,16 +412,36 @@ class InMemoryChatRepository implements ChatRepository {
         ConversationType.group => 'مجموعة · ${members.length} أعضاء',
         ConversationType.channel => 'قناة جديدة · مشترك واحد',
       },
-      avatarSignature: const <int>[0xFF2E333C, 0xFF14171D],
+      avatarSignature: avatarSignature,
       memberIds: members,
       adminIds: <String>[currentUserId],
-      subscriberCount: type == ConversationType.channel ? 1 : 0,
+      subscriberCount: type == ConversationType.channel ? members.length : 0,
       onlineCount: 1,
       canPostInChannel: canPostInChannel,
+      isPublic: isPublic,
+      inviteCode: inviteCode,
+      linkedDiscussionId: linkedDiscussionId,
     );
     _conversations[id] = conv;
     _messages[id] = <ChatMessage>[];
     return conv;
+  }
+
+  @override
+  Future<void> updateConversation(ChatConversation conversation) async {
+    await _tick();
+    _ensureInitialized();
+    _conversations[conversation.id] = conversation;
+    _messages.putIfAbsent(conversation.id, () => <ChatMessage>[]);
+  }
+
+  @override
+  Future<ChatConversation?> deleteConversation(String conversationId) async {
+    await _tick();
+    _ensureInitialized();
+    final removed = _conversations.remove(conversationId);
+    if (removed != null) _messages.remove(conversationId);
+    return removed;
   }
 
   @override

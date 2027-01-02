@@ -5,6 +5,7 @@ import '../models/chat_conversation.dart';
 import '../theme/chat_motion.dart';
 import '../theme/chat_theme.dart';
 import '../theme/chat_tokens.dart';
+import '../widgets/chat_compose_menu_sheet.dart';
 import '../widgets/chat_inbox_row.dart';
 import '../widgets/chat_interactive_controls.dart';
 import '../widgets/chat_sheets.dart';
@@ -293,7 +294,7 @@ class _ChatInboxScreenState extends State<ChatInboxScreen> {
                 tooltip: 'محادثة أو مجموعة أو قناة جديدة',
                 onPressed: () {
                   ChatHaptics.selection();
-                  ChatCreateSheet.show(
+                  ChatComposeMenuSheet.show(
                     context,
                     controller: ctrl,
                     onCreated: widget.onOpenConversation,
@@ -434,7 +435,7 @@ class _ChatInboxScreenState extends State<ChatInboxScreen> {
                   label: 'إنشاء محادثة جديدة',
                   icon: Icons.add_rounded,
                   onPressed: () {
-                    ChatCreateSheet.show(
+                    ChatComposeMenuSheet.show(
                       context,
                       controller: ctrl,
                       onCreated: widget.onOpenConversation,

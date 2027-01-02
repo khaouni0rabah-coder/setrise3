@@ -84,6 +84,11 @@ class ChatConversation {
     this.pinnedMessageIds = const <String>[],
     this.draftText = '',
     this.canPostInChannel = false,
+    this.isPublic = false,
+    this.inviteCode = '',
+    this.linkedDiscussionId,
+    this.adminRightsMask = const <String, int>{},
+    this.slowModeSeconds = 0,
     this.noteText = '',
     this.noteUpdatedAt,
   });
@@ -112,6 +117,23 @@ class ChatConversation {
   final List<String> pinnedMessageIds;
   final String draftText;
   final bool canPostInChannel;
+
+  /// Group/channel visibility: public communities are findable by
+  /// [username]; private ones are reachable only via [inviteCode].
+  final bool isPublic;
+
+  /// Local invite code for private groups/channels (see chat_community).
+  final String inviteCode;
+
+  /// For channels: id of the linked discussion group, when one exists.
+  final String? linkedDiscussionId;
+
+  /// Per-admin rights bitmask (AdminRight bits), keyed by user id.
+  /// The owner (first admin) implicitly holds every right.
+  final Map<String, int> adminRightsMask;
+
+  /// Group slow mode: minimum seconds between member messages (0 = off).
+  final int slowModeSeconds;
   final String noteText;
   final DateTime? noteUpdatedAt;
 
@@ -181,6 +203,12 @@ class ChatConversation {
     List<String>? pinnedMessageIds,
     String? draftText,
     bool? canPostInChannel,
+    bool? isPublic,
+    String? inviteCode,
+    String? linkedDiscussionId,
+    bool clearLinkedDiscussion = false,
+    Map<String, int>? adminRightsMask,
+    int? slowModeSeconds,
     String? noteText,
     DateTime? noteUpdatedAt,
     bool clearNote = false,
@@ -210,6 +238,13 @@ class ChatConversation {
         pinnedMessageIds: pinnedMessageIds ?? this.pinnedMessageIds,
         draftText: draftText ?? this.draftText,
         canPostInChannel: canPostInChannel ?? this.canPostInChannel,
+        isPublic: isPublic ?? this.isPublic,
+        inviteCode: inviteCode ?? this.inviteCode,
+        linkedDiscussionId: clearLinkedDiscussion
+            ? null
+            : (linkedDiscussionId ?? this.linkedDiscussionId),
+        adminRightsMask: adminRightsMask ?? this.adminRightsMask,
+        slowModeSeconds: slowModeSeconds ?? this.slowModeSeconds,
         noteText: clearNote ? '' : (noteText ?? this.noteText),
         noteUpdatedAt: clearNote ? null : (noteUpdatedAt ?? this.noteUpdatedAt),
       );
