@@ -6,8 +6,6 @@ class TopBar extends StatelessWidget {
   final VoidCallback onSetRizeTap;
   final VoidCallback onMenuTap;
   final String activeTabName;
-  final bool showSearchIcon;
-  final VoidCallback? onSearchTap;
 
   const TopBar({
     super.key,
@@ -15,8 +13,6 @@ class TopBar extends StatelessWidget {
     required this.onSetRizeTap,
     required this.onMenuTap,
     required this.activeTabName,
-    this.showSearchIcon = true,
-    this.onSearchTap,
   });
 
   @override
@@ -124,12 +120,6 @@ class TopBar extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          if (showSearchIcon && onSearchTap != null)
-            _TopBarIconButton(
-              icon: Icons.search_rounded,
-              label: 'Search',
-              onPressed: onSearchTap!,
-            ),
         ],
       ),
     );

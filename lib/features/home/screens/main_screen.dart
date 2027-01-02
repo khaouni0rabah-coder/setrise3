@@ -11,7 +11,6 @@ import '../../news/screens/rize_feed_screen.dart';
 import '../../chat/screens/inbox.dart';
 import '../../profile/screens/profile_screen.dart';
 import '../../alerts/screens/alerts_screen.dart';
-import '../../search/screens/search_screen.dart';
 import '../../post/screens/create_hub_screen.dart';
 import '../../shop/screens/shop_home_screen.dart';
 import '../../live_new/screens/live_discovery_screen.dart';
@@ -341,14 +340,6 @@ class _MainScreenState extends State<MainScreen>
                     onSetRizeTap: _togglePanel,
                     onMenuTap: _showFilterSheet,
                     activeTabName: _tabLabels[_contentTab],
-                    showSearchIcon: true,
-                    onSearchTap: () {
-                      Navigator.of(context, rootNavigator: true).push(
-                        CupertinoPageRoute(
-                          builder: (_) => const SearchScreen(),
-                        ),
-                      );
-                    },
                   ),
                 ),
               ],
