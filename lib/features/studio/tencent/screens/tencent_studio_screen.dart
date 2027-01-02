@@ -73,40 +73,38 @@ class _TencentStudioScreenState extends State<TencentStudioScreen> {
             return PopScope(
               canPop: !export.isExporting,
               child: Scaffold(
-                appBar: AppBar(title: const Text('Tencent Studio')),
-                body: ListView(
-                  padding: const EdgeInsets.all(20),
-                  children: [
-                    _LicenseCard(
-                      state: license,
-                      onRetry: () => unawaited(_license.ensureActivated()),
-                    ),
-                    const SizedBox(height: 20),
-                    _EntryButton(
-                      icon: Icons.photo_library_rounded,
-                      label: 'Pick media and edit',
-                      onPressed: canOpen ? () => _open(TencentEntry.select) : null,
-                    ),
-                    const SizedBox(height: 12),
-                    _EntryButton(
-                      icon: Icons.videocam_rounded,
-                      label: 'Record and edit',
-                      onPressed: canOpen ? () => _open(TencentEntry.record) : null,
-                    ),
-                    const SizedBox(height: 12),
-                    _EntryButton(
-                      icon: Icons.drafts_rounded,
-                      label: 'Drafts',
-                      onPressed: canOpen ? () => _open(TencentEntry.drafts) : null,
-                    ),
-                    const SizedBox(height: 20),
-                    TencentExportProgress(
-                      state: export,
-                      onCancel: () => unawaited(_ugsv.cancelExport()),
-                      onRetry: () => unawaited(_ugsv.retryExport()),
-                      onDismiss: _ugsv.reset,
-                    ),
-                  ],
+                backgroundColor: Colors.black,
+                body: SafeArea(
+                  child: Column(
+                    children: [
+                      _buildTopBar(context, license, export),
+                      const Expanded(
+                        child: Center(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 32),
+                            child: Text(
+                              'اضغط للتسجيل، أو اختر من المعرض',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.white54,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: TencentExportProgress(
+                          state: export,
+                          onCancel: () => unawaited(_ugsv.cancelExport()),
+                          onRetry: () => unawaited(_ugsv.retryExport()),
+                          onDismiss: _ugsv.reset,
+                        ),
+                      ),
+                      _buildBottomBar(canOpen),
+                    ],
+                  ),
                 ),
               ),
             );
@@ -115,71 +113,171 @@ class _TencentStudioScreenState extends State<TencentStudioScreen> {
       },
     );
   }
+
+  Widget _buildTopBar(
+    BuildContext context,
+    TencentLicenseState license,
+    TencentExportState export,
+  ) {
+    final failed = license.status == TencentLicenseStatus.failed;
+    final checking = !license.isReady && !failed;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 8, 16, 0),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: export.isExporting ? null : () => Navigator.of(context).maybePop(),
+            icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
+          ),
+          const SizedBox(width: 4),
+          if (checking)
+            const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white70),
+                ),
+                SizedBox(width: 8),
+                Text('Activating license…', style: TextStyle(color: Colors.white70)),
+              ],
+            ),
+          if (failed)
+            Expanded(
+              child: Row(
+                children: [
+                  const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${license.message ?? 'License activation failed'} (${license.code})',
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => unawaited(_license.ensureActivated()),
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBottomBar(bool canOpen) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          _SideButton(
+            icon: Icons.photo_library_rounded,
+            label: 'المعرض',
+            onTap: canOpen ? () => _open(TencentEntry.select) : null,
+          ),
+          _RecordButton(
+            onTap: canOpen ? () => _open(TencentEntry.record) : null,
+          ),
+          _SideButton(
+            icon: Icons.drafts_rounded,
+            label: 'المسودات',
+            onTap: canOpen ? () => _open(TencentEntry.drafts) : null,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _LicenseCard extends StatelessWidget {
-  const _LicenseCard({required this.state, required this.onRetry});
+class _SideButton extends StatelessWidget {
+  const _SideButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
-  final TencentLicenseState state;
-  final VoidCallback onRetry;
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final Widget leading;
-    final String text;
-    final bool canRetry = state.status == TencentLicenseStatus.failed;
-
-    if (state.status == TencentLicenseStatus.ready) {
-      leading = const Icon(Icons.check_circle_rounded);
-      text = 'Tencent license active';
-    } else if (canRetry) {
-      leading = const Icon(Icons.error_outline_rounded);
-      text = '${state.message ?? 'License activation failed'} (${state.code})';
-    } else {
-      leading = const SizedBox(
-        width: 24,
-        height: 24,
-        child: CircularProgressIndicator(strokeWidth: 2),
-      );
-      text = 'Activating Tencent license…';
-    }
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            leading,
-            const SizedBox(width: 12),
-            Expanded(child: Text(text)),
-            if (canRetry)
-              TextButton(onPressed: onRetry, child: const Text('Retry')),
-          ],
+    return Opacity(
+      opacity: onTap == null ? 0.4 : 1,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          width: 76,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: Colors.white12,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.white38, width: 1.5),
+                ),
+                child: Icon(icon, color: Colors.white, size: 26),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                style: const TextStyle(color: Colors.white, fontSize: 12),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _EntryButton extends StatelessWidget {
-  const _EntryButton({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
+class _RecordButton extends StatelessWidget {
+  const _RecordButton({required this.onTap});
 
-  final IconData icon;
-  final String label;
-  final VoidCallback? onPressed;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 52,
-      child: FilledButton.icon(
-        onPressed: onPressed,
-        icon: Icon(icon),
-        label: Text(label),
+    return Opacity(
+      opacity: onTap == null ? 0.4 : 1,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 82,
+              height: 82,
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 4),
+              ),
+              child: const DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Color(0xFFFE2C55),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'تسجيل',
+              style: TextStyle(color: Colors.white, fontSize: 12),
+            ),
+          ],
+        ),
       ),
     );
   }
